@@ -84,7 +84,7 @@ func NewChannelEditor(w fyne.Window, id int, channels []fixture.Channel, fp *Fix
 	// Store the current channels incase we cancel changes.
 	savedChannels := append(channels[:0:0], channels...)
 
-	// Create the save button early so we can pass the pointer to error checks.
+	// Save Button. Create the save button early so we can pass the pointer to error checks.
 	buttonSave := widget.NewButton("OK", func() {})
 
 	thisFixture, err := fixture.GetFixtureDetailsById(id, fixtures)
@@ -184,7 +184,6 @@ func NewChannelEditor(w fyne.Window, id int, channels []fixture.Channel, fp *Fix
 	buttonSave.OnTapped = func() {
 
 		// Insert updated fixture into fixtures.
-		newFixtures := fixture.Fixtures{}
 		for fixtureNumber, fixture := range fixtures.Fixtures {
 			if fixture.ID == id {
 				// Insert new channels into fixture above us, in the fixture selection panel.
@@ -193,9 +192,6 @@ func NewChannelEditor(w fyne.Window, id int, channels []fixture.Channel, fp *Fix
 				fp.UpdatedChannelsList = cp.ChannelList
 				// Update our copy of the channel list.
 				thisFixture.Channels = cp.ChannelList
-				newFixtures.Fixtures = append(newFixtures.Fixtures, thisFixture)
-			} else {
-				newFixtures.Fixtures = append(newFixtures.Fixtures, fixture)
 			}
 		}
 
@@ -204,7 +200,37 @@ func NewChannelEditor(w fyne.Window, id int, channels []fixture.Channel, fp *Fix
 
 	var saveFixturePanel *widget.PopUp
 
-	// Layout of load fixture load panel.
+	// Load fixture config button.
+	buttonLoadFixture := widget.NewButton("Load Fixture", func() {
+
+		selectedLabel := widget.NewLabel("No file selected")
+
+		loadFixturePanel := showDirectoryPopup("./fixturesLibrary", w, func(path string) {
+			selectedLabel.SetText(path)
+
+			// Open the selected fixture config.
+			newFixture := ReadFixtureConfigFromFile(selectedLabel.Text)
+
+			// Insert updated fixture into fixtures.
+			for fixtureNumber, fixture := range fixtures.Fixtures {
+				if fixture.ID == id {
+					// Insert new channels into fixture above us, in the fixture selection panel.
+					fp.UpdateChannels = true
+					fp.UpdateThisFixture = fixtureNumber
+					// Assign the new channels for this fixture.
+					cp.ChannelList = newFixture.Channels
+					fp.UpdatedChannelsList = cp.ChannelList
+				}
+			}
+			cp.ChannelPanel.Refresh()
+		})
+		if loadFixturePanel != nil {
+			loadFixturePanel.Resize(fyne.NewSize(600, 400))
+			loadFixturePanel.Show()
+		}
+	})
+
+	// Layout of save fixture channels panel.
 	saveFixturePanel = widget.NewModalPopUp(
 		container.NewVBox(
 			widget.NewLabel("Save Fixture"),
@@ -215,34 +241,18 @@ func NewChannelEditor(w fyne.Window, id int, channels []fixture.Channel, fp *Fix
 		),
 		w.Canvas(),
 	)
-
-	// Load config button.
-	buttonLoadFixture := widget.NewButton("Load Fixture", func() {
-
-		selectedLabel := widget.NewLabel("No file selected")
-
-		loadFixturePanel := showDirectoryPopup("./fixturesLibrary", w, func(path string) {
-			selectedLabel.SetText(fmt.Sprintf("Selected: %s", path))
-			fmt.Printf("------> Selected %s\n", selectedLabel.Text)
-		})
-		if loadFixturePanel != nil {
-			loadFixturePanel.Resize(fyne.NewSize(600, 400))
-			loadFixturePanel.Show()
-		}
-	})
-
-	// Save config button.
+	// Save fixture config button.
 	buttonSaveFixture := widget.NewButton("Save Fixture", func() {
 		saveFixturePanel.Show()
-		WriteFixtureConfigFile(cp, fileName.Text)
+		WriteFixtureConfigToFile(fixtures.Fixtures[id], fileName.Text)
 	})
 
 	// Cancel button.
 	buttonCancel := widget.NewButton("Cancel", func() {
-		// Restore any changed channels settings.
-		for channelNumber := range savedChannels {
-			cp.ChannelList[channelNumber].Settings = append(cp.ChannelList[channelNumber].Settings[:0:0], savedChannels[channelNumber].Settings...)
-		}
+		// Assign the old saved channels back for this fixture
+		fp.UpdateChannels = true
+		cp.ChannelList = savedChannels
+		fp.UpdatedChannelsList = cp.ChannelList
 		modal.Hide()
 	})
 

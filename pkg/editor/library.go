@@ -17,7 +17,6 @@
 package editor
 
 import (
-	"encoding/json"
 	"log"
 	"os"
 	"path/filepath"
@@ -25,6 +24,8 @@ import (
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/dialog"
 	"fyne.io/fyne/v2/widget"
+	"github.com/dhowlett99/dmxlights/pkg/fixture"
+	"github.com/go-yaml/yaml"
 )
 
 // showDirectoryPopup reads dirPath and displays its contents in a modal popup.
@@ -70,15 +71,35 @@ func showDirectoryPopup(dirPath string, parent fyne.Window, onSelect func(select
 	return popup
 }
 
-func WriteFixtureConfigFile(cp *ChannelPanel, configFileName string) {
-	// Marshall the config into a json object.
-	data, err := json.MarshalIndent(cp, "", " ")
+func ReadFixtureConfigFromFile(fileName string) fixture.Fixture {
+
+	// Create new fixture.
+	newFixture := fixture.Fixture{}
+
+	// Read the file.
+	data, err := os.ReadFile(fileName)
 	if err != nil {
-		log.Fatalf("error: marshalling config: %v", err)
+		log.Fatalf("error: reading config: %v from file:%s", err, fileName)
+	}
+
+	// Unmarshal the data into the new fixture.
+	err = yaml.Unmarshal(data, &newFixture)
+	if err != nil {
+		log.Fatalf("error:  reading fixture config: %v from file:%s", err, fileName)
+	}
+
+	return newFixture
+}
+
+func WriteFixtureConfigToFile(fixture fixture.Fixture, fileName string) {
+	// Marshall the channel panel into a yaml object.
+	data, err := yaml.Marshal(fixture)
+	if err != nil {
+		log.Fatalf("error: marshalling fixture config: %v", err)
 	}
 
 	// Get the preset filename for this project.
-	path := GetPresetNamePath(configFileName)
+	path := GetPresetNamePath(fileName)
 
 	// Write to file
 	err = os.WriteFile(path, data, 0644)
@@ -88,6 +109,6 @@ func WriteFixtureConfigFile(cp *ChannelPanel, configFileName string) {
 }
 
 func GetPresetNamePath(configFileName string) string {
-	path := "./fixturesLibrary/" + configFileName + ".json"
+	path := "./fixturesLibrary/" + configFileName + ".yaml"
 	return path
 }

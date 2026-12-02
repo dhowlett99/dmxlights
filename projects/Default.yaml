@@ -233,31 +233,23 @@ fixtures:
   address: 100
   channels:
   - number: 1
-    name: Red1
-  - number: 2
-    name: Green1
-  - number: 3
-    name: Blue1
-  - number: 4
     name: Red2
-  - number: 5
+  - number: 2
     name: Green2
-  - number: 6
+  - number: 3
     name: Blue2
+  - number: 4
+    name: Static
+    comment: Color Macros
+  - number: 5
+    name: Strobe
+    value: 16
+    comment: Strobe 016 to 25 / Auto Speed / Sound Sensitivity
+  - number: 6
+    name: Static
+    comment: Automatic Programs/ Sound-Active Mode
   - number: 7
-    name: Red3
-  - number: 8
-    name: Green3
-  - number: 9
-    name: Blue3
-  - number: 10
-    name: Red4
-  - number: 11
-    name: Green4
-  - number: 12
-    name: Blue4
-  - number: 13
-    name: Master
+    name: Dimmer
 - id: 10
   name: FOH XBRICK 2
   label: XBRICK2
