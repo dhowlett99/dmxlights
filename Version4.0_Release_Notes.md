@@ -24,6 +24,7 @@ Instead of fighting macOS for low-level control of the USB hardware, dmxlights n
 * Bug fix for flash buttons, when in static mode we flash between white and the color of the static scene. Reset now switches off static properly and clears out the off color back to black.
 * support for hot plugging / auto reconnect for Novation Launchpad.
 * Bug fix to static fades of different brightness of the same color.
+* Bug fix make Tilt, Pan, Sensitivity and Master into buttons to match bottom buttons.
 
 ![image](UsbDriverChanges.png)
 

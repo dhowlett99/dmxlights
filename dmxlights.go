@@ -455,7 +455,7 @@ func main() {
 	panel.ColorDisplay.Hidden = false
 
 	// Create objects for top status bar.
-	upLabel := widget.NewLabel("       ")
+	upLabel := widget.NewButton("       ", func() {})
 	panel.TiltLabel = upLabel
 
 	redLabel := widget.NewLabel(fmt.Sprintf("Red %02d", 0))
@@ -464,14 +464,15 @@ func main() {
 	greenLabel := widget.NewLabel(fmt.Sprintf("Green %02d", 0))
 	panel.GreenLabel = greenLabel
 
-	blueLabel := widget.NewLabel(fmt.Sprintf("Blue %02d", 0))
+	// The blue button is also used for Pan info.
+	blueLabel := widget.NewButton(fmt.Sprintf("Blue %02d", 0), func() {})
 	panel.BlueLabel = blueLabel
 
 	sensitivity := common.FindSensitivity(this.SoundGain)
-	sensitivityLabel := widget.NewLabel(fmt.Sprintf("Sensitivity %02d", sensitivity))
+	sensitivityLabel := widget.NewButton(fmt.Sprintf("Sensitivity %02d", sensitivity), func() {})
 	panel.SensitivityLabel = sensitivityLabel
 
-	masterLabel := widget.NewLabel(fmt.Sprintf("Master %02d", this.MasterBrightness))
+	masterLabel := widget.NewButton(fmt.Sprintf("Master %02d", this.MasterBrightness), func() {})
 	panel.MasterLabel = masterLabel
 
 	// Create a thread to handle GUI button events.

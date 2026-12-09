@@ -62,12 +62,12 @@ type MyPanel struct {
 	VersionLabel     *widget.Button
 	DisplayMode      *widget.Button
 	ColorDisplay     *fyne.Container
-	TiltLabel        *widget.Label
+	TiltLabel        *widget.Button
 	RedLabel         *widget.Label
 	GreenLabel       *widget.Label
-	BlueLabel        *widget.Label
-	SensitivityLabel *widget.Label
-	MasterLabel      *widget.Label
+	BlueLabel        *widget.Button // Used for Pan as well.
+	SensitivityLabel *widget.Button
+	MasterLabel      *widget.Button
 }
 
 func NewPanel() MyPanel {
