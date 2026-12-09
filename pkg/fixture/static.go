@@ -342,8 +342,16 @@ func fadeUp(fixtureNumber int, cmd common.FixtureCommand, lastColor common.Fixtu
 
 func setStaticOff(fixtureNumber int, cmd common.FixtureCommand, lastColor common.FixtureColor, stopFadeDown chan bool, stopFadeUp chan bool, fixtures *Fixtures, fixtureStepChannel chan common.FixtureCommand, eventsForLaunchpad chan common.ALight, guiButtons chan common.ALight, dmxController *dmx.ControllerConfig, dmxInterfacePresent bool) {
 
+	nextColor := common.FixtureColor{
+		RGBColor:   cmd.RGBStaticColors[fixtureNumber].Color,
+		Brightness: cmd.Master,
+		Flash:      cmd.RGBStaticColors[fixtureNumber].Flash,
+	}
+
 	if debug && fixtureNumber == 0 {
 		fmt.Printf("%d: staticOff() Fixture No %d lastColor %v\n", cmd.SequenceNumber, fixtureNumber, lastColor.RGBColor)
+		fmt.Printf("%d: Last Color %+v Last Brightnes %d\n", cmd.SequenceNumber, lastColor.RGBColor, lastColor.Brightness)
+		fmt.Printf("%d: Next Color %+v Next Brightnes %d\n", cmd.SequenceNumber, nextColor.RGBColor, nextColor.Brightness)
 	}
 
 	// Send stop to any running fade ups.
