@@ -4,7 +4,17 @@ GO111MODULE = on
 COVERAGE = -coverprofile=../c.out -covermode=atomic
 SHELL := /usr/bin/env bash
 VERSION := 4.0
+BUILD_FILE := .build_number
 GOPATH := $(shell go env GOPATH)
+
+# Create .build_number starting at 0 if it doesn't exist yet
+$(BUILD_FILE):
+	@echo 0 > $(BUILD_FILE)
+
+.PHONY: build bump
+
+bump: $(BUILD_FILE)
+	@expr $$(cat $(BUILD_FILE)) + 1 > $(BUILD_FILE)
 
 # Set Architecture
 ARCH ?= $(shell uname -m)
@@ -65,7 +75,9 @@ dep:
 	go mod init
 	go mod tidy
 
-build:
+build: bump
+	$(eval BUILD := $(shell cat $(BUILD_FILE)))
+	echo "Version ${VERSION} Build ${BUILD}"
 	go mod tidy
 	go build dmxlights.go
 
@@ -93,11 +105,13 @@ certificate:
 	# Upload self signed certificate to login keychain.
 	sudo security add-trusted-cert -r trustRoot -k "$(HOME)/Library/Keychains/login.keychain-db" dmxlights.crt
 
-deploy: installer certificate
+deploy: installer certificate 
+	$(eval BUILD := $(shell cat $(BUILD_FILE)))
+	echo "Version ${VERSION} Build ${BUILD}"	
 	rm -rf dmxlights.app/
 	codesign --remove-signature $(PORTAUDIO_DYLIB)
 	codesign --force --deep --entitlements entitlements.plist --sign $(CERT) -i $(APP_ID) $(PORTAUDIO_DYLIB)
-	$(GOPATH)/bin/fyne package --appVersion $(VERSION) --id $(APP_ID) -os darwin -icon dmxlights.png -use-raw-icon
+	$(GOPATH)/bin/fyne package --appVersion $(VERSION) -appBuild $(BUILD) --id $(APP_ID) -os darwin -icon dmxlights.png -use-raw-icon
 	# fix the Info.plist
 	./fix.sh dmxlights.app/Contents/Info.plist > /tmp/file
 	mv /tmp/file dmxlights.app/Contents/Info.plist
@@ -110,6 +124,7 @@ deploy: installer certificate
 	cp sequences.yaml dmxlights.app/Contents/Resources/
 	cp dmxlights.png dmxlights.app/Contents/Resources/
 	cp labels.yaml dmxlights.app/Contents/Resources/
+	cp Credits.html dmxlights.app/Contents/Resources/
 
 release: deploy
-	$(GOPATH)/bin/fyne release -os ios -appID $(APP_ID) -appVersion $(VERSION) -appBuild 1 -icon dmxlights.png -use-raw-icon -profile 1
+	$(GOPATH)/bin/fyne release -os ios -appID $(APP_ID) -appVersion $(VERSION) -appBuild ${BUILD} -icon dmxlights.png -use-raw-icon -profile 1
