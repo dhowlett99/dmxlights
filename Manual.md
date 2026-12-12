@@ -34,6 +34,14 @@
 
 ---
 
+## FTDI DMX Interface
+
+FTDI Connector Wiring
+![DMX Interface](./DMXInterfaceFTDIInterfaceWiring.png)
+
+XLR Connector Wiring (rear view)
+![XLR Connector Wiring](/DmxInterfaceWiringXLRSocket.png)
+
 ## 2. Installation & First Launch
 1. **Install the App:** Copy `dmxlights.app` into your Mac's **`/Applications`** folder (and optionally drag it to your Dock).
 2. **Connect Hardware:** Plug in your **Novation Launchpad Mini Mk3** and **FTDI DMX interface** via USB.
