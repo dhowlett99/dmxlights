@@ -122,6 +122,7 @@ type CurrentState struct {
 	Labels                      *labels.LabelData          // Space for button labels as loaded from labels.yaml
 	ButtonConfig                ButtonConfig               // Context sensitive abels for bottom row of buttons.
 	FixturesConfig              *fixture.Fixtures          // Pointer to fixtures.
+	DmxManager                  *dmx.DMXManager            // DMX Manager
 }
 
 func ProcessButtons(X int, Y int,

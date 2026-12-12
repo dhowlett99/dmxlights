@@ -861,10 +861,10 @@ func RunSettingsPopUp(w fyne.Window, soundConfig *sound.SoundConfig,
 	dmxLabels = append(dmxLabels, "Not Found")
 	var label string
 	if config != nil {
-		if config.PortName == "" {
+		if config.PortName() == "" {
 			label = "Not Connected"
 		} else {
-			label = "Connected:" + config.PortName
+			label = "Connected:" + config.PortName()
 		}
 		dmxLabels[0] = fmt.Sprintf("%s", label)
 

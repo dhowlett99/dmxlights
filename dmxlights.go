@@ -177,29 +177,53 @@ func main() {
 		this.SwitchChannels = append(this.SwitchChannels, newSwitch)
 	}
 
-	// Setup DMX interface.
-	fmt.Println("Setup DMX Interface")
-	_, dmxControllerConfig, err := dmx.NewDmXController()
+	// Setup DMX interfaces (supports multiple FTDI OpenDMX cards).
+	fmt.Println("Setup DMX Interfaces")
+	dmxManager := dmx.NewDMXManager()
+	defer dmxManager.CloseAll()
+
+	// Store manager on CurrentState (add `DmxManager *dmx.DMXManager` to buttons.CurrentState)
+	this.DmxManager = dmxManager
+
+	// Helper to update overall connection status whenever any card connects/disconnects
+	updateDMXStatus := func(universe int, port string, connected bool) {
+		if connected {
+			fmt.Printf("DMX Universe %d connected on %s\n", universe, port)
+		} else {
+			fmt.Printf("DMX Universe %d disconnected (%s)\n", universe, port)
+		}
+		this.DmxInterfacePresent = dmxManager.ConnectedCount() > 0
+	}
+
+	// Auto-discover and bind all plugged-in FTDI cards to Universes 1..N
+	// (Or use dmxManager.AddUniverse(1, "/dev/cu.usbserial-...", ...) for fixed port mapping)
+	boundCount, err := dmxManager.DiscoverAndBindAll(updateDMXStatus)
 	if err != nil {
-		fmt.Printf("dmx interface: %v\n", err)
+		fmt.Printf("dmx interfaces: %v\n", err)
 		this.DmxInterfacePresent = false
-	}
-	this.DmxInterfacePresent = dmxControllerConfig.IsConnected()
-	this.DmxControllerConfig = dmxControllerConfig
-
-	// Automatically update the UI whenever the cable connects or disconnects
-	dmxControllerConfig.OnStatusChange = func(connected bool) {
-		this.DmxInterfacePresent = connected
+	} else {
+		fmt.Printf("Bound %d DMX universe(s)\n", boundCount)
+		this.DmxInterfacePresent = dmxManager.ConnectedCount() > 0
 	}
 
-	// Save the presets on exit.
+	// Keep scanning every 1s so cards plugged in AFTER startup auto-bind to Universe 1..N
+	fmt.Printf("Start DMX Interface Hot Plug Watcher...\n")
+	dmxManager.StartHotPlugWatcher(1*time.Second, updateDMXStatus)
+
+	// Keep legacy DmxControllerConfig populated for Universe 1 backwards compatibility
+	if u1Ctrl, ok := dmxManager.Controller(1); ok {
+		this.DmxControllerConfig = dmx.NewConfigForController(u1Ctrl)
+	}
+
+	// Save the presets and close all DMX serial ports cleanly on exit.
 	c := make(chan os.Signal, 1)
 	signal.Notify(c, os.Interrupt, syscall.SIGTERM)
 	go func() {
 		<-c
-		fmt.Println("Saving Presets")
+		fmt.Println("Saving Presets & Closing DMX Interfaces")
 		presets.SavePresets(this.PresetsStore, this.ProjectName)
-		os.Exit(1)
+		dmxManager.CloseAll()
+		os.Exit(0)
 	}()
 
 	// Setup a connection to the Novation Launchpad.
@@ -216,11 +240,6 @@ func main() {
 		if !this.LaunchPadConnected {
 			this.LaunchpadName = "Not Found"
 		}
-	}
-
-	// If launchpad found, defer the close.
-	if this.LaunchPadConnected {
-		defer this.Pad.Close()
 	}
 
 	fyne.Do(func() {
@@ -283,6 +302,7 @@ func main() {
 				model.Show()
 			})
 		} else {
+			dmxManager.CloseAll()
 			os.Exit(0)
 		}
 	})
@@ -439,7 +459,7 @@ func main() {
 	this.SoundConfig = sound.NewSoundTrigger(this.SequenceChannels, guiButtons, eventsForLaunchpad)
 
 	// Generate the toolbar at the top.
-	toolbar := gui.MakeToolbar(myWindow, sequences, dmxControllerConfig,
+	toolbar := gui.MakeToolbar(myWindow, sequences, this.DmxControllerConfig,
 		guiButtons, eventsForLaunchpad, commandChannels, updateChannels,
 		fixturesConfig, startConfig, &this)
 
@@ -482,15 +502,15 @@ func main() {
 	launchpad.ListenAndSendToLaunchPad(eventsForLaunchpad, this.Pad, this.LaunchPadConnected)
 
 	// Add buttons to the main panel.
-	row0 := panel.GenerateRow(myWindow, 0, sequences, &this, eventsForLaunchpad, guiButtons, dmxControllerConfig, groupConfig, fixturesConfig, commandChannels, replyChannels, updateChannels, this.DmxInterfacePresent, this.SwitchOverrides)
-	row1 := panel.GenerateRow(myWindow, 1, sequences, &this, eventsForLaunchpad, guiButtons, dmxControllerConfig, groupConfig, fixturesConfig, commandChannels, replyChannels, updateChannels, this.DmxInterfacePresent, this.SwitchOverrides)
-	row2 := panel.GenerateRow(myWindow, 2, sequences, &this, eventsForLaunchpad, guiButtons, dmxControllerConfig, groupConfig, fixturesConfig, commandChannels, replyChannels, updateChannels, this.DmxInterfacePresent, this.SwitchOverrides)
-	row3 := panel.GenerateRow(myWindow, 3, sequences, &this, eventsForLaunchpad, guiButtons, dmxControllerConfig, groupConfig, fixturesConfig, commandChannels, replyChannels, updateChannels, this.DmxInterfacePresent, this.SwitchOverrides)
-	row4 := panel.GenerateRow(myWindow, 4, sequences, &this, eventsForLaunchpad, guiButtons, dmxControllerConfig, groupConfig, fixturesConfig, commandChannels, replyChannels, updateChannels, this.DmxInterfacePresent, this.SwitchOverrides)
-	row5 := panel.GenerateRow(myWindow, 5, sequences, &this, eventsForLaunchpad, guiButtons, dmxControllerConfig, groupConfig, fixturesConfig, commandChannels, replyChannels, updateChannels, this.DmxInterfacePresent, this.SwitchOverrides)
-	row6 := panel.GenerateRow(myWindow, 6, sequences, &this, eventsForLaunchpad, guiButtons, dmxControllerConfig, groupConfig, fixturesConfig, commandChannels, replyChannels, updateChannels, this.DmxInterfacePresent, this.SwitchOverrides)
-	row7 := panel.GenerateRow(myWindow, 7, sequences, &this, eventsForLaunchpad, guiButtons, dmxControllerConfig, groupConfig, fixturesConfig, commandChannels, replyChannels, updateChannels, this.DmxInterfacePresent, this.SwitchOverrides)
-	row8 := panel.GenerateRow(myWindow, 8, sequences, &this, eventsForLaunchpad, guiButtons, dmxControllerConfig, groupConfig, fixturesConfig, commandChannels, replyChannels, updateChannels, this.DmxInterfacePresent, this.SwitchOverrides)
+	row0 := panel.GenerateRow(myWindow, 0, sequences, &this, eventsForLaunchpad, guiButtons, this.DmxControllerConfig, groupConfig, fixturesConfig, commandChannels, replyChannels, updateChannels, this.DmxInterfacePresent, this.SwitchOverrides)
+	row1 := panel.GenerateRow(myWindow, 1, sequences, &this, eventsForLaunchpad, guiButtons, this.DmxControllerConfig, groupConfig, fixturesConfig, commandChannels, replyChannels, updateChannels, this.DmxInterfacePresent, this.SwitchOverrides)
+	row2 := panel.GenerateRow(myWindow, 2, sequences, &this, eventsForLaunchpad, guiButtons, this.DmxControllerConfig, groupConfig, fixturesConfig, commandChannels, replyChannels, updateChannels, this.DmxInterfacePresent, this.SwitchOverrides)
+	row3 := panel.GenerateRow(myWindow, 3, sequences, &this, eventsForLaunchpad, guiButtons, this.DmxControllerConfig, groupConfig, fixturesConfig, commandChannels, replyChannels, updateChannels, this.DmxInterfacePresent, this.SwitchOverrides)
+	row4 := panel.GenerateRow(myWindow, 4, sequences, &this, eventsForLaunchpad, guiButtons, this.DmxControllerConfig, groupConfig, fixturesConfig, commandChannels, replyChannels, updateChannels, this.DmxInterfacePresent, this.SwitchOverrides)
+	row5 := panel.GenerateRow(myWindow, 5, sequences, &this, eventsForLaunchpad, guiButtons, this.DmxControllerConfig, groupConfig, fixturesConfig, commandChannels, replyChannels, updateChannels, this.DmxInterfacePresent, this.SwitchOverrides)
+	row6 := panel.GenerateRow(myWindow, 6, sequences, &this, eventsForLaunchpad, guiButtons, this.DmxControllerConfig, groupConfig, fixturesConfig, commandChannels, replyChannels, updateChannels, this.DmxInterfacePresent, this.SwitchOverrides)
+	row7 := panel.GenerateRow(myWindow, 7, sequences, &this, eventsForLaunchpad, guiButtons, this.DmxControllerConfig, groupConfig, fixturesConfig, commandChannels, replyChannels, updateChannels, this.DmxInterfacePresent, this.SwitchOverrides)
+	row8 := panel.GenerateRow(myWindow, 8, sequences, &this, eventsForLaunchpad, guiButtons, this.DmxControllerConfig, groupConfig, fixturesConfig, commandChannels, replyChannels, updateChannels, this.DmxInterfacePresent, this.SwitchOverrides)
 
 	// Gather all the rows into a container called squares.
 	squares := container.New(layout.NewGridLayoutWithRows(gui.ColumnWidth), row0, row1, row2, row3, row4, row5, row6, row7, row8)
@@ -533,7 +553,7 @@ func main() {
 
 	// Start threads for each sequence.
 	for sequenceNumber := 0; sequenceNumber < numberOfSequences; sequenceNumber++ {
-		go sequence.StartSequence(*sequences[sequenceNumber], eventsForLaunchpad, guiButtons, dmxControllerConfig, fixturesConfig, this.SequenceChannels, this.SwitchChannels, this.SoundConfig, this.DmxInterfacePresent)
+		go sequence.StartSequence(*sequences[sequenceNumber], eventsForLaunchpad, guiButtons, this.DmxControllerConfig, fixturesConfig, this.SequenceChannels, this.SwitchChannels, this.SoundConfig, this.DmxInterfacePresent)
 	}
 
 	// Light the first sequence as the default selected.
@@ -545,7 +565,7 @@ func main() {
 	panel.LabelRightHandButtons()
 
 	// Clear the pad. Strobe is set to 0.
-	fixture.AllFixturesOff(sequences, eventsForLaunchpad, guiButtons, dmxControllerConfig, fixturesConfig, this.DmxInterfacePresent)
+	fixture.AllFixturesOff(sequences, eventsForLaunchpad, guiButtons, this.DmxControllerConfig, fixturesConfig, this.DmxInterfacePresent)
 	buttons.Clear(&this, sequences, fixturesConfig, commandChannels, eventsForLaunchpad, guiButtons, updateChannels)
 
 	// Callback to reinitialise the launchpad on reconnect.
@@ -577,7 +597,7 @@ func main() {
 
 			launchpad.ReadLaunchPadButtons(guiButtons, this, sequences, eventsForLaunchpad, dmxControllerConfig, fixturesConfig, commandChannels, replyChannels, updateChannels, dmxInterfaceCardPresent)
 
-		}(guiButtons, &this, sequences, eventsForLaunchpad, dmxControllerConfig, fixturesConfig, commandChannels, replyChannels, updateChannels, this.DmxInterfacePresent)
+		}(guiButtons, &this, sequences, eventsForLaunchpad, this.DmxControllerConfig, fixturesConfig, commandChannels, replyChannels, updateChannels, this.DmxInterfacePresent)
 	}
 
 	// Show this sequence running status in the start/stop button.
@@ -588,14 +608,14 @@ func main() {
 
 	// Main menu.
 	openProject := fyne.NewMenuItem("Open", func() {
-		gui.FileOpen(myWindow, startConfig, &this, sequences, dmxControllerConfig, fixturesConfig,
+		gui.FileOpen(myWindow, startConfig, &this, sequences, this.DmxControllerConfig, fixturesConfig,
 			commandChannels, eventsForLaunchpad, guiButtons, updateChannels)
 	})
 	saveProject := fyne.NewMenuItem("Save", func() {
 		gui.FileSave(myWindow, startConfig, fixturesConfig, commandChannels)
 	})
 	editSettings := fyne.NewMenuItem("Edit", func() {
-		modal := gui.RunSettingsPopUp(myWindow, this.SoundConfig, guiButtons, eventsForLaunchpad, dmxControllerConfig, this.LaunchpadName)
+		modal := gui.RunSettingsPopUp(myWindow, this.SoundConfig, guiButtons, eventsForLaunchpad, this.DmxControllerConfig, this.LaunchpadName)
 		modal.Resize(fyne.NewSize(250, 250))
 		modal.Show()
 	})

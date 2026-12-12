@@ -1,5 +1,5 @@
 // Copyright (C) 2022,2023 dhowlett99.
-// This is the dmxlights dmx interface (macOS native serial OpenDMX driver).
+// This is the dmxlights dmx interface (macOS native serial multi-OpenDMX driver).
 
 package dmx
 
@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"sort"
 	"sync"
 	"syscall"
 	"time"
@@ -23,54 +24,88 @@ const (
 	preferredPort     = "/dev/cu.usbserial-A50285BI"
 )
 
-// ControllerConfig holds the active port and forwards channel updates to the controller.
-type ControllerConfig struct {
-	PortName       string
-	controller     *DMXController
-	OnStatusChange func(connected bool)
-}
-
-// SetChannel updates a DMX channel (1-512) in memory even while disconnected.
-func (cfg *ControllerConfig) SetChannel(index int16, data byte) error {
-	if cfg == nil || cfg.controller == nil {
-		return errors.New("DMX controller config not initialized")
-	}
-	return cfg.controller.SetChannel(index, data)
-}
-
-// DMXController manages an FT232RL OpenDMX interface over macOS's native serial port.
-type DMXController struct {
-	mu       sync.Mutex
-	file     *os.File
-	portName string
-	universe [513]byte // Byte 0 = DMX Start Code (0x00), Bytes 1..512 = Channels 1..512
-	stopCh   chan struct{}
-	stopOnce sync.Once
-}
-
-// findFTDIPort checks your known adapter first, then falls back to any usbserial port.
-func findFTDIPort() (string, error) {
+// FindFTDIPorts returns all detected USB-serial ports on macOS, sorted deterministically.
+// If preferredPort is present, it is placed first in the returned slice.
+func FindFTDIPorts() ([]string, error) {
 	patterns := []string{
 		"/dev/cu.usbserial*",
 		"/dev/cu.usbmodem*",
 		"/dev/cu.FT*",
 	}
+
+	seen := make(map[string]struct{})
+	var ports []string
+
+	if _, err := os.Stat(preferredPort); err == nil {
+		seen[preferredPort] = struct{}{}
+		ports = append(ports, preferredPort)
+	}
+
+	var discovered []string
 	for _, pattern := range patterns {
 		matches, err := filepath.Glob(pattern)
-		if err == nil && len(matches) > 0 {
-			return matches[0], nil
+		if err != nil {
+			continue
+		}
+		for _, m := range matches {
+			if _, exists := seen[m]; !exists {
+				seen[m] = struct{}{}
+				discovered = append(discovered, m)
+			}
 		}
 	}
 
-	allPorts, _ := filepath.Glob("/dev/cu.*")
-	return "", fmt.Errorf("no FTDI serial device found (available ports: %v)", allPorts)
+	sort.Strings(discovered)
+	ports = append(ports, discovered...)
+
+	if len(ports) == 0 {
+		allPorts, _ := filepath.Glob("/dev/cu.*")
+		return nil, fmt.Errorf("no FTDI serial devices found (available ports: %v)", allPorts)
+	}
+
+	return ports, nil
+}
+
+// findFTDIPort returns the preferred adapter if present, or the first available USB-serial port.
+func findFTDIPort() (string, error) {
+	ports, err := FindFTDIPorts()
+	if err != nil {
+		return "", err
+	}
+	return ports[0], nil
+}
+
+// DMXController manages a single FT232RL OpenDMX interface over macOS's native serial port.
+type DMXController struct {
+	mu             sync.Mutex
+	file           *os.File
+	targetPort     string // Optional fixed port path; if empty, auto-discovers
+	portName       string // Currently active port path
+	universe       [513]byte
+	stopCh         chan struct{}
+	stopOnce       sync.Once
+	onStatusChange func(port string, connected bool)
 }
 
 // Connect opens the FTDI serial port in non-blocking mode for DMX512 (250000 baud, 8N2).
+// If targetPort is set on the controller, it connects exclusively to that port.
 func (c *DMXController) Connect() error {
-	port, err := findFTDIPort()
-	if err != nil {
-		return err
+	c.mu.Lock()
+	target := c.targetPort
+	c.mu.Unlock()
+
+	var port string
+	var err error
+	if target != "" {
+		if _, err := os.Stat(target); err != nil {
+			return fmt.Errorf("target port %s not found: %w", target, err)
+		}
+		port = target
+	} else {
+		port, err = findFTDIPort()
+		if err != nil {
+			return err
+		}
 	}
 
 	// Wait for macOS AppleUSBFTDI DriverKit to finish initializing the chip on hot-plug
@@ -92,7 +127,7 @@ func (c *DMXController) Connect() error {
 	var termios syscall.Termios
 	if _, _, errno := syscall.Syscall6(syscall.SYS_IOCTL, fd, syscall.TIOCGETA, uintptr(unsafe.Pointer(&termios)), 0, 0, 0); errno != 0 {
 		f.Close()
-		return fmt.Errorf("TIOCGETA failed: %v", errno)
+		return fmt.Errorf("TIOCGETA failed on %s: %v", port, errno)
 	}
 
 	// Raw mode: 8 data bits, no parity, 2 stop bits (8N2), no flow control
@@ -103,14 +138,14 @@ func (c *DMXController) Connect() error {
 
 	if _, _, errno := syscall.Syscall6(syscall.SYS_IOCTL, fd, syscall.TIOCSETA, uintptr(unsafe.Pointer(&termios)), 0, 0, 0); errno != 0 {
 		f.Close()
-		return fmt.Errorf("TIOCSETA failed: %v", errno)
+		return fmt.Errorf("TIOCSETA failed on %s: %v", port, errno)
 	}
 
 	// Set exact 250,000 baud using macOS IOSSIOSPEED ioctl
 	speed := uint64(dmxBaudRate)
 	if _, _, errno := syscall.Syscall(syscall.SYS_IOCTL, fd, darwinIOSSIOSPEED, uintptr(unsafe.Pointer(&speed))); errno != 0 {
 		f.Close()
-		return fmt.Errorf("failed to set 250000 baud: %v", errno)
+		return fmt.Errorf("failed to set 250000 baud on %s: %v", port, errno)
 	}
 
 	c.mu.Lock()
@@ -133,6 +168,14 @@ func (c *DMXController) SetChannel(index int16, data byte) error {
 	c.universe[index] = data
 	c.mu.Unlock()
 	return nil
+}
+
+// SetUniverse copies a full 512-channel frame into the controller buffer at once.
+func (c *DMXController) SetUniverse(channels [512]byte) {
+	c.mu.Lock()
+	c.universe[0] = 0x00
+	copy(c.universe[1:], channels[:])
+	c.mu.Unlock()
 }
 
 // Render transmits one complete DMX512 frame (BREAK -> MAB -> Start Code + 512 channels).
@@ -159,11 +202,35 @@ func (c *DMXController) Render() error {
 	time.Sleep(16 * time.Microsecond)
 
 	// 3. Write Start Code (0x00) + all 512 channels
-	_, err := c.file.Write(c.universe[:])
+	n, err := c.file.Write(c.universe[:])
 	if errors.Is(err, syscall.EAGAIN) || errors.Is(err, syscall.EWOULDBLOCK) {
+		// Flush output buffer so a partial/skipped write after BREAK does not corrupt the next frame
+		out := 2 // FWRITE
+		syscall.Syscall(syscall.SYS_IOCTL, fd, syscall.TIOCFLUSH, uintptr(unsafe.Pointer(&out)))
 		return nil
 	}
-	return err
+	if err != nil {
+		return err
+	}
+	if n != len(c.universe) {
+		out := 2 // FWRITE
+		syscall.Syscall(syscall.SYS_IOCTL, fd, syscall.TIOCFLUSH, uintptr(unsafe.Pointer(&out)))
+	}
+	return nil
+}
+
+// IsConnected reports whether this controller's serial interface is currently active.
+func (c *DMXController) IsConnected() bool {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.file != nil
+}
+
+// PortName returns the currently connected serial port path (thread-safe).
+func (c *DMXController) PortName() string {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.portName
 }
 
 // closeFileLocked flushes pending serial buffers and closes the fd immediately.
@@ -177,6 +244,7 @@ func (c *DMXController) closeFileLocked() error {
 
 	err := c.file.Close()
 	c.file = nil
+	c.portName = ""
 	return err
 }
 
@@ -193,37 +261,9 @@ func (c *DMXController) Close() error {
 	return c.closeFileLocked()
 }
 
-// IsConnected reports whether a DMX serial interface is currently active.
-func (cfg *ControllerConfig) IsConnected() bool {
-	if cfg == nil || cfg.controller == nil {
-		return false
-	}
-	cfg.controller.mu.Lock()
-	defer cfg.controller.mu.Unlock()
-	return cfg.controller.file != nil
-}
-
-func NewDmXController() (*DMXController, *ControllerConfig, error) {
-	controller := &DMXController{
-		stopCh: make(chan struct{}),
-	}
-
-	config := &ControllerConfig{
-		controller: controller,
-	}
-
-	// Attempt immediate connection at startup, but do not fail if unplugged
-	connected := false
-	if err := controller.Connect(); err == nil {
-		config.PortName = controller.portName
-		connected = true
-		fmt.Printf("Connected to DMX interface on %s\n", controller.portName)
-	} else {
-		fmt.Printf("No DMX interface found at startup; waiting for USB connection...\n")
-	}
-
-	// Continuous DMX512 refresh loop with auto-connect & auto-reconnect
-	go func(c *DMXController, cfg *ControllerConfig) {
+// startRenderLoop runs the continuous DMX512 refresh and auto-reconnect cycle for one card.
+func (c *DMXController) startRenderLoop() {
+	go func() {
 		for {
 			select {
 			case <-c.stopCh:
@@ -231,14 +271,11 @@ func NewDmXController() (*DMXController, *ControllerConfig, error) {
 			default:
 			}
 
-			if !connected {
+			if !c.IsConnected() {
 				if err := c.Connect(); err == nil {
-					cfg.PortName = c.portName
-					connected = true
-					fmt.Printf("Connected to DMX interface on %s\n", c.portName)
-					if cfg.OnStatusChange != nil {
-						cfg.OnStatusChange(true)
-					}
+					port := c.PortName()
+					fmt.Printf("Connected to DMX interface on %s\n", port)
+					c.notifyStatus(port, true)
 				} else {
 					select {
 					case <-c.stopCh:
@@ -250,15 +287,13 @@ func NewDmXController() (*DMXController, *ControllerConfig, error) {
 			}
 
 			if err := c.Render(); err != nil {
-				fmt.Printf("DMX interface disconnected (%v); waiting to reconnect...\n", err)
 				c.mu.Lock()
+				oldPort := c.portName
 				c.closeFileLocked()
 				c.mu.Unlock()
-				cfg.PortName = ""
-				connected = false
-				if cfg.OnStatusChange != nil {
-					cfg.OnStatusChange(false)
-				}
+
+				fmt.Printf("DMX interface on %s disconnected (%v); waiting to reconnect...\n", oldPort, err)
+				c.notifyStatus(oldPort, false)
 				continue
 			}
 
@@ -269,7 +304,286 @@ func NewDmXController() (*DMXController, *ControllerConfig, error) {
 			case <-time.After(35 * time.Millisecond):
 			}
 		}
-	}(controller, config)
+	}()
+}
 
-	return controller, config, nil
+func (c *DMXController) notifyStatus(port string, connected bool) {
+	c.mu.Lock()
+	cb := c.onStatusChange
+	c.mu.Unlock()
+	if cb != nil {
+		cb(port, connected)
+	}
+}
+
+// NewDMXControllerForPort creates and starts a DMXController bound to a specific FTDI port path.
+// If portPath is empty, it falls back to auto-discovering the preferred/first FTDI port.
+func NewDMXControllerForPort(portPath string, onStatus func(port string, connected bool)) *DMXController {
+	c := &DMXController{
+		targetPort:     portPath,
+		stopCh:         make(chan struct{}),
+		onStatusChange: onStatus,
+	}
+
+	// Attempt immediate connection at startup without failing if unplugged
+	if err := c.Connect(); err == nil {
+		port := c.PortName()
+		fmt.Printf("Connected to DMX interface on %s\n", port)
+		c.notifyStatus(port, true)
+	} else if portPath != "" {
+		fmt.Printf("DMX interface %s not found at startup; waiting for USB connection...\n", portPath)
+	} else {
+		fmt.Printf("No DMX interface found at startup; waiting for USB connection...\n")
+	}
+
+	c.startRenderLoop()
+	return c
+}
+
+// DMXManager coordinates multiple FTDI OpenDMX interfaces mapped by universe number (1, 2, ...).
+type DMXManager struct {
+	mu          sync.RWMutex
+	stopWatcher chan struct{}
+	watcherOnce sync.Once
+	controllers map[int]*DMXController
+}
+
+// NewDMXManager initializes an empty multi-universe DMX manager.
+func NewDMXManager() *DMXManager {
+	return &DMXManager{
+		controllers: make(map[int]*DMXController),
+		stopWatcher: make(chan struct{}),
+	}
+}
+
+// StartHotPlugWatcher polls for newly connected FTDI adapters every interval
+// and automatically binds them to the next available universe (1..N).
+func (m *DMXManager) StartHotPlugWatcher(interval time.Duration, onStatus func(universe int, port string, connected bool)) {
+	if interval <= 0 {
+		interval = 1 * time.Second
+	}
+
+	go func() {
+		ticker := time.NewTicker(interval)
+		defer ticker.Stop()
+
+		for {
+			select {
+			case <-m.stopWatcher:
+				return
+			case <-ticker.C:
+				// Ignore "no FTDI serial devices found" errors while waiting for a plug-in
+				_, _ = m.DiscoverAndBindAll(onStatus)
+			}
+		}
+	}()
+}
+
+// AddUniverse binds a specific FTDI serial port path (e.g. "/dev/cu.usbserial-A50285BI")
+// to a universe ID and starts its independent render loop.
+func (m *DMXManager) AddUniverse(universe int, portPath string, onStatus func(port string, connected bool)) error {
+	if universe < 1 {
+		return fmt.Errorf("universe %d must be >= 1", universe)
+	}
+	if portPath == "" {
+		return errors.New("portPath cannot be empty when adding a specific universe")
+	}
+
+	m.mu.Lock()
+	for u, existing := range m.controllers {
+		if u != universe && existing.targetPort == portPath {
+			m.mu.Unlock()
+			return fmt.Errorf("port %s is already assigned to universe %d", portPath, u)
+		}
+	}
+	old := m.controllers[universe]
+	m.mu.Unlock()
+
+	if old != nil {
+		old.Close()
+	}
+
+	// Create and connect outside m.mu.Lock() so onStatus callbacks can safely query DMXManager
+	ctrl := NewDMXControllerForPort(portPath, onStatus)
+
+	m.mu.Lock()
+	m.controllers[universe] = ctrl
+	m.mu.Unlock()
+
+	return nil
+}
+
+// DiscoverAndBindAll scans for all connected FTDI interfaces and assigns them sequentially
+// to universes 1..N (skipping any ports already bound). Returns the number of newly added universes.
+func (m *DMXManager) DiscoverAndBindAll(onStatus func(universe int, port string, connected bool)) (int, error) {
+	ports, err := FindFTDIPorts()
+	if err != nil {
+		return 0, err
+	}
+
+	m.mu.Lock()
+	usedPorts := make(map[string]bool)
+	nextUniverse := 1
+	for u, ctrl := range m.controllers {
+		usedPorts[ctrl.targetPort] = true
+		if u >= nextUniverse {
+			nextUniverse = u + 1
+		}
+	}
+
+	type pendingBind struct {
+		universe int
+		port     string
+	}
+	var toBind []pendingBind
+	for _, port := range ports {
+		if usedPorts[port] {
+			continue
+		}
+		toBind = append(toBind, pendingBind{
+			universe: nextUniverse,
+			port:     port,
+		})
+		usedPorts[port] = true
+		nextUniverse++
+	}
+	m.mu.Unlock()
+
+	// Start each controller outside m.mu.Lock() so initial status callbacks don't deadlock
+	for _, item := range toBind {
+		univ := item.universe
+		port := item.port
+
+		var cb func(string, bool)
+		if onStatus != nil {
+			cb = func(p string, conn bool) {
+				onStatus(univ, p, conn)
+			}
+		}
+
+		ctrl := NewDMXControllerForPort(port, cb)
+
+		m.mu.Lock()
+		m.controllers[univ] = ctrl
+		m.mu.Unlock()
+	}
+
+	return len(toBind), nil
+}
+
+// SetChannel sets a DMX channel (1-512) on the specified universe.
+func (m *DMXManager) SetChannel(universe int, channel int16, value byte) error {
+	m.mu.RLock()
+	ctrl, exists := m.controllers[universe]
+	m.mu.RUnlock()
+
+	if !exists {
+		return fmt.Errorf("universe %d not configured", universe)
+	}
+	return ctrl.SetChannel(channel, value)
+}
+
+// SetUniverse updates all 512 channels on the specified universe at once.
+func (m *DMXManager) SetUniverse(universe int, channels [512]byte) error {
+	m.mu.RLock()
+	ctrl, exists := m.controllers[universe]
+	m.mu.RUnlock()
+
+	if !exists {
+		return fmt.Errorf("universe %d not configured", universe)
+	}
+	ctrl.SetUniverse(channels)
+	return nil
+}
+
+// Controller returns the underlying DMXController for a universe, if configured.
+func (m *DMXManager) Controller(universe int) (*DMXController, bool) {
+	m.mu.RLock()
+	defer m.mu.RUnlock()
+	ctrl, ok := m.controllers[universe]
+	return ctrl, ok
+}
+
+// CloseAll cleanly stops the hot-plug watcher, all render loops, and closes all serial ports.
+func (m *DMXManager) CloseAll() {
+	m.watcherOnce.Do(func() {
+		if m.stopWatcher != nil {
+			close(m.stopWatcher)
+		}
+	})
+
+	m.mu.Lock()
+	defer m.mu.Unlock()
+
+	for id, ctrl := range m.controllers {
+		ctrl.Close()
+		delete(m.controllers, id)
+	}
+}
+
+// --- Backwards-compatible single-controller wrapper ---
+
+// ControllerConfig holds the active port and forwards channel updates to the controller.
+type ControllerConfig struct {
+	controller     *DMXController
+	Manager        *DMXManager // Multi-universe manager
+	OnStatusChange func(connected bool)
+}
+
+// PortName safely returns the active serial port name.
+func (cfg *ControllerConfig) PortName() string {
+	if cfg == nil || cfg.controller == nil {
+		return ""
+	}
+	return cfg.controller.PortName()
+}
+
+// SetChannel updates a DMX channel (1-512) in memory even while disconnected.
+func (cfg *ControllerConfig) SetChannel(index int16, data byte) error {
+	if cfg == nil || cfg.controller == nil {
+		return errors.New("DMX controller config not initialized")
+	}
+	return cfg.controller.SetChannel(index, data)
+}
+
+// IsConnected reports whether a DMX serial interface is currently active.
+func (cfg *ControllerConfig) IsConnected() bool {
+	if cfg == nil || cfg.controller == nil {
+		return false
+	}
+	return cfg.controller.IsConnected()
+}
+
+// NewDmXController preserves the original single-interface constructor while delegating
+// to the thread-safe DMXController implementation.
+func NewDmXController() (*DMXController, *ControllerConfig, error) {
+	cfg := &ControllerConfig{}
+	ctrl := NewDMXControllerForPort("", func(_ string, connected bool) {
+		if cfg.OnStatusChange != nil {
+			cfg.OnStatusChange(connected)
+		}
+	})
+	cfg.controller = ctrl
+	return ctrl, cfg, nil
+}
+
+// ConnectedCount returns how many configured DMX universes currently have an active USB connection.
+func (m *DMXManager) ConnectedCount() int {
+	m.mu.RLock()
+	defer m.mu.RUnlock()
+
+	count := 0
+	for _, ctrl := range m.controllers {
+		if ctrl.IsConnected() {
+			count++
+		}
+	}
+	return count
+}
+
+// NewConfigForController wraps an existing DMXController in a legacy ControllerConfig.
+func NewConfigForController(ctrl *DMXController) *ControllerConfig {
+	return &ControllerConfig{
+		controller: ctrl,
+	}
 }
