@@ -836,7 +836,7 @@ func FileSave(myWindow fyne.Window, startConfig *fixture.Fixtures, fixturesConfi
 }
 
 func RunSettingsPopUp(w fyne.Window, soundConfig *sound.SoundConfig,
-	guiButtons chan common.ALight, eventsForLaunchPad chan common.ALight, config *dmx.ControllerConfig, launchPadName string) (modal *widget.PopUp) {
+	guiButtons chan common.ALight, eventsForLaunchPad chan common.ALight, dmxControllerConfig *dmx.ControllerConfig, launchPadName string) (modal *widget.PopUp) {
 
 	selectedInput := soundConfig.GetDeviceName()
 
@@ -857,22 +857,25 @@ func RunSettingsPopUp(w fyne.Window, soundConfig *sound.SoundConfig,
 
 	// DMX interface configuration.
 	dmxInterfaceLabel := widget.NewLabel("DMX Interface Installed ")
-	var dmxLabels []string
-	dmxLabels = append(dmxLabels, "Not Found")
-	var label string
-	if config != nil {
-		if config.PortName() == "" {
-			label = "Not Connected"
-		} else {
-			label = "Connected:" + config.PortName()
-		}
-		dmxLabels[0] = fmt.Sprintf("%s", label)
 
-	}
-	dmxInterfaceSelect := widget.NewSelect(dmxLabels, func(value string) {
-		selectedInput = dmxLabels[0]
+	// Discover available DMX interfaces.
+	dmxOptions := dmxControllerConfig.UniverseStatuses()
+
+	// dmxLabels = append(dmxLabels, "Not Found")
+	// var label string
+	// if config != nil {
+	// 	if config.PortName() == "" {
+	// 		label = "Not Connected"
+	// 	} else {
+	// 		label = "Connected:" + config.PortName()
+	// 	}
+	// 	dmxLabels[0] = fmt.Sprintf("%s", label)
+	// }
+
+	dmxInterfaceSelect := widget.NewSelect(dmxOptions, func(value string) {
+		selectedInput = dmxOptions[0]
 	})
-	dmxInterfaceSelect.PlaceHolder = dmxLabels[0]
+	dmxInterfaceSelect.PlaceHolder = dmxOptions[0]
 
 	// Audio interface configuration.
 	audioInterfaceLabel := widget.NewLabel("Select Audio Input")

@@ -587,3 +587,45 @@ func NewConfigForController(ctrl *DMXController) *ControllerConfig {
 		controller: ctrl,
 	}
 }
+
+// UniverseStatuses returns a sorted list of human-readable status strings for all configured universes.
+func (m *DMXManager) UniverseStatuses() []string {
+	m.mu.RLock()
+	defer m.mu.RUnlock()
+
+	if len(m.controllers) == 0 {
+		return []string{"Not Found"}
+	}
+
+	// Sort universe IDs (1, 2, ...)
+	ids := make([]int, 0, len(m.controllers))
+	for id := range m.controllers {
+		ids = append(ids, id)
+	}
+	sort.Ints(ids)
+
+	statuses := make([]string, 0, len(ids))
+	for _, id := range ids {
+		ctrl := m.controllers[id]
+		if ctrl.IsConnected() {
+			statuses = append(statuses, fmt.Sprintf("U%d: Connected (%s)", id, ctrl.PortName()))
+		} else {
+			statuses = append(statuses, fmt.Sprintf("U%d: Disconnected (%s)", id, ctrl.targetPort))
+		}
+	}
+	return statuses
+}
+
+// UniverseStatuses exposes the multi-universe status list through ControllerConfig.
+func (cfg *ControllerConfig) UniverseStatuses() []string {
+	if cfg == nil {
+		return []string{"Not Found"}
+	}
+	if cfg.Manager != nil {
+		return cfg.Manager.UniverseStatuses()
+	}
+	if cfg.controller != nil && cfg.controller.IsConnected() {
+		return []string{"Connected:" + cfg.controller.PortName()}
+	}
+	return []string{"Not Found"}
+}

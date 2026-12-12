@@ -210,9 +210,9 @@ func main() {
 	fmt.Printf("Start DMX Interface Hot Plug Watcher...\n")
 	dmxManager.StartHotPlugWatcher(1*time.Second, updateDMXStatus)
 
-	// Keep legacy DmxControllerConfig populated for Universe 1 backwards compatibility
-	if u1Ctrl, ok := dmxManager.Controller(1); ok {
-		this.DmxControllerConfig = dmx.NewConfigForController(u1Ctrl)
+	// Attach dmxManager directly so UniverseStatuses(), SetUniverseChannel(), and IsConnected() see all universes
+	this.DmxControllerConfig = &dmx.ControllerConfig{
+		Manager: dmxManager,
 	}
 
 	// Save the presets and close all DMX serial ports cleanly on exit.
