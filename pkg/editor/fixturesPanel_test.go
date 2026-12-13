@@ -462,3 +462,95 @@ func Test_removeEmptyActions(t *testing.T) {
 		})
 	}
 }
+
+func makeTestChannels(count int) []fixture.Channel {
+	channels := make([]fixture.Channel, count)
+	for i := 0; i < count; i++ {
+		channels[i] = fixture.Channel{
+			Number: int16(i + 1),
+			Name:   "Ch",
+		}
+	}
+	return channels
+}
+
+func TestCheckForNoOverlap(t *testing.T) {
+	tests := []struct {
+		name          string
+		fixtures      []fixture.Fixture
+		expectError   bool
+		expectErrorID int
+	}{
+		{
+			name: "Valid non-overlapping fixtures on Universe 1",
+			fixtures: []fixture.Fixture{
+				{ID: 1, Name: "PAR 1", Type: "rgb", Universe: 1, Address: 1, Channels: makeTestChannels(4)},
+				{ID: 2, Name: "PAR 2", Type: "rgb", Universe: 1, Address: 5, Channels: makeTestChannels(4)},
+			},
+			expectError: false,
+		},
+		{
+			name: "Overlapping fixtures on Universe 1",
+			fixtures: []fixture.Fixture{
+				{ID: 1, Name: "PAR 1", Type: "rgb", Universe: 1, Address: 1, Channels: makeTestChannels(4)},
+				{ID: 2, Name: "PAR 2", Type: "rgb", Universe: 1, Address: 4, Channels: makeTestChannels(4)},
+			},
+			expectError:   true,
+			expectErrorID: 1,
+		},
+		{
+			name: "Same address on Universe 1 and Universe 2 does not overlap",
+			fixtures: []fixture.Fixture{
+				{ID: 1, Name: "FOH PAR 1", Type: "rgb", Universe: 1, Address: 1, Channels: makeTestChannels(7)},
+				{ID: 2, Name: "Stage PAR 1", Type: "rgb", Universe: 2, Address: 1, Channels: makeTestChannels(7)},
+			},
+			expectError: false,
+		},
+		{
+			name: "Legacy fixture with Universe 0 defaults to Universe 1 and catches overlap",
+			fixtures: []fixture.Fixture{
+				{ID: 1, Name: "Legacy PAR", Type: "rgb", Universe: 0, Address: 1, Channels: makeTestChannels(4)},
+				{ID: 2, Name: "New PAR", Type: "rgb", Universe: 1, Address: 3, Channels: makeTestChannels(4)},
+			},
+			expectError:   true,
+			expectErrorID: 1,
+		},
+		{
+			name: "Switch fixtures sharing address are ignored",
+			fixtures: []fixture.Fixture{
+				{ID: 1, Name: "PAR 1", Type: "rgb", Universe: 1, Address: 1, Channels: makeTestChannels(4)},
+				{ID: 2, Name: "Smoke Switch", Type: "switch", Universe: 1, Address: 1, Channels: makeTestChannels(1)},
+			},
+			expectError: false,
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			fp := FixturesPanel{
+				DMXAddressEntryError: make(map[int]bool),
+			}
+			fixturesConfig := &fixture.Fixtures{
+				Fixtures: tc.fixtures,
+			}
+
+			reports, err := checkForNoOverlap(fixturesConfig, fp)
+
+			if tc.expectError {
+				if err == nil {
+					t.Fatalf("expected overlap error, got nil")
+				}
+				if len(reports) == 0 {
+					t.Fatalf("expected error report message, got empty slice")
+				}
+				if !fp.DMXAddressEntryError[tc.expectErrorID] {
+					t.Fatalf("expected DMXAddressEntryError[%d] to be true, got false", tc.expectErrorID)
+				}
+			} else {
+				if err != nil {
+					t.Fatalf("expected no error, got: %v (reports: %v)", err, reports)
+				}
+			}
+		})
+	}
+}

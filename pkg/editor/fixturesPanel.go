@@ -73,6 +73,7 @@ const (
 	FIXTURE_NUMBER
 	FIXTURE_NAME
 	FIXTURE_LABEL
+	FIXTURE_UNIVERSE
 	FIXTURE_ADDRESS
 	FIXTURE_DESCRIPTION
 	FIXTURE_DELETE
@@ -99,6 +100,7 @@ func makeArray(fixtures *fixture.Fixtures) [][]string {
 		newFixture = append(newFixture, fmt.Sprintf("%d", fixture.Number))
 		newFixture = append(newFixture, fixture.Name)
 		newFixture = append(newFixture, fixture.Label)
+		newFixture = append(newFixture, fmt.Sprintf("%d", fixture.Universe))
 		newFixture = append(newFixture, fmt.Sprintf("%d", fixture.Address))
 		newFixture = append(newFixture, fixture.Description)
 		newFixture = append(newFixture, "-")
@@ -130,6 +132,7 @@ func updateArray(fixtures []fixture.Fixture) [][]string {
 		newFixture = append(newFixture, fmt.Sprintf("%d", fixture.Number))
 		newFixture = append(newFixture, fixture.Name)
 		newFixture = append(newFixture, fixture.Label)
+		newFixture = append(newFixture, fmt.Sprintf("%d", fixture.Universe))
 		newFixture = append(newFixture, fmt.Sprintf("%d", fixture.Address))
 		newFixture = append(newFixture, fixture.Description)
 		newFixture = append(newFixture, "-")
@@ -215,6 +218,7 @@ func NewFixturePanel(this *buttons.CurrentState, sequences []*common.Sequence, w
 		newItem.Label = f.Label
 		newItem.Group = f.Group
 		newItem.Number = f.Number
+		newItem.Universe = f.Universe
 		newItem.Address = f.Address
 		newItem.Description = f.Description
 		newItem.Type = f.Type
@@ -268,6 +272,10 @@ func NewFixturePanel(this *buttons.CurrentState, sequences []*common.Sequence, w
 				container.NewStack(
 					canvas.NewRectangle(colors.White),
 					widget.NewEntry(), // Label.
+				),
+				container.NewStack(
+					canvas.NewRectangle(colors.White),
+					widget.NewSelect([]string{"1", "2"}, func(value string) {}), // Universe (1 or 2).
 				),
 				container.NewStack(
 					canvas.NewRectangle(colors.White),
@@ -442,6 +450,24 @@ func NewFixturePanel(this *buttons.CurrentState, sequences []*common.Sequence, w
 				}
 			}
 
+			// Fixture Universe.
+			if i.Col == FIXTURE_UNIVERSE {
+				showField(FIXTURE_UNIVERSE, o)
+				o.(*fyne.Container).Objects[FIXTURE_UNIVERSE].(*fyne.Container).Objects[RECTANGLE].(*canvas.Rectangle).FillColor = colors.White
+				sel := o.(*fyne.Container).Objects[FIXTURE_UNIVERSE].(*fyne.Container).Objects[TEXT].(*widget.Select)
+				sel.OnChanged = nil
+				uniVal := data[i.Row][i.Col]
+				if uniVal != "1" && uniVal != "2" {
+					uniVal = "1"
+				}
+				sel.SetSelected(uniVal)
+				sel.OnChanged = func(value string) {
+					newFixture := makeNewFixture(data, i, FIXTURE_UNIVERSE, value, fp.FixtureList)
+					fp.FixtureList = UpdateFixture(fp.FixtureList, fp.FixtureList[i.Row].ID, newFixture)
+					data = updateArray(fp.FixtureList)
+				}
+			}
+
 			// Fixture DMX Address.
 			if i.Col == FIXTURE_ADDRESS {
 				showField(FIXTURE_ADDRESS, o)
@@ -608,11 +634,12 @@ func NewFixturePanel(this *buttons.CurrentState, sequences []*common.Sequence, w
 	fp.FixturePanel.SetColumnWidth(3, 59)  // Fixture Number
 	fp.FixturePanel.SetColumnWidth(4, 80)  // Name
 	fp.FixturePanel.SetColumnWidth(5, 80)  // Label
-	fp.FixturePanel.SetColumnWidth(6, 50)  // DMX Address
-	fp.FixturePanel.SetColumnWidth(7, 140) // Description
-	fp.FixturePanel.SetColumnWidth(8, 20)  // Delete Button
-	fp.FixturePanel.SetColumnWidth(9, 20)  // Add Button
-	fp.FixturePanel.SetColumnWidth(10, 40) // Channels Button
+	fp.FixturePanel.SetColumnWidth(6, 50)  // Universe
+	fp.FixturePanel.SetColumnWidth(7, 50)  // DMX Address
+	fp.FixturePanel.SetColumnWidth(8, 140) // Description
+	fp.FixturePanel.SetColumnWidth(9, 20)  // Delete Button
+	fp.FixturePanel.SetColumnWidth(10, 20) // Add Button
+	fp.FixturePanel.SetColumnWidth(11, 40) // Channels Button
 
 	// Save button.
 	buttonSave = widget.NewButton("OK", func() {
@@ -814,14 +841,23 @@ func checkForNoOverlap(fixtures *fixture.Fixtures, fp FixturesPanel) ([]string, 
 	var err error
 	var reports []string
 
-	for _, fixture := range fixtures.Fixtures {
+	for _, f := range fixtures.Fixtures {
+		u1 := f.Universe
+		if u1 < 1 {
+			u1 = 1
+		}
 		for _, testfixture := range fixtures.Fixtures {
-			if fixture.Type != "switch" && fixture.ID != testfixture.ID {
-				if checkOverlap(int(fixture.Address), int(fixture.Address)+len(fixture.Channels), int(testfixture.Address), int(testfixture.Address)+len(testfixture.Channels)) {
-					fp.DMXAddressEntryError[fixture.ID] = true
+			u2 := testfixture.Universe
+			if u2 < 1 {
+				u2 = 1
+			}
+			// Only check for overlapping addresses when both fixtures are on the same universe
+			if f.Type != "switch" && testfixture.Type != "switch" && f.ID != testfixture.ID && u1 == u2 {
+				if checkOverlap(int(f.Address), int(f.Address)+len(f.Channels), int(testfixture.Address), int(testfixture.Address)+len(testfixture.Channels)) {
+					fp.DMXAddressEntryError[f.ID] = true
 					// We have an overlapping DMX address.
 					err = fmt.Errorf("overlapping DMX Address")
-					reports = append(reports, fmt.Sprintf("overlapping DMX Address on fixture %s with fixture %s", fixture.Name, testfixture.Name))
+					reports = append(reports, fmt.Sprintf("overlapping DMX Address on Universe %d: fixture %s with fixture %s", u1, f.Name, testfixture.Name))
 					return reports, err
 				}
 			}
@@ -1098,8 +1134,10 @@ func hideAllFields(o fyne.CanvasObject) {
 	o.(*fyne.Container).Objects[FIXTURE_NAME].(*fyne.Container).Objects[RECTANGLE].(*canvas.Rectangle).Hidden = true
 	o.(*fyne.Container).Objects[FIXTURE_LABEL].(*fyne.Container).Objects[TEXT].(*widget.Entry).Hidden = true
 	o.(*fyne.Container).Objects[FIXTURE_LABEL].(*fyne.Container).Objects[RECTANGLE].(*canvas.Rectangle).Hidden = true
-	o.(*fyne.Container).Objects[FIXTURE_ADDRESS].(*fyne.Container).Objects[TEXT].(*widget.Entry).Hidden = true
+	o.(*fyne.Container).Objects[FIXTURE_UNIVERSE].(*fyne.Container).Objects[RECTANGLE].(*canvas.Rectangle).Hidden = true
+	o.(*fyne.Container).Objects[FIXTURE_UNIVERSE].(*fyne.Container).Objects[TEXT].(*widget.Select).Hidden = true
 	o.(*fyne.Container).Objects[FIXTURE_ADDRESS].(*fyne.Container).Objects[RECTANGLE].(*canvas.Rectangle).Hidden = true
+	o.(*fyne.Container).Objects[FIXTURE_ADDRESS].(*fyne.Container).Objects[TEXT].(*widget.Entry).Hidden = true
 	o.(*fyne.Container).Objects[FIXTURE_DESCRIPTION].(*fyne.Container).Objects[TEXT].(*widget.Entry).Hidden = true
 	o.(*fyne.Container).Objects[FIXTURE_DESCRIPTION].(*fyne.Container).Objects[RECTANGLE].(*canvas.Rectangle).Hidden = true
 	o.(*fyne.Container).Objects[FIXTURE_DELETE].(*widget.Button).Hidden = true
@@ -1129,6 +1167,9 @@ func showField(field int, o fyne.CanvasObject) {
 	case field == FIXTURE_LABEL:
 		o.(*fyne.Container).Objects[FIXTURE_LABEL].(*fyne.Container).Objects[TEXT].(*widget.Entry).Hidden = false
 		o.(*fyne.Container).Objects[FIXTURE_LABEL].(*fyne.Container).Objects[RECTANGLE].(*canvas.Rectangle).Hidden = false
+	case field == FIXTURE_UNIVERSE:
+		o.(*fyne.Container).Objects[FIXTURE_UNIVERSE].(*fyne.Container).Objects[TEXT].(*widget.Select).Hidden = false
+		o.(*fyne.Container).Objects[FIXTURE_UNIVERSE].(*fyne.Container).Objects[RECTANGLE].(*canvas.Rectangle).Hidden = false
 	case field == FIXTURE_ADDRESS:
 		o.(*fyne.Container).Objects[FIXTURE_ADDRESS].(*fyne.Container).Objects[TEXT].(*widget.Entry).Hidden = false
 		o.(*fyne.Container).Objects[FIXTURE_ADDRESS].(*fyne.Container).Objects[RECTANGLE].(*canvas.Rectangle).Hidden = false
@@ -1162,6 +1203,8 @@ func makeNewFixture(data [][]string, i widget.TableCellID, field int, value stri
 	group, _ := strconv.Atoi(data[i.Row][FIXTURE_GROUP])
 	newFixture.Group = group
 	newFixture.Description = data[i.Row][FIXTURE_DESCRIPTION]
+	universe, _ := strconv.Atoi(data[i.Row][FIXTURE_UNIVERSE])
+	newFixture.Universe = universe
 	address, _ := strconv.Atoi(data[i.Row][FIXTURE_ADDRESS])
 	newFixture.Address = int16(address)
 
@@ -1193,6 +1236,10 @@ func makeNewFixture(data [][]string, i widget.TableCellID, field int, value stri
 
 	case field == FIXTURE_LABEL:
 		newFixture.Label = value
+
+	case field == FIXTURE_UNIVERSE:
+		universe, _ := strconv.Atoi(value)
+		newFixture.Universe = universe
 
 	case field == FIXTURE_ADDRESS:
 		address, _ := strconv.Atoi(value)
@@ -1236,14 +1283,16 @@ func headerUpdate(id widget.TableCellID, o fyne.CanvasObject) {
 	case 5:
 		header.SetText("Label")
 	case 6:
-		header.SetText("DMX")
+		header.SetText("Uni")
 	case 7:
-		header.SetText("Description")
+		header.SetText("DMX")
 	case 8:
-		header.SetText("-")
+		header.SetText("Description")
 	case 9:
-		header.SetText("+")
+		header.SetText("-")
 	case 10:
+		header.SetText("+")
+	case 11:
 		header.SetText("Select")
 	}
 
@@ -1276,6 +1325,7 @@ func removeEmptyActions(fixtureList []fixture.Fixture) []fixture.Fixture {
 		newFixture.Description = f.Description
 		newFixture.Type = f.Type
 		newFixture.Group = f.Group
+		newFixture.Universe = f.Universe
 		newFixture.Address = f.Address
 		newFixture.Channels = f.Channels
 

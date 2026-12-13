@@ -41,7 +41,8 @@ fixtures:
   description: Chauvet Slimpar 56 7 channel mode.
   type: rgb
   group: 1
-  address: 8
+  universe: 2
+  address: 1
   channels:
   - number: 1
     name: Red2
