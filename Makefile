@@ -128,3 +128,48 @@ deploy: installer certificate
 
 release: deploy
 	$(GOPATH)/bin/fyne release -os ios -appID $(APP_ID) -appVersion $(VERSION) -appBuild ${BUILD} -icon dmxlights.png -use-raw-icon -profile 1
+
+
+
+
+# FTDI EEPROM Serial Number Programming Targets
+# Usage:
+#   make ftdi-scan                 # Check connected USB serial chips & Product IDs
+#   make ftdi-flash SERIAL=DMX00001  # Program single connected FTDI card
+
+SERIAL ?= DMX00001
+PID    ?= 0x6001
+
+.PHONY: ftdi-deps ftdi-scan ftdi-flash
+
+ftdi-deps:
+	@command -v ftdi_eeprom >/dev/null 2>&1 || { \
+		echo "Installing libftdi via Homebrew..."; \
+		brew install libftdi; \
+	}
+
+ftdi-scan:
+	@echo "=== Connected USB Serial Devices ==="
+	@ls -1 /dev/cu.usbserial* 2>/dev/null || echo "No /dev/cu.usbserial* devices found"
+	@echo ""
+	@echo "=== USB Hardware Info ==="
+	@system_profiler SPUSBDataType | grep -A 12 -i "FT232\|FTDI\|USB Serial\|UART" || true
+
+ftdi-flash: ftdi-deps
+	@COUNT=$$(ls -1 /dev/cu.usbserial* 2>/dev/null | wc -l | tr -d ' '); \
+	if [ "$$COUNT" -eq "0" ]; then \
+		echo "Error: No FTDI device connected. Plug in ONE card and retry."; \
+		exit 1; \
+	elif [ "$$COUNT" -gt "1" ]; then \
+		echo "Error: Multiple USB serial devices detected ($$COUNT). Unplug all except ONE card first!"; \
+		ls -1 /dev/cu.usbserial*; \
+		exit 1; \
+	fi
+	@echo "Generating temporary EEPROM config for serial=$(SERIAL) (PID=$(PID))..."
+	@printf 'vendor_id=0x0403\nproduct_id=$(PID)\nmanufacturer="dmxlights"\nproduct="OpenDMX Interface"\nserial="$(SERIAL)"\nuse_serial=true\nmax_power=100\n' > /tmp/ftdi_$(SERIAL).conf
+	@echo "Flashing EEPROM (requires sudo to access USB device)..."
+	sudo ftdi_eeprom --flash-eeprom /tmp/ftdi_$(SERIAL).conf
+	@rm -f /tmp/ftdi_$(SERIAL).conf
+	@echo ""
+	@echo "Done! Unplug the FTDI card, plug it back in, and run 'make ftdi-scan' to verify."
+
