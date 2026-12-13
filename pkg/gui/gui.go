@@ -855,6 +855,8 @@ func RunSettingsPopUp(w fyne.Window, soundConfig *sound.SoundConfig,
 	})
 	launchpadSelect.PlaceHolder = launchPadName
 
+	// Start of DMX Universe Selection.
+
 	formatPortStatus := func(port string, connected bool) string {
 		if port == "" {
 			return "Not connected"
@@ -865,33 +867,33 @@ func RunSettingsPopUp(w fyne.Window, soundConfig *sound.SoundConfig,
 		return fmt.Sprintf("Waiting (%s)", port)
 	}
 
-	// Build dropdown options with live connection status for each detected port.
-	rawPorts := dmxControllerConfig.ConnectedPorts()
-	u1Port, u1Connected := dmxControllerConfig.GetUniversePort(1)
-	u2Port, u2Connected := dmxControllerConfig.GetUniversePort(2)
-
-	portStatusMap := make(map[string]string) // formatted label -> raw port path
-	var portOptions []string
-
-	for _, p := range rawPorts {
-		isConnected := (p == u1Port && u1Connected) || (p == u2Port && u2Connected)
-		label := formatPortStatus(p, isConnected)
-		portOptions = append(portOptions, label)
-		portStatusMap[label] = p
-	}
-	if len(portOptions) == 0 {
-		portOptions = []string{"Not connected"}
-	}
-
-	// Declare both widgets before defining the refresh helper.
 	dmxUniverse1Label := widget.NewLabel("Universe 1")
 	dmxUniverse2Label := widget.NewLabel("Universe 2")
+
 	var dmxInterfaceSelect1 *widget.Select
-	dmxInterfaceSelect2 := widget.NewLabel(formatPortStatus(u2Port, u2Connected))
+	dmxInterfaceSelect2 := widget.NewLabel("Not connected")
+	portStatusMap := make(map[string]string)
 
 	refreshUniverseStatus := func() {
+		rawPorts := dmxControllerConfig.ConnectedPorts()
 		curU1Port, curU1Conn := dmxControllerConfig.GetUniversePort(1)
 		curU2Port, curU2Conn := dmxControllerConfig.GetUniversePort(2)
+
+		newMap := make(map[string]string)
+		var newOptions []string
+
+		for _, p := range rawPorts {
+			isConnected := (p == curU1Port && curU1Conn) || (p == curU2Port && curU2Conn)
+			label := formatPortStatus(p, isConnected)
+			newOptions = append(newOptions, label)
+			newMap[label] = p
+		}
+		if len(newOptions) == 0 {
+			newOptions = []string{"Not connected"}
+		}
+
+		portStatusMap = newMap
+		dmxInterfaceSelect1.Options = newOptions
 
 		if curU1Port == "" {
 			dmxInterfaceSelect1.Selected = ""
@@ -904,7 +906,21 @@ func RunSettingsPopUp(w fyne.Window, soundConfig *sound.SoundConfig,
 		dmxInterfaceSelect2.SetText(formatPortStatus(curU2Port, curU2Conn))
 	}
 
-	dmxInterfaceSelect1 = widget.NewSelect(portOptions, func(selectedLabel string) {
+	stopSettingsRefresh := make(chan struct{})
+	go func() {
+		ticker := time.NewTicker(1 * time.Second)
+		defer ticker.Stop()
+		for {
+			select {
+			case <-stopSettingsRefresh:
+				return
+			case <-ticker.C:
+				fyne.Do(refreshUniverseStatus)
+			}
+		}
+	}()
+
+	dmxInterfaceSelect1 = widget.NewSelect([]string{"Not connected"}, func(selectedLabel string) {
 		rawPort, ok := portStatusMap[selectedLabel]
 		if !ok || rawPort == "" {
 			return
@@ -914,8 +930,10 @@ func RunSettingsPopUp(w fyne.Window, soundConfig *sound.SoundConfig,
 		refreshUniverseStatus()
 	})
 
-	// Populate initial status for both Universe 1 and Universe 2.
+	// Populate initial options and status immediately
 	refreshUniverseStatus()
+
+	// End of DMX universe selection.
 
 	// Populate initial status for both Universe 1 and Universe 2.
 	refreshUniverseStatus()
