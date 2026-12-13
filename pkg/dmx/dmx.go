@@ -759,3 +759,60 @@ func (m *DMXManager) ActiveUniverse() int {
 func (cfg *ControllerConfig) ActiveUniverse() int {
 	return cfg.GetActiveUniverse()
 }
+
+// ConnectedPorts returns a list of all currently bound/connected serial port paths.
+func (m *DMXManager) ConnectedPorts() []string {
+	m.mu.RLock()
+	defer m.mu.RUnlock()
+
+	var ports []string
+	for u := 1; u <= 2; u++ {
+		if ctrl := m.controllers[u]; ctrl != nil {
+			p := ctrl.PortName()
+			if p == "" {
+				p = ctrl.TargetPort()
+			}
+			if p != "" {
+				ports = append(ports, p)
+			}
+		}
+	}
+	return ports
+}
+
+// AssignUniverse1Port ensures the selected port path is mapped to Universe 1.
+// If that port is currently on Universe 2, it swaps Universe 1 and Universe 2 in memory.
+func (m *DMXManager) AssignUniverse1Port(port string) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+
+	c2 := m.controllers[2]
+	if c2 != nil && (c2.PortName() == port || c2.TargetPort() == port) {
+		m.controllers[1], m.controllers[2] = m.controllers[2], m.controllers[1]
+		m.activeUniverse = 1
+	}
+}
+
+// ConnectedPorts returns the list of active serial ports from DMXManager.
+func (cfg *ControllerConfig) ConnectedPorts() []string {
+	if cfg == nil || cfg.Manager == nil {
+		return nil
+	}
+	return cfg.Manager.ConnectedPorts()
+}
+
+// AssignUniverse1Port assigns the chosen serial port to Universe 1 (and moves the other to Universe 2).
+func (cfg *ControllerConfig) AssignUniverse1Port(port string) {
+	if cfg == nil || cfg.Manager == nil {
+		return
+	}
+	cfg.Manager.AssignUniverse1Port(port)
+}
+
+// GetUniversePort returns the port path and connection status for a given universe (1 or 2).
+func (cfg *ControllerConfig) GetUniversePort(universe int) (string, bool) {
+	if cfg == nil || cfg.Manager == nil {
+		return "", false
+	}
+	return cfg.Manager.GetUniversePort(universe)
+}

@@ -855,31 +855,70 @@ func RunSettingsPopUp(w fyne.Window, soundConfig *sound.SoundConfig,
 	})
 	launchpadSelect.PlaceHolder = launchPadName
 
-	// DMX interface configuration.
-	dmxInterfaceLabel := widget.NewLabel("DMX Universe ")
-
-	// Discover available DMX interfaces.
-	dmxOptions := dmxControllerConfig.UniverseStatuses()
-	dmxInterfaceSelect := widget.NewSelect(dmxOptions, func(DMXvalue string) {
-
-		var chosenUniverse int
-		if _, err := fmt.Sscanf(DMXvalue, "U%d:", &chosenUniverse); err == nil && chosenUniverse >= 1 {
-			if err := dmxControllerConfig.SetActiveUniverse(chosenUniverse); err != nil {
-				fmt.Printf("Failed to switch DMX output to Universe %d: %v\n", chosenUniverse, err)
-			} else {
-				fmt.Printf("Switched active DMX output to Universe %d (%s)\n", chosenUniverse, DMXvalue)
-			}
+	formatPortStatus := func(port string, connected bool) string {
+		if port == "" {
+			return "Not connected"
 		}
-	})
-
-	// Pre-select whichever card is currently active when the Settings dialog opens
-	activeIdx := dmxControllerConfig.ActiveUniverse() - 1
-	if activeIdx >= 0 && activeIdx < len(dmxOptions) {
-		dmxInterfaceSelect.SetSelectedIndex(activeIdx)
-	} else if len(dmxOptions) > 0 {
-		dmxInterfaceSelect.SetSelectedIndex(0)
+		if connected {
+			return fmt.Sprintf("Connected (%s)", port)
+		}
+		return fmt.Sprintf("Waiting (%s)", port)
 	}
 
+	// Build dropdown options with live connection status for each detected port.
+	rawPorts := dmxControllerConfig.ConnectedPorts()
+	u1Port, u1Connected := dmxControllerConfig.GetUniversePort(1)
+	u2Port, u2Connected := dmxControllerConfig.GetUniversePort(2)
+
+	portStatusMap := make(map[string]string) // formatted label -> raw port path
+	var portOptions []string
+
+	for _, p := range rawPorts {
+		isConnected := (p == u1Port && u1Connected) || (p == u2Port && u2Connected)
+		label := formatPortStatus(p, isConnected)
+		portOptions = append(portOptions, label)
+		portStatusMap[label] = p
+	}
+	if len(portOptions) == 0 {
+		portOptions = []string{"Not connected"}
+	}
+
+	// Declare both widgets before defining the refresh helper.
+	dmxUniverse1Label := widget.NewLabel("Universe 1")
+	dmxUniverse2Label := widget.NewLabel("Universe 2")
+	var dmxInterfaceSelect1 *widget.Select
+	dmxInterfaceSelect2 := widget.NewLabel(formatPortStatus(u2Port, u2Connected))
+
+	refreshUniverseStatus := func() {
+		curU1Port, curU1Conn := dmxControllerConfig.GetUniversePort(1)
+		curU2Port, curU2Conn := dmxControllerConfig.GetUniversePort(2)
+
+		if curU1Port == "" {
+			dmxInterfaceSelect1.Selected = ""
+			dmxInterfaceSelect1.PlaceHolder = "Not connected"
+		} else {
+			dmxInterfaceSelect1.Selected = formatPortStatus(curU1Port, curU1Conn)
+		}
+		dmxInterfaceSelect1.Refresh()
+
+		dmxInterfaceSelect2.SetText(formatPortStatus(curU2Port, curU2Conn))
+	}
+
+	dmxInterfaceSelect1 = widget.NewSelect(portOptions, func(selectedLabel string) {
+		rawPort, ok := portStatusMap[selectedLabel]
+		if !ok || rawPort == "" {
+			return
+		}
+		dmxControllerConfig.AssignUniverse1Port(rawPort)
+		fmt.Printf("Assigned Universe 1 to %s\n", rawPort)
+		refreshUniverseStatus()
+	})
+
+	// Populate initial status for both Universe 1 and Universe 2.
+	refreshUniverseStatus()
+
+	// Populate initial status for both Universe 1 and Universe 2.
+	refreshUniverseStatus()
 	// Audio interface configuration.
 	audioInterfaceLabel := widget.NewLabel("Select Audio Input")
 	audioInterfaceSelect := widget.NewSelect(soundConfig.GetSoundConfig(), func(AudioValue string) {
@@ -897,7 +936,8 @@ func RunSettingsPopUp(w fyne.Window, soundConfig *sound.SoundConfig,
 	modal = widget.NewModalPopUp(
 		container.NewVBox(
 			title,
-			container.NewHBox(dmxInterfaceLabel, dmxInterfaceSelect),
+			container.NewHBox(dmxUniverse1Label, dmxInterfaceSelect1),
+			container.NewHBox(dmxUniverse2Label, dmxInterfaceSelect2),
 			container.NewHBox(launchpadLabel, launchpadSelect),
 			container.NewHBox(audioInterfaceLabel, audioInterfaceSelect),
 			widget.NewLabel(""),
