@@ -18,13 +18,20 @@ This version of DMX Lights was developed on macOS 10.15.7 (19H2026)
 * Support for the new Fyne threading model in v2.8.2
 * Ability to save and restore a fixture config by name
 * Throttle Fix to stop overrunning Launchpad
-* Replaced the raw libusb USB driver (oliread/usbdmx) with a native macOS serial port implementation that communicates directly through Apple's built-in FTDI Virtual COM Port driver (/dev/cu.usbserial-A50285BI).
-Instead of fighting macOS for low-level control of the USB hardware, dmxlights now works with macOS's built-in driver as a high-speed serial port.
+* Native macOS Serial Multi-OpenDMX Driver - Replaced the raw libusb USB driver (oliread/usbdmx) with a native macOS serial port implementation that communicates directly through Apple's built-in FTDI Virtual COM Port driver (/dev/cu.usbserial-A50285BI).
+Instead of fighting macOS for low-level control of the USB hardware, dmxlights now works with macOS's built-in driver as a high-speed serial port. Zero libusb / kextunload Dependencies: Replaced the legacy libusb FTDI implementation with a native macOS Darwin serial driver (pkg/dmx) communicating directly with /dev/cu.usbserial-* devices via native ioctl calls (250,000 baud, 8N2, hardware BREAK and MAB timing).
+• Automatic Discovery & Hot-Plug Watcher: Connected FTDI OpenDMX interfaces are automatically discovered at startup and bound to Universe 1 and Universe 2, with a background hot-plug watcher that detects and binds interfaces plugged in while the app is running.
+• Non-Blocking Disconnect Recovery: Serial port writes and flushes run in non-blocking mode (O_NONBLOCK / TIOCFLUSH) so unplugging a cable mid-show never stalls the UI or audio engine, and interfaces automatically reconnect once plugged back in.
 * support for hot plugging / auto reconnect for dmx controller interface.
 * Bug fix for flash buttons, when in static mode we flash between white and the color of the static scene. Reset now switches off static properly and clears out the off color back to black.
 * support for hot plugging / auto reconnect for Novation Launchpad.
 * Bug fix to static fades of different brightness of the same color.
 * Bug fix make Tilt, Pan, Sensitivity and Master into buttons to match bottom buttons.
+* Dual-Universe DMX512 Support (1,024 Channels) Simultaneous Two-Universe Output: dmxlights now supports running two independent DMX512 universes (Universe 1 and Universe 2, 512 channels each) concurrently across two USB-to-DMX interfaces.
+* Per-Fixture Universe Addressing: Fixtures now support an optional universe property (1 or 2, defaulting to 1 for full backwards compatibility with existing project YAML files) alongside standard 1–512 DMX channel addressing.
+* Settings UI Improvements Live Universe Port Assignment: Added Universe 1 interface selection and live Universe 2 connection status monitoring in the Settings dialog Zero-Flicker In-Memory Universe Swapping: Switching the primary interface in Settings swaps Universe 1 and Universe 2 mappings in memory without closing or resetting active serial connections—ideal for clone FTDI adapters that share identical factory serial numbers.
+
+## DMX Driver
 
 ![image](UsbDriverChanges.png)
 
