@@ -95,6 +95,7 @@ type CurrentState struct {
 	LastStaticColorButtonY      int                        // Which Static Color button did we change last.
 	SoundGain                   float32                    // Fine gain -0.09 -> 0.09
 	SelectedFixture             int                        // Which fixture is selected when changing scanner color or gobo.
+	SelectedUniverse            int                        // Which DMX universe this fixture is in.
 	FollowingAction             string                     // String to find next function, used in selecting a fixture.
 	OffsetPan                   int                        // Offset for Pan.
 	OffsetTilt                  int                        // Offset for Tilt.

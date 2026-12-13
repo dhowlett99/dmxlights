@@ -222,7 +222,7 @@ func newMiniSequencer(fixture *Fixture,
 			if debug {
 				fmt.Printf("fixture %s: Control: send master Address %d Value %d \n", fixture.Name, fixture.Address+int16(masterChannel), master)
 			}
-			SetChannel(fixture.Name, "Master", fixture.Address+int16(masterChannel), byte(master), dmxController, dmxInterfacePresent)
+			SetChannel(fixture.Name, "Master", fixture.Universe, fixture.Address+int16(masterChannel), byte(master), dmxController, dmxInterfacePresent)
 		}
 
 		if fixtureHasChannel(fixture, "Shutter") {
@@ -241,13 +241,13 @@ func newMiniSequencer(fixture *Fixture,
 				if debug_mini {
 					fmt.Printf("Override is set Address=%d Strobe Shutter=%t DMX Value=%d\n", fixture.Address+int16(shutterChannel), override.Shutter, shutter)
 				}
-				SetChannel(fixture.Name, "Shutter", fixture.Address+int16(shutterChannel), byte(shutter), dmxController, dmxInterfacePresent)
+				SetChannel(fixture.Name, "Shutter", fixture.Universe, fixture.Address+int16(shutterChannel), byte(shutter), dmxController, dmxInterfacePresent)
 			} else {
 				shutter := GetADMXValueByName(fixture, "Open", "Shutter")
 				if debug_mini {
 					fmt.Printf("Override is set Address=%d Open Shutter=%t DMX Value=%d\n", fixture.Address+int16(shutterChannel), override.Shutter, shutter)
 				}
-				SetChannel(fixture.Name, "Shutter", fixture.Address+int16(shutterChannel), byte(shutter), dmxController, dmxInterfacePresent)
+				SetChannel(fixture.Name, "Shutter", fixture.Universe, fixture.Address+int16(shutterChannel), byte(shutter), dmxController, dmxInterfacePresent)
 			}
 		}
 
@@ -268,7 +268,7 @@ func newMiniSequencer(fixture *Fixture,
 					fmt.Printf("Override is set so Rotate is %d DMX Vaue %d\n", override.Rotate, rotate)
 				}
 			}
-			SetChannel(fixture.Name, "Rotate", fixture.Address+int16(rotateChannel), byte(rotate), dmxController, dmxInterfacePresent)
+			SetChannel(fixture.Name, "Rotate", fixture.Universe, fixture.Address+int16(rotateChannel), byte(rotate), dmxController, dmxInterfacePresent)
 		}
 
 		if fixtureHasChannel(fixture, "Color") {
@@ -288,7 +288,7 @@ func newMiniSequencer(fixture *Fixture,
 					fmt.Printf("Override is set so Color is %d DMX Vaue %d\n", override.Gobo, color)
 				}
 			}
-			SetChannel(fixture.Name, "Color", fixture.Address+int16(colorChannel), byte(color), dmxController, dmxInterfacePresent)
+			SetChannel(fixture.Name, "Color", fixture.Universe, fixture.Address+int16(colorChannel), byte(color), dmxController, dmxInterfacePresent)
 		}
 
 		if fixtureHasChannel(fixture, "Gobo") {
@@ -307,7 +307,7 @@ func newMiniSequencer(fixture *Fixture,
 					fmt.Printf("Override is set so Gobo is %d DMX Vaue %d\n", override.Gobo, gobo)
 				}
 			}
-			SetChannel(fixture.Name, "Gobo", fixture.Address+int16(goboChannel), byte(gobo), dmxController, dmxInterfacePresent)
+			SetChannel(fixture.Name, "Gobo", fixture.Universe, fixture.Address+int16(goboChannel), byte(gobo), dmxController, dmxInterfacePresent)
 		}
 
 		if fixtureHasChannel(fixture, "ProgramSpeed") && action.ProgramSpeed != "" {
@@ -330,7 +330,7 @@ func newMiniSequencer(fixture *Fixture,
 				}
 			}
 			// Now play that DMX value on the program channel of this fixture.
-			SetChannel(fixture.Name, "ProgramSpeed", fixture.Address+int16(programSpeedChannel), byte(programSpeed), dmxController, dmxInterfacePresent)
+			SetChannel(fixture.Name, "ProgramSpeed", fixture.Universe, fixture.Address+int16(programSpeedChannel), byte(programSpeed), dmxController, dmxInterfacePresent)
 		}
 
 		if fixtureHasChannel(fixture, "Program") {
@@ -348,9 +348,9 @@ func newMiniSequencer(fixture *Fixture,
 				fmt.Printf("fixture %s: Control: send Program Address %d Value %d \n", fixture.Name, fixture.Address+int16(programState), master)
 			}
 			if blackout {
-				SetChannel(fixture.Name, "Program", fixture.Address+int16(programChannel), 0, dmxController, dmxInterfacePresent)
+				SetChannel(fixture.Name, "Program", fixture.Universe, fixture.Address+int16(programChannel), 0, dmxController, dmxInterfacePresent)
 			} else {
-				SetChannel(fixture.Name, "Program", fixture.Address+int16(programChannel), byte(programState), dmxController, dmxInterfacePresent)
+				SetChannel(fixture.Name, "Program", fixture.Universe, fixture.Address+int16(programChannel), byte(programState), dmxController, dmxInterfacePresent)
 			}
 		}
 
@@ -673,15 +673,15 @@ func newMiniSequencer(fixture *Fixture,
 						select {
 						case <-switchChannels[swiTch.Number].StopRotate:
 							time.Sleep(1 * time.Millisecond)
-							SetChannel(fixture.Name, "Rotate", fixture.Address+int16(rotateChannel), byte(0), dmxController, dmxInterfacePresent)
+							SetChannel(fixture.Name, "Rotate", fixture.Universe, fixture.Address+int16(rotateChannel), byte(0), dmxController, dmxInterfacePresent)
 							return
 						case <-switchChannels[swiTch.Number].KeepRotateAlive:
 							time.Sleep(1 * time.Millisecond)
 							continue
 						case <-time.After(1500 * time.Millisecond):
-							SetChannel(fixture.Name, "Rotate", fixture.Address+int16(rotateChannel), byte(0), dmxController, dmxInterfacePresent)
+							SetChannel(fixture.Name, "Rotate", fixture.Universe, fixture.Address+int16(rotateChannel), byte(0), dmxController, dmxInterfacePresent)
 							time.Sleep(250 * time.Millisecond)
-							SetChannel(fixture.Name, "Master", fixture.Address+int16(masterChannel), byte(0), dmxController, dmxInterfacePresent)
+							SetChannel(fixture.Name, "Master", fixture.Universe, fixture.Address+int16(masterChannel), byte(0), dmxController, dmxInterfacePresent)
 						}
 					}
 				}(swiTch.Number)

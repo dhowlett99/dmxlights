@@ -183,7 +183,7 @@ func selectScannerColor(sequences []*common.Sequence, X int, Y int, this *Curren
 	sequences[this.SelectedSequence] = common.RefreshSequence(this.SelectedSequence, commandChannels, updateChannels)
 
 	// If the sequence isn't running this will force a single color DMX message.
-	fixture.MapFixturesColorOnly(this.SelectedSequence, this.SelectedFixture, this.ScannerColor, dmxController, fixturesConfig, this.DmxInterfacePresent)
+	fixture.MapFixturesColorOnly(this.SelectedSequence, this.SelectedFixture, fixture.EffectiveUniverse(this.SelectedUniverse), this.ScannerColor, dmxController, fixturesConfig, this.DmxInterfacePresent)
 
 	// Clear the pattern function keys
 	common.ClearSelectedRowOfButtons(this.SelectedSequence, eventsForLaunchpad, guiButtons)

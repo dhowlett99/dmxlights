@@ -76,7 +76,7 @@ func MapFixtures(iAmAChaserSequence bool, iAmARunningChaserSequence bool, scanne
 					// Static value.
 					if strings.Contains(channel.Name, "Static") {
 						if channel.Value != nil {
-							SetChannel(fixture.Name, channel.Name, fixture.Address+int16(channelNumber), byte(*channel.Value), dmxController, dmxInterfacePresent)
+							SetChannel(fixture.Name, channel.Name, fixture.Universe, fixture.Address+int16(channelNumber), byte(*channel.Value), dmxController, dmxInterfacePresent)
 						}
 					}
 					// If the fixure supports red, green and blue channels we can set the color directly.
@@ -144,16 +144,16 @@ func MapFixtures(iAmAChaserSequence bool, iAmARunningChaserSequence bool, scanne
 							SetShutter(channel, fixture, channelNumber, shutter, strobe, strobeSpeed, dmxController, dmxInterfacePresent)
 						}
 						if strings.Contains(channel.Name, "Rotate") {
-							SetChannel(fixture.Name, channel.Name, fixture.Address+int16(channelNumber), byte(rotate), dmxController, dmxInterfacePresent)
+							SetChannel(fixture.Name, channel.Name, fixture.Universe, fixture.Address+int16(channelNumber), byte(rotate), dmxController, dmxInterfacePresent)
 						}
 						if strings.Contains(channel.Name, "Music") || strings.Contains(channel.Name, "Sound") {
-							SetChannel(fixture.Name, channel.Name, fixture.Address+int16(channelNumber), byte(music), dmxController, dmxInterfacePresent)
+							SetChannel(fixture.Name, channel.Name, fixture.Universe, fixture.Address+int16(channelNumber), byte(music), dmxController, dmxInterfacePresent)
 						}
 						if strings.Contains(channel.Name, "Program") || strings.Contains(channel.Name, "Show") {
-							SetChannel(fixture.Name, channel.Name, fixture.Address+int16(channelNumber), byte(program), dmxController, dmxInterfacePresent)
+							SetChannel(fixture.Name, channel.Name, fixture.Universe, fixture.Address+int16(channelNumber), byte(program), dmxController, dmxInterfacePresent)
 						}
 						if strings.Contains(channel.Name, "ProgramSpeed") || strings.Contains(channel.Name, "ShowSpeed") {
-							SetChannel(fixture.Name, channel.Name, fixture.Address+int16(channelNumber), byte(programSpeed), dmxController, dmxInterfacePresent)
+							SetChannel(fixture.Name, channel.Name, fixture.Universe, fixture.Address+int16(channelNumber), byte(programSpeed), dmxController, dmxInterfacePresent)
 						}
 						if !iAmARunningChaserSequence {
 							if strings.Contains(channel.Name, "Gobo") {
@@ -171,9 +171,9 @@ func MapFixtures(iAmAChaserSequence bool, iAmARunningChaserSequence bool, scanne
 						}
 						if strings.Contains(channel.Name, "Strobe") {
 							if strobe {
-								SetChannel(fixture.Name, channel.Name, fixture.Address+int16(channelNumber), byte(strobeSpeed), dmxController, dmxInterfacePresent)
+								SetChannel(fixture.Name, channel.Name, fixture.Universe, fixture.Address+int16(channelNumber), byte(strobeSpeed), dmxController, dmxInterfacePresent)
 							} else {
-								SetChannel(fixture.Name, channel.Name, fixture.Address+int16(channelNumber), byte(0), dmxController, dmxInterfacePresent)
+								SetChannel(fixture.Name, channel.Name, fixture.Universe, fixture.Address+int16(channelNumber), byte(0), dmxController, dmxInterfacePresent)
 							}
 						}
 					}
@@ -201,18 +201,18 @@ func SetRGBChannels(channel Channel, fixture Fixture, displayFixture int, channe
 	if Red == Green && Green == Blue && Blue == Red && fixture.FixtureInfo.HasWhiteChannel &&
 		(Red != 0 && Green != 0 && Blue != 0) {
 		if strings.Contains(channel.Name, "White") {
-			SetChannel(fixture.Name, channel.Name, fixture.Address+int16(channelNumber), byte(int(Red)), dmxController, dmxInterfacePresent)
+			SetChannel(fixture.Name, channel.Name, fixture.Universe, fixture.Address+int16(channelNumber), byte(int(Red)), dmxController, dmxInterfacePresent)
 		}
 	} else {
 		// Set RGB as normal.
 		if strings.Contains(channel.Name, "Red"+strconv.Itoa(displayFixture+1)) {
-			SetChannel(fixture.Name, channel.Name, fixture.Address+int16(channelNumber), byte(int(Red)), dmxController, dmxInterfacePresent)
+			SetChannel(fixture.Name, channel.Name, fixture.Universe, fixture.Address+int16(channelNumber), byte(int(Red)), dmxController, dmxInterfacePresent)
 		}
 		if strings.Contains(channel.Name, "Green"+strconv.Itoa(displayFixture+1)) {
-			SetChannel(fixture.Name, channel.Name, fixture.Address+int16(channelNumber), byte(int(Green)), dmxController, dmxInterfacePresent)
+			SetChannel(fixture.Name, channel.Name, fixture.Universe, fixture.Address+int16(channelNumber), byte(int(Green)), dmxController, dmxInterfacePresent)
 		}
 		if strings.Contains(channel.Name, "Blue"+strconv.Itoa(displayFixture+1)) {
-			SetChannel(fixture.Name, channel.Name, fixture.Address+int16(channelNumber), byte(int(Blue)), dmxController, dmxInterfacePresent)
+			SetChannel(fixture.Name, channel.Name, fixture.Universe, fixture.Address+int16(channelNumber), byte(int(Blue)), dmxController, dmxInterfacePresent)
 		}
 
 	}
@@ -222,25 +222,25 @@ func SetRGBChannels(channel Channel, fixture Fixture, displayFixture int, channe
 func SetPan(channel Channel, fixture Fixture, channelNumber int, pan int, dmxController *dmx.ControllerConfig, dmxInterfacePresent bool) {
 
 	if channel.Offset != nil {
-		SetChannel(fixture.Name, channel.Name, fixture.Address+int16(channelNumber), byte(limitDmxValue(channel.MaxDegrees, pan+*channel.Offset)), dmxController, dmxInterfacePresent)
+		SetChannel(fixture.Name, channel.Name, fixture.Universe, fixture.Address+int16(channelNumber), byte(limitDmxValue(channel.MaxDegrees, pan+*channel.Offset)), dmxController, dmxInterfacePresent)
 	} else {
-		SetChannel(fixture.Name, channel.Name, fixture.Address+int16(channelNumber), byte(limitDmxValue(channel.MaxDegrees, pan)), dmxController, dmxInterfacePresent)
+		SetChannel(fixture.Name, channel.Name, fixture.Universe, fixture.Address+int16(channelNumber), byte(limitDmxValue(channel.MaxDegrees, pan)), dmxController, dmxInterfacePresent)
 	}
 
 }
 
 func SetTilt(channel Channel, fixture Fixture, channelNumber int, tilt int, dmxController *dmx.ControllerConfig, dmxInterfacePresent bool) {
 	if channel.Offset != nil {
-		SetChannel(fixture.Name, channel.Name, fixture.Address+int16(channelNumber), byte(limitDmxValue(channel.MaxDegrees, tilt+*channel.Offset)), dmxController, dmxInterfacePresent)
+		SetChannel(fixture.Name, channel.Name, fixture.Universe, fixture.Address+int16(channelNumber), byte(limitDmxValue(channel.MaxDegrees, tilt+*channel.Offset)), dmxController, dmxInterfacePresent)
 	}
-	SetChannel(fixture.Name, channel.Name, fixture.Address+int16(channelNumber), byte(limitDmxValue(channel.MaxDegrees, tilt)), dmxController, dmxInterfacePresent)
+	SetChannel(fixture.Name, channel.Name, fixture.Universe, fixture.Address+int16(channelNumber), byte(limitDmxValue(channel.MaxDegrees, tilt)), dmxController, dmxInterfacePresent)
 }
 
 func SetGobo(channel Channel, fixture Fixture, channelNumber int, gobo int, dmxController *dmx.ControllerConfig, dmxInterfacePresent bool) {
 	for _, setting := range channel.Settings {
 		if setting.Number == gobo {
 			v, _ := strconv.Atoi(setting.Value)
-			SetChannel(fixture.Name, channel.Name, fixture.Address+int16(channelNumber), byte(v), dmxController, dmxInterfacePresent)
+			SetChannel(fixture.Name, channel.Name, fixture.Universe, fixture.Address+int16(channelNumber), byte(v), dmxController, dmxInterfacePresent)
 		}
 	}
 }
@@ -252,16 +252,16 @@ func SetShutter(channel Channel, fixture Fixture, channelNumber int, shutter int
 		for _, s := range channel.Settings {
 			if !strobe && (s.Name == "On" || s.Name == "Open") {
 				v := calcFinalValueBasedOnConfigAndSettingValue(s.Value, shutter)
-				SetChannel(fixture.Name, channel.Name, fixture.Address+int16(channelNumber), byte(v), dmxController, dmxInterfacePresent)
+				SetChannel(fixture.Name, channel.Name, fixture.Universe, fixture.Address+int16(channelNumber), byte(v), dmxController, dmxInterfacePresent)
 			}
 			if strobe && strings.Contains(s.Name, "Strobe") {
 				v := calcFinalValueBasedOnConfigAndSettingValue(s.Value, strobeSpeed)
-				SetChannel(fixture.Name, channel.Name, fixture.Address+int16(channelNumber), byte(v), dmxController, dmxInterfacePresent)
+				SetChannel(fixture.Name, channel.Name, fixture.Universe, fixture.Address+int16(channelNumber), byte(v), dmxController, dmxInterfacePresent)
 			}
 		}
 	} else {
 		// Ok no settings. so send out the strobe speed as a 0-255 on the Shutter channel.
-		SetChannel(fixture.Name, channel.Name, fixture.Address+int16(channelNumber), byte(shutter), dmxController, dmxInterfacePresent)
+		SetChannel(fixture.Name, channel.Name, fixture.Universe, fixture.Address+int16(channelNumber), byte(shutter), dmxController, dmxInterfacePresent)
 	}
 }
 
@@ -271,9 +271,9 @@ func SetMaster(channel Channel, fixture Fixture, channelNumber int, master int, 
 		strings.Contains(channel.Name, "Reverse") ||
 		strings.Contains(channel.Name, "invert") ||
 		strings.Contains(channel.Name, "Invert") {
-		SetChannel(fixture.Name, channel.Name, fixture.Address+int16(channelNumber), byte(reverse_dmx(master)), dmxController, dmxInterfacePresent)
+		SetChannel(fixture.Name, channel.Name, fixture.Universe, fixture.Address+int16(channelNumber), byte(reverse_dmx(master)), dmxController, dmxInterfacePresent)
 	} else {
-		SetChannel(fixture.Name, channel.Name, fixture.Address+int16(channelNumber), byte(master), dmxController, dmxInterfacePresent)
+		SetChannel(fixture.Name, channel.Name, fixture.Universe, fixture.Address+int16(channelNumber), byte(master), dmxController, dmxInterfacePresent)
 	}
 
 }
@@ -282,7 +282,7 @@ func SetColorByNumber(channel Channel, fixture Fixture, channelNumber int, color
 	for _, setting := range channel.Settings {
 		if setting.Number == color {
 			v, _ := strconv.Atoi(setting.Value)
-			SetChannel(fixture.Name, channel.Name, fixture.Address+int16(channelNumber), byte(v), dmxController, dmxInterfacePresent)
+			SetChannel(fixture.Name, channel.Name, fixture.Universe, fixture.Address+int16(channelNumber), byte(v), dmxController, dmxInterfacePresent)
 			return fixture.Address + int16(channelNumber), v
 		}
 	}
@@ -293,7 +293,7 @@ func SetColorByName(channel Channel, fixture Fixture, channelNumber int, colorNa
 	for _, setting := range channel.Settings {
 		if setting.Name == colorName {
 			v, _ := strconv.Atoi(setting.Value)
-			SetChannel(fixture.Name, channel.Name, fixture.Address+int16(channelNumber), byte(v), dmxController, dmxInterfacePresent)
+			SetChannel(fixture.Name, channel.Name, fixture.Universe, fixture.Address+int16(channelNumber), byte(v), dmxController, dmxInterfacePresent)
 		}
 	}
 }
@@ -302,15 +302,15 @@ func SetColorWheel(channel Channel, fixture Fixture, channelNumber int, colorWhe
 	for _, setting := range channel.Settings {
 		if setting.Number == colorWheel {
 			v, _ := strconv.Atoi(setting.Value)
-			SetChannel(fixture.Name, channel.Name, fixture.Address+int16(channelNumber), byte(v), dmxController, dmxInterfacePresent)
+			SetChannel(fixture.Name, channel.Name, fixture.Universe, fixture.Address+int16(channelNumber), byte(v), dmxController, dmxInterfacePresent)
 		}
 	}
 }
 
 func SetStrobe(channel Channel, fixture Fixture, channelNumber int, strobe bool, strobeSpeed int, dmxController *dmx.ControllerConfig, dmxInterfacePresent bool) {
 	if strobe {
-		SetChannel(fixture.Name, channel.Name, fixture.Address+int16(channelNumber), byte(strobeSpeed), dmxController, dmxInterfacePresent)
+		SetChannel(fixture.Name, channel.Name, fixture.Universe, fixture.Address+int16(channelNumber), byte(strobeSpeed), dmxController, dmxInterfacePresent)
 	} else {
-		SetChannel(fixture.Name, channel.Name, fixture.Address+int16(channelNumber), byte(0), dmxController, dmxInterfacePresent)
+		SetChannel(fixture.Name, channel.Name, fixture.Universe, fixture.Address+int16(channelNumber), byte(0), dmxController, dmxInterfacePresent)
 	}
 }

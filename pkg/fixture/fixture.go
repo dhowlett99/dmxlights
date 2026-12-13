@@ -136,6 +136,7 @@ type Fixture struct {
 	Description string      `yaml:"description"`
 	Type        string      `yaml:"type"`
 	Group       int         `yaml:"group"`
+	Universe    int         `yaml:"universe,omitempty"` // 1 or 2 (defaults to 1 if omitted)
 	Address     int16       `yaml:"address"`
 	Channels    []Channel   `yaml:"channels"`
 	States      []State     `yaml:"states,omitempty"`
@@ -347,6 +348,13 @@ func AllFixturesOff(sequences []*common.Sequence, eventsForLaunchpad chan common
 	}
 }
 
+func EffectiveUniverse(universe int) int {
+	if universe < 1 {
+		return 1
+	}
+	return universe
+}
+
 // Clear fixture.
 func clearFixture(fixtureNumber int, cmd common.FixtureCommand, stopFadeDown chan bool, stopFadeUp chan bool, eventsForLaunchpad chan common.ALight, guiButtons chan common.ALight, fixtures *Fixtures, dmxController *dmx.ControllerConfig, dmxInterfacePresent bool) common.FixtureColor {
 
@@ -370,7 +378,7 @@ func clearFixture(fixtureNumber int, cmd common.FixtureCommand, stopFadeDown cha
 	return MapFixtures(false, false, false, cmd.SequenceNumber, fixtureNumber, colors.Black, colors.Black, 0, 0, 0, 0, 0, 0, 0, cmd.ScannerColor, fixtures, cmd.Blackout, common.MIN_DMX_BRIGHTNESS, common.MIN_DMX_BRIGHTNESS, cmd.Music, cmd.Strobe, cmd.StrobeSpeed, dmxController, dmxInterfacePresent)
 }
 
-func MapFixturesColorOnly(sequenceNumber, selectedFixture, selectedColor int, dmxController *dmx.ControllerConfig, fixtures *Fixtures, dmxInterfacePresent bool) {
+func MapFixturesColorOnly(sequenceNumber, selectedFixture, selectedUniverse, selectedColor int, dmxController *dmx.ControllerConfig, fixtures *Fixtures, dmxInterfacePresent bool) {
 	if debug {
 		fmt.Printf("MapFixturesColorOnly Sequence %d Fixture %d Gobo %d \n", sequenceNumber, selectedFixture, selectedColor)
 	}
@@ -388,7 +396,7 @@ func MapFixturesColorOnly(sequenceNumber, selectedFixture, selectedColor int, dm
 							for _, setting := range channel.Settings {
 								if setting.Number-1 == selectedColor {
 									v, _ := strconv.ParseFloat(setting.Value, 32)
-									SetChannel(fixture.Name, channel.Name, fixture.Address+int16(channelNumber), byte(v), dmxController, dmxInterfacePresent)
+									SetChannel(fixture.Name, channel.Name, fixture.Universe, fixture.Address+int16(channelNumber), byte(v), dmxController, dmxInterfacePresent)
 								}
 							}
 						}
@@ -469,7 +477,7 @@ func MapFixturesGoboOnly(sequenceNumber, selectedFixture, selectedGobo int, fixt
 						for _, setting := range channel.Settings {
 							if setting.Number == selectedGobo {
 								v, _ := strconv.Atoi(setting.Value)
-								SetChannel(fixture.Name, channel.Name, fixture.Address+int16(channelNumber), byte(v), dmxController, dmxInterfacePresent)
+								SetChannel(fixture.Name, channel.Name, fixture.Universe, fixture.Address+int16(channelNumber), byte(v), dmxController, dmxInterfacePresent)
 							}
 						}
 					}
@@ -509,12 +517,15 @@ func calcFinalValueBasedOnConfigAndSettingValue(configValue string, settingValue
 	}
 }
 
-func SetChannel(fixtureName string, channelName string, address int16, value byte, dmxControllerConfig *dmx.ControllerConfig, dmxInterfacePresent bool) {
+func SetChannel(fixtureName string, channelName string, universe int, address int16, value byte, dmxControllerConfig *dmx.ControllerConfig, dmxInterfacePresent bool) {
 	if dmxDebug {
-		fmt.Printf("DMX Debug  %s Channel Name=%s Address=%d Value=%d\n", fixtureName, channelName, address, value)
+		fmt.Printf("DMX Debug  %s Channel Name=%s Universe=%d Address=%d Value=%d\n", fixtureName, channelName, universe, address, value)
+	}
+	if universe < 1 {
+		universe = 1
 	}
 	if dmxControllerConfig != nil {
-		dmxControllerConfig.SetChannel(address, value)
+		dmxControllerConfig.SetChannel(universe, address, value)
 	}
 }
 

@@ -1,4 +1,4 @@
-// Copyright (C) 2022,2023 dhowlett99.
+// Copyright (C) 2022,2023,2024,2025 dhowlett99.
 // This is the dmxlights dmx interface (macOS native serial multi-OpenDMX driver).
 
 package dmx
@@ -223,6 +223,13 @@ func (c *DMXController) PortName() string {
 	return c.portName
 }
 
+// TargetPort returns the configured target port path (thread-safe).
+func (c *DMXController) TargetPort() string {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.targetPort
+}
+
 // closeFileLocked flushes pending serial buffers and closes the fd immediately.
 func (c *DMXController) closeFileLocked() error {
 	if c.file == nil {
@@ -330,16 +337,27 @@ func NewDMXControllerForPort(portPath string, onStatus func(port string, connect
 	return c
 }
 
-// DMXManager coordinates multiple FTDI OpenDMX interfaces mapped by universe number (1, 2, ...).
-type DMXManager struct {
-	mu             sync.RWMutex
-	controllers    map[int]*DMXController
-	activeUniverse int // Which card receives default SetChannel() output (defaults to 1)
-	stopWatcher    chan struct{}
-	watcherOnce    sync.Once
+// NewDMXController creates and starts a single auto-discovering DMXController.
+func NewDMXController(onStatus func(connected bool)) *DMXController {
+	return NewDMXControllerForPort("", func(port string, connected bool) {
+		if onStatus != nil {
+			onStatus(connected)
+		}
+	})
 }
 
-// NewDMXManager initializes an empty multi-universe DMX manager.
+// DMXManager coordinates multiple FTDI OpenDMX interfaces mapped by universe number (1, 2, ...).
+type DMXManager struct {
+	mu               sync.RWMutex
+	controllers      map[int]*DMXController
+	activeUniverse   int // Primary universe selected in UI (1 or 2)
+	stopWatcher      chan struct{}
+	watcherOnce      sync.Once
+	onStatusChange   func(connected bool)
+	onUniverseStatus func(universe int, port string, connected bool)
+}
+
+// NewDMXManager creates an initialized DMXManager ready for port discovery.
 func NewDMXManager() *DMXManager {
 	return &DMXManager{
 		controllers:    make(map[int]*DMXController),
@@ -348,226 +366,257 @@ func NewDMXManager() *DMXManager {
 	}
 }
 
-// SetActiveUniverse directs all default DMX output to the chosen card (1, 2, ...)
-// and sends a blackout frame to the previously active card so lights don't freeze.
-func (m *DMXManager) SetActiveUniverse(universe int) error {
+// AddUniverse binds a specific FTDI port path to a universe number (1, 2, ...) and starts its render loop.
+func (m *DMXManager) AddUniverse(universe int, port string, onStatus func(universe int, port string, connected bool)) {
 	m.mu.Lock()
-	if _, exists := m.controllers[universe]; !exists {
-		m.mu.Unlock()
-		return fmt.Errorf("universe %d not found", universe)
+	if onStatus != nil {
+		m.onUniverseStatus = onStatus
 	}
-	prevUniverse := m.activeUniverse
-	prevCtrl := m.controllers[prevUniverse]
-	m.activeUniverse = universe
-	m.mu.Unlock()
-
-	if prevUniverse != universe && prevCtrl != nil {
-		var blackout [512]byte
-		prevCtrl.SetUniverse(blackout)
-	}
-	return nil
-}
-
-// ActiveUniverse returns the currently selected output universe ID (1..N).
-func (m *DMXManager) ActiveUniverse() int {
-	m.mu.RLock()
-	defer m.mu.RUnlock()
-	if m.activeUniverse < 1 {
-		return 1
-	}
-	return m.activeUniverse
-}
-
-// AddUniverse binds a specific FTDI serial port path (e.g. "/dev/cu.usbserial-A50285BI")
-// to a universe ID and starts its independent render loop.
-func (m *DMXManager) AddUniverse(universe int, portPath string, onStatus func(port string, connected bool)) error {
-	if universe < 1 {
-		return fmt.Errorf("universe %d must be >= 1", universe)
-	}
-	if portPath == "" {
-		return errors.New("portPath cannot be empty when adding a specific universe")
-	}
-
-	m.mu.Lock()
-	for u, existing := range m.controllers {
-		if u != universe && existing.targetPort == portPath {
-			m.mu.Unlock()
-			return fmt.Errorf("port %s is already assigned to universe %d", portPath, u)
-		}
-	}
-	old := m.controllers[universe]
-	m.mu.Unlock()
-
-	if old != nil {
+	if old, exists := m.controllers[universe]; exists && old != nil {
 		old.Close()
 	}
 
-	// Create and connect outside m.mu.Lock() so onStatus callbacks can safely query DMXManager
-	ctrl := NewDMXControllerForPort(portPath, onStatus)
+	ctrl := NewDMXControllerForPort(port, func(p string, connected bool) {
+		m.mu.RLock()
+		uCb := m.onUniverseStatus
+		sCb := m.onStatusChange
+		m.mu.RUnlock()
 
-	m.mu.Lock()
+		if uCb != nil {
+			uCb(universe, p, connected)
+		}
+		if sCb != nil {
+			sCb(m.IsConnected())
+		}
+	})
+
 	m.controllers[universe] = ctrl
 	m.mu.Unlock()
-
-	return nil
 }
 
-// DiscoverAndBindAll scans for all connected FTDI interfaces and assigns them sequentially
-// to universes 1..N (skipping any ports already bound). Returns the number of newly added universes.
-func (m *DMXManager) DiscoverAndBindAll(onStatus func(universe int, port string, connected bool)) (int, error) {
+func (m *DMXManager) syncPorts() (int, error) {
 	ports, err := FindFTDIPorts()
 	if err != nil {
 		return 0, err
 	}
 
 	m.mu.Lock()
-	usedPorts := make(map[string]bool)
-	nextUniverse := 1
-	for u, ctrl := range m.controllers {
-		usedPorts[ctrl.targetPort] = true
-		if u >= nextUniverse {
-			nextUniverse = u + 1
+	claimed := make(map[string]bool)
+	for _, ctrl := range m.controllers {
+		if ctrl != nil {
+			if p := ctrl.TargetPort(); p != "" {
+				claimed[p] = true
+			}
+			if p := ctrl.PortName(); p != "" {
+				claimed[p] = true
+			}
 		}
 	}
 
-	type pendingBind struct {
-		universe int
-		port     string
-	}
-	var toBind []pendingBind
 	for _, port := range ports {
-		if usedPorts[port] {
+		if claimed[port] {
 			continue
 		}
-		toBind = append(toBind, pendingBind{
-			universe: nextUniverse,
-			port:     port,
-		})
-		usedPorts[port] = true
-		nextUniverse++
+
+		// Find first free universe slot (1 or 2)
+		slot := 0
+		for u := 1; u <= 2; u++ {
+			if m.controllers[u] == nil {
+				slot = u
+				break
+			}
+		}
+		if slot == 0 {
+			break
+		}
+
+		claimed[port] = true
+		universeNum := slot
+
+		// Create struct first and store it in m.controllers[universeNum] immediately
+		// so subsequent iterations see slot 1 is taken and assign slot 2.
+		c := &DMXController{
+			targetPort: port,
+			stopCh:     make(chan struct{}),
+			onStatusChange: func(p string, connected bool) {
+				m.mu.RLock()
+				uCb := m.onUniverseStatus
+				sCb := m.onStatusChange
+				m.mu.RUnlock()
+
+				if uCb != nil {
+					uCb(universeNum, p, connected)
+				}
+				if sCb != nil {
+					sCb(m.IsConnected())
+				}
+			},
+		}
+		m.controllers[universeNum] = c
+
+		// Connect and start render loop asynchronously so UI startup never blocks
+		go func(ctrl *DMXController) {
+			if err := ctrl.Connect(); err == nil {
+				p := ctrl.PortName()
+				fmt.Printf("Connected to DMX interface on %s\n", p)
+				ctrl.notifyStatus(p, true)
+			}
+			ctrl.startRenderLoop()
+		}(c)
+	}
+
+	bound := len(m.controllers)
+	m.mu.Unlock()
+	return bound, nil
+}
+
+// DiscoverAndBindAll discovers connected FTDI adapters, binds them to Universes 1..2,
+// and returns the number of bound interfaces.
+func (m *DMXManager) DiscoverAndBindAll(onStatus func(universe int, port string, connected bool)) (int, error) {
+	m.mu.Lock()
+	if onStatus != nil {
+		m.onUniverseStatus = onStatus
 	}
 	m.mu.Unlock()
 
-	// Start each controller outside m.mu.Lock() so initial status callbacks don't deadlock
-	for _, item := range toBind {
-		univ := item.universe
-		port := item.port
-
-		var cb func(string, bool)
-		if onStatus != nil {
-			cb = func(p string, conn bool) {
-				onStatus(univ, p, conn)
-			}
-		}
-
-		ctrl := NewDMXControllerForPort(port, cb)
-
-		m.mu.Lock()
-		m.controllers[univ] = ctrl
-		m.mu.Unlock()
-	}
-
-	return len(toBind), nil
+	return m.syncPorts()
 }
 
-// StartHotPlugWatcher polls for newly connected FTDI adapters every interval
-// and automatically binds them to the next available universe (1..N).
+// StartHotPlugWatcher polls on the given interval for newly hot-plugged FTDI adapters.
 func (m *DMXManager) StartHotPlugWatcher(interval time.Duration, onStatus func(universe int, port string, connected bool)) {
 	if interval <= 0 {
-		interval = 1 * time.Second
+		interval = time.Second
 	}
+
+	m.mu.Lock()
+	if onStatus != nil {
+		m.onUniverseStatus = onStatus
+	}
+	m.mu.Unlock()
 
 	go func() {
 		ticker := time.NewTicker(interval)
 		defer ticker.Stop()
-
 		for {
 			select {
 			case <-m.stopWatcher:
 				return
 			case <-ticker.C:
-				_, _ = m.DiscoverAndBindAll(onStatus)
+				_, _ = m.syncPorts()
 			}
 		}
 	}()
 }
 
-// SetChannel sets a DMX channel (1-512) on the specified universe.
-func (m *DMXManager) SetChannel(universe int, channel int16, value byte) error {
+// SetChannel sends a DMX value (0-255) directly to a specific universe (1 or 2) and channel (1-512).
+func (m *DMXManager) SetChannel(universe int, address int16, value byte) error {
+	if universe < 1 || universe > 2 {
+		return fmt.Errorf("universe %d out of range (1-2)", universe)
+	}
+
 	m.mu.RLock()
-	ctrl, exists := m.controllers[universe]
+	ctrl := m.controllers[universe]
 	m.mu.RUnlock()
 
-	if !exists {
-		return fmt.Errorf("universe %d not configured", universe)
+	if ctrl == nil {
+		// Gracefully ignore if second card isn't connected so live shows never stall
+		return nil
 	}
-	return ctrl.SetChannel(channel, value)
+	return ctrl.SetChannel(address, value)
 }
 
-// SetUniverse updates all 512 channels on the specified universe at once.
-func (m *DMXManager) SetUniverse(universe int, channels [512]byte) error {
+// SetUniverse sets all 512 channels on a specific universe (1 or 2).
+func (m *DMXManager) SetUniverse(universe int, channels [512]byte) {
 	m.mu.RLock()
-	ctrl, exists := m.controllers[universe]
+	ctrl := m.controllers[universe]
 	m.mu.RUnlock()
 
-	if !exists {
-		return fmt.Errorf("universe %d not configured", universe)
+	if ctrl != nil {
+		ctrl.SetUniverse(channels)
 	}
-	ctrl.SetUniverse(channels)
+}
+
+// Blackout zeros all 512 channels across all managed universes simultaneously.
+func (m *DMXManager) Blackout() {
+	var zero [512]byte
+	m.mu.RLock()
+	defer m.mu.RUnlock()
+
+	for _, ctrl := range m.controllers {
+		if ctrl != nil {
+			ctrl.SetUniverse(zero)
+		}
+	}
+}
+
+// SwapUniverses swaps the physical controllers assigned to Universe 1 and Universe 2
+// in memory without closing or resetting the USB serial ports.
+func (m *DMXManager) SwapUniverses() {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.controllers[1], m.controllers[2] = m.controllers[2], m.controllers[1]
+}
+
+// SetActiveUniverse updates the UI-selected primary universe and swaps Universe 1 and Universe 2
+// mappings in memory so the chosen card outputs Universe 1 while both cards remain active.
+func (m *DMXManager) SetActiveUniverse(universe int) error {
+	if universe < 1 || universe > 2 {
+		return fmt.Errorf("universe %d out of range (1-2)", universe)
+	}
+
+	m.mu.Lock()
+	if m.activeUniverse != universe {
+		m.controllers[1], m.controllers[2] = m.controllers[2], m.controllers[1]
+		m.activeUniverse = universe
+	}
+	m.mu.Unlock()
 	return nil
 }
 
-// Controller returns the underlying DMXController for a universe, if configured.
-func (m *DMXManager) Controller(universe int) (*DMXController, bool) {
+// GetActiveUniverse returns the currently selected primary universe number (1 or 2).
+func (m *DMXManager) GetActiveUniverse() int {
 	m.mu.RLock()
 	defer m.mu.RUnlock()
-	ctrl, ok := m.controllers[universe]
-	return ctrl, ok
+	return m.activeUniverse
 }
 
-// ConnectedCount returns how many configured DMX universes currently have an active USB connection.
+// GetUniversePort returns the port path and connection status for a given universe (1 or 2).
+func (m *DMXManager) GetUniversePort(universe int) (string, bool) {
+	m.mu.RLock()
+	ctrl := m.controllers[universe]
+	m.mu.RUnlock()
+
+	if ctrl == nil {
+		return "", false
+	}
+	port := ctrl.PortName()
+	if port == "" {
+		port = ctrl.TargetPort()
+	}
+	return port, ctrl.IsConnected()
+}
+
+// ConnectedCount returns the number of currently connected DMX interfaces (0, 1, or 2).
 func (m *DMXManager) ConnectedCount() int {
 	m.mu.RLock()
 	defer m.mu.RUnlock()
 
 	count := 0
 	for _, ctrl := range m.controllers {
-		if ctrl.IsConnected() {
+		if ctrl != nil && ctrl.IsConnected() {
 			count++
 		}
 	}
 	return count
 }
 
-// UniverseStatuses returns a sorted list of human-readable status strings for all configured universes.
-func (m *DMXManager) UniverseStatuses() []string {
-	m.mu.RLock()
-	defer m.mu.RUnlock()
-
-	if len(m.controllers) == 0 {
-		return []string{"Not Found"}
-	}
-
-	ids := make([]int, 0, len(m.controllers))
-	for id := range m.controllers {
-		ids = append(ids, id)
-	}
-	sort.Ints(ids)
-
-	statuses := make([]string, 0, len(ids))
-	for _, id := range ids {
-		ctrl := m.controllers[id]
-		if ctrl.IsConnected() {
-			statuses = append(statuses, fmt.Sprintf("U%d: Connected (%s)", id, ctrl.PortName()))
-		} else {
-			statuses = append(statuses, fmt.Sprintf("U%d: Disconnected (%s)", id, ctrl.targetPort))
-		}
-	}
-	return statuses
+// IsConnected returns true if at least one universe interface is currently connected.
+func (m *DMXManager) IsConnected() bool {
+	return m.ConnectedCount() > 0
 }
 
-// CloseAll cleanly stops the hot-plug watcher, all render loops, and closes all serial ports.
-func (m *DMXManager) CloseAll() {
+// Close shuts down the port watcher and closes all active DMX controllers cleanly.
+func (m *DMXManager) Close() error {
 	m.watcherOnce.Do(func() {
 		if m.stopWatcher != nil {
 			close(m.stopWatcher)
@@ -577,64 +626,115 @@ func (m *DMXManager) CloseAll() {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 
-	for id, ctrl := range m.controllers {
-		ctrl.Close()
-		delete(m.controllers, id)
+	var errs []error
+	for u, ctrl := range m.controllers {
+		if ctrl != nil {
+			if err := ctrl.Close(); err != nil {
+				errs = append(errs, err)
+			}
+			delete(m.controllers, u)
+		}
 	}
+	return errors.Join(errs...)
 }
 
-// --- Backwards-compatible wrapper ---
+// CloseAll shuts down the port watcher and closes all active DMX controllers cleanly.
+func (m *DMXManager) CloseAll() error {
+	return m.Close()
+}
 
-// ControllerConfig holds the active port/manager and forwards channel updates to the active controller.
+// ControllerConfig holds the DMXManager and routes universe + channel updates.
 type ControllerConfig struct {
-	controller     *DMXController
 	Manager        *DMXManager
 	OnStatusChange func(connected bool)
 }
 
-// PortName safely returns the active serial port name.
-func (cfg *ControllerConfig) PortName() string {
-	if cfg == nil {
-		return ""
+// NewControllerConfig creates a ControllerConfig backed by a dual-universe DMXManager.
+func NewControllerConfig(onStatus func(connected bool)) *ControllerConfig {
+	mgr := NewDMXManager()
+	mgr.onStatusChange = onStatus
+	return &ControllerConfig{
+		Manager:        mgr,
+		OnStatusChange: onStatus,
 	}
-	if cfg.Manager != nil {
-		if ctrl, ok := cfg.Manager.Controller(cfg.Manager.ActiveUniverse()); ok {
-			return ctrl.PortName()
-		}
-		return ""
-	}
-	if cfg.controller == nil {
-		return ""
-	}
-	return cfg.controller.PortName()
 }
 
-// SetChannel updates a DMX channel (1-512) on the currently active card.
-func (cfg *ControllerConfig) SetChannel(index int16, data byte) error {
-	if cfg == nil {
-		return errors.New("DMX controller config not initialized")
+// SetChannel routes a 1-512 DMX address directly to the specified universe (1 or 2).
+func (cfg *ControllerConfig) SetChannel(universe int, address int16, value byte) error {
+	if universe < 1 || universe > 2 {
+		return fmt.Errorf("universe %d out of range (1-2)", universe)
 	}
-	if cfg.Manager != nil {
-		return cfg.Manager.SetChannel(cfg.Manager.ActiveUniverse(), index, data)
+	if address < 1 || address > 512 {
+		return fmt.Errorf("address %d out of range (1-512)", address)
 	}
-	if cfg.controller == nil {
-		return errors.New("DMX controller config not initialized")
-	}
-	return cfg.controller.SetChannel(index, data)
-}
-
-// SetUniverseChannel lets callers address any specific universe (1..N).
-func (cfg *ControllerConfig) SetUniverseChannel(universe int, index int16, data byte) error {
-	if cfg == nil || cfg.Manager == nil {
+	if cfg.Manager == nil {
 		return errors.New("DMX manager not initialized")
 	}
-	if universe < 1 {
-		universe = 1
-	}
-	return cfg.Manager.SetChannel(universe, index, data)
+
+	return cfg.Manager.SetChannel(universe, address, value)
 }
 
-// SetActiveUniverse switches which connected DMX card receives all default output.
+// IsConnected reports whether any DMX interface in the manager is connected.
+func (cfg *ControllerConfig) IsConnected() bool {
+	if cfg == nil || cfg.Manager == nil {
+		return false
+	}
+	return cfg.Manager.IsConnected()
+}
+
+// Close cleanly shuts down all universes managed by ControllerConfig.
+func (cfg *ControllerConfig) Close() error {
+	if cfg == nil || cfg.Manager == nil {
+		return nil
+	}
+	return cfg.Manager.Close()
+}
+
+// UniverseStatus describes the port and connection state of a single DMX universe.
+type UniverseStatus struct {
+	Universe  int
+	Port      string
+	Connected bool
+}
+
+// / UniverseStatuses returns formatted status strings for Universes 1 and 2
+// suitable for populating a Fyne widget.NewSelect dropdown.
+func (m *DMXManager) UniverseStatuses() []string {
+	m.mu.RLock()
+	defer m.mu.RUnlock()
+
+	statuses := make([]string, 0, 2)
+	for u := 1; u <= 2; u++ {
+		ctrl := m.controllers[u]
+		if ctrl == nil {
+			statuses = append(statuses, fmt.Sprintf("U%d: Disconnected", u))
+			continue
+		}
+
+		port := ctrl.PortName()
+		if port == "" {
+			port = ctrl.TargetPort()
+		}
+
+		if ctrl.IsConnected() {
+			statuses = append(statuses, fmt.Sprintf("U%d: Connected (%s)", u, port))
+		} else if port != "" {
+			statuses = append(statuses, fmt.Sprintf("U%d: Waiting (%s)", u, port))
+		} else {
+			statuses = append(statuses, fmt.Sprintf("U%d: Disconnected", u))
+		}
+	}
+	return statuses
+}
+
+// UniverseStatuses forwards the formatted universe status strings from the underlying DMXManager.
+func (cfg *ControllerConfig) UniverseStatuses() []string {
+	if cfg == nil || cfg.Manager == nil {
+		return []string{"U1: Disconnected", "U2: Disconnected"}
+	}
+	return cfg.Manager.UniverseStatuses()
+}
+
 func (cfg *ControllerConfig) SetActiveUniverse(universe int) error {
 	if cfg == nil || cfg.Manager == nil {
 		return errors.New("DMX manager not initialized")
@@ -642,58 +742,20 @@ func (cfg *ControllerConfig) SetActiveUniverse(universe int) error {
 	return cfg.Manager.SetActiveUniverse(universe)
 }
 
-// ActiveUniverse returns the currently selected output universe (1..N).
-func (cfg *ControllerConfig) ActiveUniverse() int {
+// GetActiveUniverse returns the currently selected primary universe (1 or 2) from the underlying DMXManager.
+func (cfg *ControllerConfig) GetActiveUniverse() int {
 	if cfg == nil || cfg.Manager == nil {
 		return 1
 	}
-	return cfg.Manager.ActiveUniverse()
+	return cfg.Manager.GetActiveUniverse()
 }
 
-// IsConnected reports whether at least one DMX serial interface is currently active.
-func (cfg *ControllerConfig) IsConnected() bool {
-	if cfg == nil {
-		return false
-	}
-	if cfg.Manager != nil {
-		return cfg.Manager.ConnectedCount() > 0
-	}
-	if cfg.controller == nil {
-		return false
-	}
-	return cfg.controller.IsConnected()
+// ActiveUniverse returns the currently selected primary universe number (1 or 2).
+func (m *DMXManager) ActiveUniverse() int {
+	return m.GetActiveUniverse()
 }
 
-// UniverseStatuses exposes the multi-universe status list through ControllerConfig.
-func (cfg *ControllerConfig) UniverseStatuses() []string {
-	if cfg == nil {
-		return []string{"Not Found"}
-	}
-	if cfg.Manager != nil {
-		return cfg.Manager.UniverseStatuses()
-	}
-	if cfg.controller != nil && cfg.controller.IsConnected() {
-		return []string{"Connected:" + cfg.controller.PortName()}
-	}
-	return []string{"Not Found"}
-}
-
-// NewConfigForController wraps an existing DMXController in a legacy ControllerConfig.
-func NewConfigForController(ctrl *DMXController) *ControllerConfig {
-	return &ControllerConfig{
-		controller: ctrl,
-	}
-}
-
-// NewDmXController preserves the original single-interface constructor while delegating
-// to the thread-safe DMXController implementation.
-func NewDmXController() (*DMXController, *ControllerConfig, error) {
-	cfg := &ControllerConfig{}
-	ctrl := NewDMXControllerForPort("", func(_ string, connected bool) {
-		if cfg.OnStatusChange != nil {
-			cfg.OnStatusChange(connected)
-		}
-	})
-	cfg.controller = ctrl
-	return ctrl, cfg, nil
+// ActiveUniverse returns the currently selected primary universe (1 or 2) from the underlying DMXManager.
+func (cfg *ControllerConfig) ActiveUniverse() int {
+	return cfg.GetActiveUniverse()
 }
