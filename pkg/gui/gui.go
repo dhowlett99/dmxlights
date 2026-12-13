@@ -838,7 +838,7 @@ func FileSave(myWindow fyne.Window, startConfig *fixture.Fixtures, fixturesConfi
 func RunSettingsPopUp(w fyne.Window, soundConfig *sound.SoundConfig,
 	guiButtons chan common.ALight, eventsForLaunchPad chan common.ALight, dmxControllerConfig *dmx.ControllerConfig, launchPadName string) (modal *widget.PopUp) {
 
-	selectedInput := soundConfig.GetDeviceName()
+	selectedAudioInput := soundConfig.GetDeviceName()
 
 	title := widget.NewLabel("Settings")
 	title.TextStyle = fyne.TextStyle{
@@ -851,44 +851,46 @@ func RunSettingsPopUp(w fyne.Window, soundConfig *sound.SoundConfig,
 	var launchPads []string
 	launchPads = append(launchPads, launchPadName)
 	launchpadSelect := widget.NewSelect(launchPads, func(value string) {
-		selectedInput = launchPadName
+		selectedAudioInput = launchPadName
 	})
 	launchpadSelect.PlaceHolder = launchPadName
 
 	// DMX interface configuration.
-	dmxInterfaceLabel := widget.NewLabel("DMX Interface Installed ")
+	dmxInterfaceLabel := widget.NewLabel("DMX Universe ")
 
 	// Discover available DMX interfaces.
 	dmxOptions := dmxControllerConfig.UniverseStatuses()
+	dmxInterfaceSelect := widget.NewSelect(dmxOptions, func(DMXvalue string) {
 
-	// dmxLabels = append(dmxLabels, "Not Found")
-	// var label string
-	// if config != nil {
-	// 	if config.PortName() == "" {
-	// 		label = "Not Connected"
-	// 	} else {
-	// 		label = "Connected:" + config.PortName()
-	// 	}
-	// 	dmxLabels[0] = fmt.Sprintf("%s", label)
-	// }
-
-	dmxInterfaceSelect := widget.NewSelect(dmxOptions, func(value string) {
-		selectedInput = dmxOptions[0]
+		var chosenUniverse int
+		if _, err := fmt.Sscanf(DMXvalue, "U%d:", &chosenUniverse); err == nil && chosenUniverse >= 1 {
+			if err := dmxControllerConfig.SetActiveUniverse(chosenUniverse); err != nil {
+				fmt.Printf("Failed to switch DMX output to Universe %d: %v\n", chosenUniverse, err)
+			} else {
+				fmt.Printf("Switched active DMX output to Universe %d (%s)\n", chosenUniverse, DMXvalue)
+			}
+		}
 	})
-	dmxInterfaceSelect.PlaceHolder = dmxOptions[0]
+
+	// Pre-select whichever card is currently active when the Settings dialog opens
+	activeIdx := dmxControllerConfig.ActiveUniverse() - 1
+	if activeIdx >= 0 && activeIdx < len(dmxOptions) {
+		dmxInterfaceSelect.SetSelectedIndex(activeIdx)
+	} else if len(dmxOptions) > 0 {
+		dmxInterfaceSelect.SetSelectedIndex(0)
+	}
 
 	// Audio interface configuration.
 	audioInterfaceLabel := widget.NewLabel("Select Audio Input")
-	audioInterfaceSelect := widget.NewSelect(soundConfig.GetSoundConfig(), func(value string) {
-		selectedInput = value
+	audioInterfaceSelect := widget.NewSelect(soundConfig.GetSoundConfig(), func(AudioValue string) {
 	})
-	audioInterfaceSelect.PlaceHolder = selectedInput
+	audioInterfaceSelect.PlaceHolder = selectedAudioInput
 
 	// Ok button.
 	button := widget.NewButton("OK", func() {
 		modal.Hide()
 		soundConfig.StopSoundConfig()
-		soundConfig.StartSoundConfig(selectedInput, guiButtons, eventsForLaunchPad)
+		soundConfig.StartSoundConfig(selectedAudioInput, guiButtons, eventsForLaunchPad)
 	})
 
 	// Layout of settings panel.
