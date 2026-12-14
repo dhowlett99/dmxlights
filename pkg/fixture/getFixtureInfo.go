@@ -1104,59 +1104,79 @@ func HowManyScannerColors(sequence *common.Sequence, fixturesConfig *Fixtures) [
 }
 
 func GetNumberOfFixturesInGroup(sequenceNumber int, fixturesConfig *Fixtures) int {
+	if fixturesConfig == nil {
+		return 0
+	}
 
-	var recents []int
+	seen := make(map[string]bool)
 
 	if debug {
-		fmt.Printf("\nHowManyFixturesInGroup for sequence %d\n", sequenceNumber)
+		fmt.Printf("\nGetNumberOfFixturesInGroup for sequence %d\n", sequenceNumber)
 	}
 
 	var count int
-	for _, fixture := range fixturesConfig.Fixtures {
-
-		// Found the group.
-		if fixture.Group == sequenceNumber+1 {
-
-			if debug {
-				fmt.Printf("\t%d: Found fixture in group %d\n", sequenceNumber, fixture.Number)
-			}
-
-			// Have we seen this fixture number already
-			if !haveWeSeenThisBefore(recents, fixture.Number) {
-
-				// If this is a multifixture device
-				if fixture.FixtureInfo.MultiFixtureDevice {
-
-					if debug {
-						fmt.Printf("\t\t%d: Found MultiFixtureDevice %d\n", sequenceNumber, fixture.Number)
-					}
-
-					// Then count the number of RGB channels.
-					for _, channel := range fixture.Channels {
-						if strings.Contains(channel.Name, "Red") {
-							if debug {
-								fmt.Printf("\t\t\t%d: Found Red Channel %d\n", sequenceNumber, fixture.Number)
-							}
-							count++
-						}
-					}
-					break
-				}
-
-				// Only count this one if we haven't counted it already.
-				if debug {
-					fmt.Printf("\t\tAdd fixture in recents %d\n", fixture.Number)
-				}
-				recents = append(recents, fixture.Number)
-				count++
-			}
+	for _, f := range fixturesConfig.Fixtures {
+		if f.Group != sequenceNumber+1 {
+			continue
 		}
+
+		uni := f.Universe
+		if uni < 1 {
+			uni = 1
+		}
+		key := fmt.Sprintf("%d:%d", uni, f.Number)
+		if seen[key] {
+			continue
+		}
+		seen[key] = true
+
+		if f.FixtureInfo.MultiFixtureDevice {
+			subCount := countMultiFixtureCells(f.Channels)
+			if subCount == 0 && f.FixtureInfo.NumberSubFixtures > 0 {
+				subCount = f.FixtureInfo.NumberSubFixtures
+			}
+			if debug {
+				fmt.Printf("\t%d: Found MultiFixtureDevice %d -> %d sub-fixtures\n", sequenceNumber, f.Number, subCount)
+			}
+			count += subCount
+			break
+		}
+
+		if debug {
+			fmt.Printf("\t%d: Found single fixture %d (Uni %d)\n", sequenceNumber, f.Number, uni)
+		}
+		count++
 	}
 
 	if debug {
 		fmt.Printf("%d: Found %d fixtures\n", sequenceNumber, count)
 	}
 	return count
+}
+
+// countMultiFixtureCells counts distinct RGB cells (Red1, Red2, Red3, ...) in a MultiFixtureDevice.
+func countMultiFixtureCells(channels []Channel) int {
+	cells := make(map[string]bool)
+
+	for _, ch := range channels {
+		name := strings.TrimSpace(ch.Name)
+		if strings.HasPrefix(name, "Red") {
+			suffix := strings.TrimSpace(strings.TrimPrefix(name, "Red"))
+			if len(suffix) > 0 && suffix[0] >= '0' && suffix[0] <= '9' {
+				cells[suffix] = true
+			}
+		}
+	}
+
+	if len(cells) > 0 {
+		return len(cells)
+	}
+	for _, ch := range channels {
+		if strings.Contains(ch.Name, "Red") {
+			return 1
+		}
+	}
+	return 0
 }
 
 func haveWeSeenThisBefore(recents []int, fixtureNumber int) bool {

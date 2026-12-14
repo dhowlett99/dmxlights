@@ -206,6 +206,12 @@ func LoadFixturesReader(reader fyne.URIReadCloser) (fixtures *Fixtures, err erro
 		return nil, errors.New("error: unmarshalling file: " + reader.URI().Name() + err.Error())
 	}
 
+	for i := range fixtures.Fixtures {
+		if fixtures.Fixtures[i].Universe < 1 {
+			fixtures.Fixtures[i].Universe = 1
+		}
+	}
+
 	if len(fixtures.Fixtures) == 0 {
 		return nil, errors.New("error: unmarshalling file: " + reader.URI().Name() + " error: fixtures are empty")
 	}

@@ -346,6 +346,7 @@ func NewFixturePanel(this *buttons.CurrentState, sequences []*common.Sequence, w
 					newFixture := makeNewFixture(data, i, FIXTURE_GROUP, getGroupFromName(groupConfig, groupName), fp.FixtureList)
 					fp.FixtureList = UpdateFixture(fp.FixtureList, fp.FixtureList[i.Row].ID, newFixture)
 					data = updateArray(fp.FixtureList)
+					//fixturePanel.Canvas().Unfocus()
 				}
 			}
 

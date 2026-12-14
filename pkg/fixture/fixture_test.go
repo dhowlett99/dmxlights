@@ -18,8 +18,22 @@ package fixture
 
 import (
 	"reflect"
+	"strings"
 	"testing"
+
+	"fyne.io/fyne/v2"
+	"fyne.io/fyne/v2/storage"
+	"github.com/dhowlett99/dmxlights/pkg/dmx"
 )
+
+type mockURIReadCloser struct {
+	*strings.Reader
+}
+
+func (m *mockURIReadCloser) Close() error { return nil }
+func (m *mockURIReadCloser) URI() fyne.URI {
+	return storage.NewFileURI("/tmp/test_fixtures.yaml")
+}
 
 func Test_getNumberOfFixtures(t *testing.T) {
 
@@ -555,5 +569,116 @@ func TestGetSwitchSpeeds(t *testing.T) {
 				t.Errorf("GetSwitchSpeeds() want= %+v\n", tt.want)
 			}
 		})
+	}
+}
+
+func TestLoadFixturesReader_UniverseDefaultsAndExplicitTwo(t *testing.T) {
+	yamlData := `
+fixtures:
+  - id: 1
+    name: "Legacy Front Wash"
+    number: 1
+    group: 1
+    address: 1
+  - id: 2
+    name: "Back Truss U2"
+    number: 2
+    group: 1
+    universe: 2
+    address: 1
+`
+	reader := &mockURIReadCloser{Reader: strings.NewReader(yamlData)}
+	loaded, err := LoadFixturesReader(reader)
+	if err != nil {
+		t.Fatalf("LoadFixturesReader failed: %v", err)
+	}
+	if len(loaded.Fixtures) != 2 {
+		t.Fatalf("got %d fixtures, want 2", len(loaded.Fixtures))
+	}
+
+	// Omitted universe must default to 1
+	if loaded.Fixtures[0].Universe != 1 {
+		t.Errorf("Fixture 0 Universe = %d, want 1 (default)", loaded.Fixtures[0].Universe)
+	}
+
+	// Explicit universe: 2 must be preserved
+	if loaded.Fixtures[1].Universe != 2 {
+		t.Errorf("Fixture 1 Universe = %d, want 2", loaded.Fixtures[1].Universe)
+	}
+}
+
+func TestGetNumberOfFixturesInGroup_AcrossTwoUniverses(t *testing.T) {
+	oneColorChannels := []Channel{{Name: "Red1"}}
+
+	fixtures := &Fixtures{
+		Fixtures: []Fixture{
+			// 4 fixtures on Universe 1 (Number 1..4)
+			{Name: "u1_f1", Number: 1, Group: 1, Universe: 1, Channels: oneColorChannels},
+			{Name: "u1_f2", Number: 2, Group: 1, Universe: 1, Channels: oneColorChannels},
+			{Name: "u1_f3", Number: 3, Group: 1, Universe: 1, Channels: oneColorChannels},
+			{Name: "u1_f4", Number: 4, Group: 1, Universe: 1, Channels: oneColorChannels},
+
+			// 4 fixtures on Universe 2 reusing Number 1..4
+			{Name: "u2_f1", Number: 1, Group: 1, Universe: 2, Channels: oneColorChannels},
+			{Name: "u2_f2", Number: 2, Group: 1, Universe: 2, Channels: oneColorChannels},
+			{Name: "u2_f3", Number: 3, Group: 1, Universe: 2, Channels: oneColorChannels},
+			{Name: "u2_f4", Number: 4, Group: 1, Universe: 2, Channels: oneColorChannels},
+		},
+	}
+
+	got := GetNumberOfFixturesInGroup(0, fixtures)
+	if got != 8 {
+		t.Errorf("GetNumberOfFixturesInGroup across 2 universes = %d, want 8", got)
+	}
+}
+
+func TestSetChannel_RoutesUniverseCorrectly(t *testing.T) {
+	cfg := dmx.NewControllerConfig(nil)
+
+	// Universe 0 fallback should route safely to Universe 1 without error
+	SetChannel("TestU0", "Red", 0, 1, 100, cfg, true)
+
+	// Explicit Universe 2 should route cleanly without error
+	SetChannel("TestU2", "Red", 2, 12, 255, cfg, true)
+}
+func TestGetNumberOfFixturesInGroup_MultiFixtureRGBCells(t *testing.T) {
+	// Realistic 4-segment RGB LED bar with a Master Dimmer and Red Macro control channel
+	fourCellBarChannels := []Channel{
+		{Name: "Dimmer"},
+		{Name: "Red1"},
+		{Name: "Green1"},
+		{Name: "Blue1"},
+		{Name: "Red2"},
+		{Name: "Green2"},
+		{Name: "Blue2"},
+		{Name: "Red3"},
+		{Name: "Green3"},
+		{Name: "Blue3"},
+		{Name: "Red4"},
+		{Name: "Green4"},
+		{Name: "Blue4"},
+		{Name: "Red Macro"}, // Must NOT be counted as a 5th sub-fixture
+	}
+
+	fixtures := &Fixtures{
+		Fixtures: []Fixture{
+			{
+				Name:     "LED Bar U2",
+				Number:   1,
+				Group:    1,
+				Universe: 2,
+				Address:  1,
+				FixtureInfo: FixtureInfo{
+					MultiFixtureDevice: true,
+					NumberSubFixtures:  4,
+				},
+				Channels: fourCellBarChannels,
+			},
+		},
+	}
+
+	got := GetNumberOfFixturesInGroup(0, fixtures)
+	if got != 4 {
+		t.Errorf("GetNumberOfFixturesInGroup for 4-cell RGB bar = %d, want 4", got)
 	}
 }

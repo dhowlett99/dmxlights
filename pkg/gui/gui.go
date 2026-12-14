@@ -268,21 +268,16 @@ func (panel *MyPanel) UpdateColorDisplayWidget(control common.ColorDisplayContro
 
 func (panel *MyPanel) UpdateButtonColor(alight common.ALight, GuiFlashButtons [][]common.ALight) {
 
-	// Check for requests outside buttons avaialable.
-	if alight.Button.X == -1 { // Addressing the top row.
-		fmt.Printf("UpdateButtonColor: error X is -1\n")
+	// Shortcut to label a status bar item (independent of grid X/Y coordinates).
+	if alight.UpdateStatus {
+		fyne.Do(func() {
+			panel.UpdateStatusBar(alight.Status, alight.Hidden, alight.Which)
+		})
 		return
 	}
-	if alight.Button.Y == -1 { // Addressing the top row.
-		fmt.Printf("UpdateButtonColor: error Y is -1\n")
-		return
-	}
-	if alight.Button.X > 8 {
-		fmt.Printf("UpdateButtonColor: error X is > 8 \n")
-		return
-	}
-	if alight.Button.Y > 8 {
-		fmt.Printf("UpdateButtonColor: error Y is > 8 \n")
+
+	// Silently ignore fixtures beyond the 8-column GUI/Launchpad grid (e.g., 9+ sub-fixtures in a MultiFixtureDevice).
+	if alight.Button.X < 0 || alight.Button.X > 8 || alight.Button.Y < 0 || alight.Button.Y > 8 {
 		return
 	}
 
@@ -290,14 +285,6 @@ func (panel *MyPanel) UpdateButtonColor(alight common.ALight, GuiFlashButtons []
 	if alight.UpdateLabel {
 		fyne.Do(func() {
 			panel.UpdateButtonLabel(alight.Button.X, alight.Button.Y, alight.Label)
-		})
-		return
-	}
-
-	// Shortcut to label a status bar item.
-	if alight.UpdateStatus {
-		fyne.Do(func() {
-			panel.UpdateStatusBar(alight.Status, alight.Hidden, alight.Which)
 		})
 		return
 	}
@@ -343,7 +330,7 @@ func (panel *MyPanel) UpdateButtonColor(alight common.ALight, GuiFlashButtons []
 		go func() {
 			for {
 				// Turn on.
-				// Convert the  RGB color into RGBA for the fyne.io GUI.
+				// Convert the RGB color into RGBA for the fyne.io GUI.
 				fyne.Do(func() {
 					panel.Buttons[alight.Button.X][alight.Button.Y].rectangle.FillColor = common.ConvertRGBtoRGBA(alight.OnColor)
 					panel.Buttons[alight.Button.X][alight.Button.Y].rectangle.Refresh()
@@ -357,7 +344,7 @@ func (panel *MyPanel) UpdateButtonColor(alight common.ALight, GuiFlashButtons []
 				}
 
 				// Turn off.
-				// Convert the  RGB color into RGBA for the fyne.io GUI.
+				// Convert the RGB color into RGBA for the fyne.io GUI.
 				fyne.Do(func() {
 					panel.Buttons[alight.Button.X][alight.Button.Y].rectangle.FillColor = common.ConvertRGBtoRGBA(alight.OffColor)
 					panel.Buttons[alight.Button.X][alight.Button.Y].rectangle.Refresh()

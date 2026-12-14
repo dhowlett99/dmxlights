@@ -69,7 +69,9 @@ func StartSequence(sequence common.Sequence,
 
 		// Copy in the fixture status into the static color buffer.
 		for fixtureNumber, state := range sequence.FixtureState {
-			sequence.StaticColors[fixtureNumber].Enabled = state.Enabled
+			if fixtureNumber < len(sequence.StaticColors) {
+				sequence.StaticColors[fixtureNumber].Enabled = state.Enabled
+			}
 		}
 
 		// Load new set of fixtures and setup fixture threads and channels to those fixtures.
