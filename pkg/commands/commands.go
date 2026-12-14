@@ -35,7 +35,7 @@ const beatDebug = false
 func ListenCommandChannelAndWait(mySequenceNumber int, currentSpeed time.Duration, sequence common.Sequence, channels common.Channels, fixturesConfig *fixture.Fixtures) common.Sequence {
 
 	// Setup channels.
-	commandChannel := channels.CommmandChannels[mySequenceNumber]
+	commandChannel := channels.CommandChannels[mySequenceNumber]
 	replyChannel := channels.ReplyChannels[mySequenceNumber]
 	updateChannel := channels.UpdateChannels[mySequenceNumber]
 
@@ -1279,6 +1279,32 @@ func ListenCommandChannelAndWait(mySequenceNumber int, currentSpeed time.Duratio
 
 		// Make patterns for the number of fixtures.
 		sequence.LoadPatterns = true
+
+		// Ensure per-fixture state slices are large enough for > 8 fixtures/sub-fixtures.
+		for len(sequence.FixtureState) < sequence.NumberFixtures {
+			sequence.FixtureState = append(sequence.FixtureState, common.FixtureState{Enabled: true})
+		}
+		if sequence.ScannerGobo == nil {
+			sequence.ScannerGobo = make(map[int]int)
+		}
+		if len(sequence.StaticColors) > 0 {
+			zeroColor := sequence.StaticColors[0]
+			zeroColor.Enabled = false
+			for len(sequence.StaticColors) < sequence.NumberFixtures {
+				sequence.StaticColors = append(sequence.StaticColors, zeroColor)
+			}
+		}
+
+		// Reset the state of all the defined fixtures.
+		for x := 0; x < sequence.NumberFixtures; x++ {
+			newScanner := common.FixtureState{}
+			newScanner.Enabled = true
+			newScanner.RGBInverted = false
+			newScanner.ScannerPatternReversed = false
+			sequence.FixtureState[x] = newScanner
+			// Set the first gobo for every fixture.
+			sequence.ScannerGobo[x] = 1
+		}
 
 		// Reset the state of all the defined fixtures.
 		for x := 0; x < sequence.NumberFixtures; x++ {

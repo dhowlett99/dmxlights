@@ -612,17 +612,17 @@ func TestGetNumberOfFixturesInGroup_AcrossTwoUniverses(t *testing.T) {
 
 	fixtures := &Fixtures{
 		Fixtures: []Fixture{
-			// 4 fixtures on Universe 1 (Number 1..4)
+			// 4 fixtures on Universe 1 (Sequencer channels 1..4)
 			{Name: "u1_f1", Number: 1, Group: 1, Universe: 1, Channels: oneColorChannels},
 			{Name: "u1_f2", Number: 2, Group: 1, Universe: 1, Channels: oneColorChannels},
 			{Name: "u1_f3", Number: 3, Group: 1, Universe: 1, Channels: oneColorChannels},
 			{Name: "u1_f4", Number: 4, Group: 1, Universe: 1, Channels: oneColorChannels},
 
-			// 4 fixtures on Universe 2 reusing Number 1..4
-			{Name: "u2_f1", Number: 1, Group: 1, Universe: 2, Channels: oneColorChannels},
-			{Name: "u2_f2", Number: 2, Group: 1, Universe: 2, Channels: oneColorChannels},
-			{Name: "u2_f3", Number: 3, Group: 1, Universe: 2, Channels: oneColorChannels},
-			{Name: "u2_f4", Number: 4, Group: 1, Universe: 2, Channels: oneColorChannels},
+			// 4 fixtures on Universe 2 (Sequencer channels 5..8)
+			{Name: "u2_f5", Number: 5, Group: 1, Universe: 2, Channels: oneColorChannels},
+			{Name: "u2_f6", Number: 6, Group: 1, Universe: 2, Channels: oneColorChannels},
+			{Name: "u2_f7", Number: 7, Group: 1, Universe: 2, Channels: oneColorChannels},
+			{Name: "u2_f8", Number: 8, Group: 1, Universe: 2, Channels: oneColorChannels},
 		},
 	}
 

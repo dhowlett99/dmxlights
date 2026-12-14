@@ -1108,7 +1108,10 @@ func GetNumberOfFixturesInGroup(sequenceNumber int, fixturesConfig *Fixtures) in
 		return 0
 	}
 
-	seen := make(map[string]bool)
+	// Deduplicate by fixture.Number (1..8), which represents the sequencer channel slot.
+	// Multiple physical fixtures sharing the same Number in a group (e.g., PARs + XBricks on Universe 1,
+	// or fixtures split across Universe 1 and Universe 2) all map onto the 8 sequencer channels.
+	seen := make(map[int]bool)
 
 	if debug {
 		fmt.Printf("\nGetNumberOfFixturesInGroup for sequence %d\n", sequenceNumber)
@@ -1120,18 +1123,13 @@ func GetNumberOfFixturesInGroup(sequenceNumber int, fixturesConfig *Fixtures) in
 			continue
 		}
 
-		uni := f.Universe
-		if uni < 1 {
-			uni = 1
-		}
-		key := fmt.Sprintf("%d:%d", uni, f.Number)
-		if seen[key] {
+		if seen[f.Number] {
 			continue
 		}
-		seen[key] = true
+		seen[f.Number] = true
 
-		if f.FixtureInfo.MultiFixtureDevice {
-			subCount := countMultiFixtureCells(f.Channels)
+		subCount := countMultiFixtureCells(f.Channels)
+		if f.FixtureInfo.MultiFixtureDevice || subCount > 1 {
 			if subCount == 0 && f.FixtureInfo.NumberSubFixtures > 0 {
 				subCount = f.FixtureInfo.NumberSubFixtures
 			}
@@ -1143,7 +1141,7 @@ func GetNumberOfFixturesInGroup(sequenceNumber int, fixturesConfig *Fixtures) in
 		}
 
 		if debug {
-			fmt.Printf("\t%d: Found single fixture %d (Uni %d)\n", sequenceNumber, f.Number, uni)
+			fmt.Printf("\t%d: Found fixture %d\n", sequenceNumber, f.Number)
 		}
 		count++
 	}

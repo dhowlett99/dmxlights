@@ -653,10 +653,10 @@ type Function struct {
 }
 
 type Channels struct {
-	CommmandChannels []chan Command
-	ReplyChannels    []chan Sequence
-	UpdateChannels   []chan Sequence
-	SoundTriggers    []*Trigger
+	CommandChannels []chan Command
+	ReplyChannels   []chan Sequence
+	UpdateChannels  []chan Sequence
+	SoundTriggers   []*Trigger
 }
 
 type SwitchChannel struct {

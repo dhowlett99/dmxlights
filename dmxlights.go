@@ -447,7 +447,7 @@ func main() {
 
 	// Now add them all to a handy channels struct.
 	this.SequenceChannels = common.Channels{}
-	this.SequenceChannels.CommmandChannels = commandChannels
+	this.SequenceChannels.CommandChannels = commandChannels
 	this.SequenceChannels.ReplyChannels = replyChannels
 	this.SequenceChannels.UpdateChannels = updateChannels
 	this.SequenceChannels.SoundTriggers = this.SoundTriggers
