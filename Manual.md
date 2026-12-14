@@ -7,6 +7,7 @@
 ## Table of Contents
 
 ### Part I: End-User & Lighting Operator Guide
+
 1. [Hardware Requirements](#1-hardware-requirements)
 2. [Installation & First Launch](#2-installation--first-launch)
 3. [Launchpad Mini Mk3 Grid & Button Reference](#3-launchpad-mini-mk3-grid--button-reference)
@@ -15,6 +16,7 @@
 6. [Operator Troubleshooting](#6-operator-troubleshooting)
 
 ### Part II: Developer & Build Guide
+
 7. [Architecture & Core Dependencies](#7-architecture--core-dependencies)
 8. [macOS Toolchain Setup (`arm64` & `x86_64`)](#8-macos-toolchain-setup-arm64--x86_64)
 9. [Serial DMX Driver & Legacy Catalina Notes](#9-serial-dmx-driver--legacy-catalina-notes)
