@@ -174,11 +174,11 @@ func NewChannelEditor(w fyne.Window, id int, channels []fixture.Channel, fp *Fix
 	// Create Channel Panel.
 	cp := NewChannelPanel(thisFixture, channels, st)
 
-	// Setup forms.
+	// Setup forms with a compact minimum height so the modal always fits inside the parent window
 	scrollableChannelList := container.NewVScroll(cp.ChannelPanel)
-	scrollableChannelList.SetMinSize(fyne.Size{Height: 400, Width: 250})
+	scrollableChannelList.SetMinSize(fyne.Size{Height: 220, Width: 250})
 	scrollableSettingsList := container.NewVScroll(settingsPanel)
-	scrollableSettingsList.SetMinSize(fyne.Size{Height: 400, Width: 250})
+	scrollableSettingsList.SetMinSize(fyne.Size{Height: 220, Width: 250})
 
 	// Setup OK buttons action.
 	buttonSave.OnTapped = func() {
@@ -197,8 +197,6 @@ func NewChannelEditor(w fyne.Window, id int, channels []fixture.Channel, fp *Fix
 
 		modal.Hide()
 	}
-
-	var saveFixturePanel *widget.PopUp
 
 	// Load fixture config button.
 	buttonLoadFixture := widget.NewButton("Load Fixture", func() {
@@ -230,47 +228,62 @@ func NewChannelEditor(w fyne.Window, id int, channels []fixture.Channel, fp *Fix
 		}
 	})
 
-	// Layout of save fixture channels panel.
-	saveFixturePanel = widget.NewModalPopUp(
-		container.NewVBox(
-			widget.NewLabel("Save Fixture"),
-			// Save fixtures.
-			container.NewHBox(layout.NewSpacer(), widget.NewButton("OK", func() {
-				saveFixturePanel.Hide()
-			})),
-		),
-		w.Canvas(),
-	)
-	// Save fixture config button.
-	buttonSaveFixture := widget.NewButton("Save Fixture", func() {
-		saveFixturePanel.Show()
-		WriteFixtureConfigToFile(fixtures.Fixtures[id], fileName.Text)
-	})
+	var cleanupKeys func()
 
-	// Cancel button.
-	buttonCancel := widget.NewButton("Cancel", func() {
+	// Cancel action (runs on Cancel click OR Escape key)
+	onCancel := func() {
+		if cleanupKeys != nil {
+			cleanupKeys()
+		}
 		// Assign the old saved channels back for this fixture
 		fp.UpdateChannels = true
 		cp.ChannelList = savedChannels
 		fp.UpdatedChannelsList = cp.ChannelList
 		modal.Hide()
+	}
+
+	// OK/Save action (runs on OK click OR Return/Enter key)
+	onSave := func() {
+		if cleanupKeys != nil {
+			cleanupKeys()
+		}
+		for fixtureNumber, fixture := range fixtures.Fixtures {
+			if fixture.ID == id {
+				fp.UpdateChannels = true
+				fp.UpdateThisFixture = fixtureNumber
+				fp.UpdatedChannelsList = cp.ChannelList
+				thisFixture.Channels = cp.ChannelList
+			}
+		}
+		modal.Hide()
+	}
+
+	// Save fixture config to disk button (keeps modal open)
+	buttonSaveFixture := widget.NewButton("Save Fixture", func() {
+		WriteFixtureConfigToFile(fixtures.Fixtures[id], fileName.Text)
 	})
+
+	buttonCancel := widget.NewButton("Cancel", onCancel)
+	buttonSave.OnTapped = onSave
 
 	saveCancel := container.NewHBox(layout.NewSpacer(), buttonLoadFixture, buttonSaveFixture, buttonCancel, buttonSave)
 
-	content := fyne.Container{}
-	t := container.NewBorder(title, nil, nil, nil, formTop)
-	top := container.NewBorder(t, nil, nil, nil, labelChannels)
+	// Keep title + formTop + labelChannels fixed at the TOP, saveCancel pinned at the BOTTOM,
+	// and the scrollable channel/settings tables in the CENTER so they never push buttons off-screen.
+	topSection := container.NewVBox(title, formTop, labelChannels)
 	box := container.NewAdaptiveGrid(2, scrollableChannelList, scrollableSettingsList)
-	middle := container.NewBorder(top, nil, nil, nil, box)
-	content = *container.NewBorder(middle, nil, nil, nil, saveCancel)
+	content := container.NewBorder(topSection, saveCancel, nil, nil, box)
 
-	// Layout of settings panel.
+	// Bind Escape -> onCancel and Return/Enter -> onSave on the active canvas
+	cleanupKeys = BindKeyboard(w.Canvas(), onCancel, onSave)
+
+	// Layout of channel config modal.
 	modal = widget.NewModalPopUp(
-		&content,
+		content,
 		w.Canvas(),
 	)
 	return modal, nil
+
 }
 
 // convert2Filename takes a description and creates a filename.

@@ -154,11 +154,17 @@ func generateFixtureNumberOptions(totalNumberOptions int) []string {
 	return options
 }
 
-func NewFixturePanel(this *buttons.CurrentState, sequences []*common.Sequence, w fyne.Window, groupConfig *fixture.Groups, fixturesConfig *fixture.Fixtures, eventsForLaunchpad chan common.ALight, guiButtons chan common.ALight, commandChannels []chan common.Command, switchOverrides *[][]common.Override) (popupFixturePanel *widget.PopUp, err error) {
+func NewFixturePanel(this *buttons.CurrentState, sequences []*common.Sequence, w fyne.Window, groupConfig *fixture.Groups, fixturesConfig *fixture.Fixtures, eventsForLaunchpad chan common.ALight, guiButtons chan common.ALight, commandChannels []chan common.Command, switchOverrides *[][]common.Override) (fixturePanel fyne.Window, err error) {
 
 	if debug {
 		fmt.Printf("NewFixturesPanel\n")
 	}
+
+	// Create a window for the fixture panel.
+	fixturePanel = fyne.CurrentApp().NewWindow("Fixture List")
+	// Resize and center.
+	fixturePanel.Resize(fyne.NewSize(1200, 760))
+	fixturePanel.CenterOnScreen()
 
 	fp := FixturesPanel{}
 	fp.Fixtures = fixturesConfig
@@ -192,7 +198,7 @@ func NewFixturePanel(this *buttons.CurrentState, sequences []*common.Sequence, w
 			widget.NewLabel("Report"),
 			container.NewHBox(layout.NewSpacer(), button),
 		),
-		w.Canvas(),
+		fixturePanel.Canvas(),
 	)
 
 	// Load the fixtures into the array used by the table.
@@ -604,13 +610,13 @@ func NewFixturePanel(this *buttons.CurrentState, sequences []*common.Sequence, w
 					fixturesConfig.Fixtures = fp.FixtureList
 					var modal *widget.PopUp
 					if fp.FixtureList[i.Row].Type == "switch" {
-						modal, err = NewStatesEditor(w, fp.FixtureList[i.Row].ID, fp.FixtureList[i.Row].UseFixture, &fp, fixturesConfig)
+						modal, err = NewStatesEditor(fixturePanel, fp.FixtureList[i.Row].ID, fp.FixtureList[i.Row].UseFixture, &fp, fixturesConfig)
 						if err != nil {
 							fmt.Printf("config not found for Group %d and Fixture %d  - %s\n", fp.FixtureList[i.Row].Group, fp.FixtureList[i.Row].Number, err)
 							return
 						}
 					} else {
-						modal, err = NewChannelEditor(w, fp.FixtureList[i.Row].ID, fp.FixtureList[i.Row].Channels, &fp, groupConfig, fixturesConfig)
+						modal, err = NewChannelEditor(fixturePanel, fp.FixtureList[i.Row].ID, fp.FixtureList[i.Row].Channels, &fp, groupConfig, fixturesConfig)
 						if err != nil {
 							fmt.Printf("config not found for Group %d and Fixture %d  - %s\n", fp.FixtureList[i.Row].Group, fp.FixtureList[i.Row].Number, err)
 							return
@@ -632,17 +638,20 @@ func NewFixturePanel(this *buttons.CurrentState, sequences []*common.Sequence, w
 	fp.FixturePanel.SetColumnWidth(1, 100) // Type
 	fp.FixturePanel.SetColumnWidth(2, 100) // Sequence Number
 	fp.FixturePanel.SetColumnWidth(3, 59)  // Fixture Number
-	fp.FixturePanel.SetColumnWidth(4, 80)  // Name
-	fp.FixturePanel.SetColumnWidth(5, 80)  // Label
-	fp.FixturePanel.SetColumnWidth(6, 50)  // Universe
+	fp.FixturePanel.SetColumnWidth(4, 150) // Name
+	fp.FixturePanel.SetColumnWidth(5, 150) // Label
+	fp.FixturePanel.SetColumnWidth(6, 80)  // Universe
 	fp.FixturePanel.SetColumnWidth(7, 50)  // DMX Address
-	fp.FixturePanel.SetColumnWidth(8, 140) // Description
+	fp.FixturePanel.SetColumnWidth(8, 300) // Description
 	fp.FixturePanel.SetColumnWidth(9, 20)  // Delete Button
 	fp.FixturePanel.SetColumnWidth(10, 20) // Add Button
 	fp.FixturePanel.SetColumnWidth(11, 40) // Channels Button
 
 	// Save button.
-	buttonSave = widget.NewButton("OK", func() {
+	doSave := func() {
+		if buttonSave != nil && buttonSave.Disabled() {
+			return
+		}
 
 		// Remove any empty "None" actions from fixture list.
 		fp.FixtureList = removeEmptyActions(fp.FixtureList)
@@ -653,8 +662,6 @@ func NewFixturePanel(this *buttons.CurrentState, sequences []*common.Sequence, w
 		// Re-populate the fixture info based on the new state of fixtures.
 		fixture.PopulateFixturesInfo(fixturesConfig)
 
-		// Count the number of fixtures for all sequences since the user may have added or deleted fixtures.
-		// The chaser uses the fixtures from the scanner group.
 		for _, sequence := range sequences {
 			cmd := common.Command{
 				Action: common.UpdateFixturesConfig,
@@ -662,14 +669,10 @@ func NewFixturePanel(this *buttons.CurrentState, sequences []*common.Sequence, w
 					{Name: "Fixtures", Value: fixturesConfig},
 				},
 			}
-			// Send a message to the switch sequence.
 			common.SendCommandToSequence(sequence.Number, cmd, commandChannels)
 		}
 
-		// When we add a new set of fixtues with a possible new switch states we also need to populate a new override for that switch state.
-		// So we recreate the overrides from scratch by using the pointer to SwitchOverrides.
 		override.CreateOverrides(this.SwitchSequenceNumber, fixturesConfig, switchOverrides)
-
 		buttons.FullClear(this, sequences, fixturesConfig, commandChannels, eventsForLaunchpad, guiButtons)
 
 		// Check DMX addresses don't overlap.
@@ -681,65 +684,60 @@ func NewFixturePanel(this *buttons.CurrentState, sequences []*common.Sequence, w
 			popupErrorPanel.Content.(*fyne.Container).Objects[1].(*widget.Label).Text = err.Error()
 			popupErrorPanel.Content.(*fyne.Container).Objects[2].(*widget.Label).Text = strings.Join(reports, "\n")
 			popupErrorPanel.Show()
-			// Disable the save button.
 			buttonSave.Disable()
-		} else {
-
-			// Enable the save button.
-			buttonSave.Enable()
-
-			// Check Name is not duplicated.
-			reports, err = checkForDuplicateName(fixturesConfig, fp)
-			if err != nil {
-				fmt.Printf("Name Duplicated %s:%s \n", err, strings.Join(reports, "\n"))
-				fp.FixturePanel.Refresh()
-				popupErrorPanel.Content.(*fyne.Container).Objects[0].(*widget.Label).Text = "Name Duplicated "
-				popupErrorPanel.Content.(*fyne.Container).Objects[1].(*widget.Label).Text = err.Error()
-				popupErrorPanel.Content.(*fyne.Container).Objects[2].(*widget.Label).Text = strings.Join(reports, "\n")
-				popupErrorPanel.Show()
-				// Disable the save button.
-				buttonSave.Disable()
-			} else {
-				// Enable the save button.
-				buttonSave.Enable()
-
-				// Check Name is not duplicated.
-				reports, err = checkForDuplicateLabel(fixturesConfig, fp)
-				if err != nil {
-					fmt.Printf("Label Duplicated %s:%s \n", err, strings.Join(reports, "\n"))
-					fp.FixturePanel.Refresh()
-					popupErrorPanel.Content.(*fyne.Container).Objects[0].(*widget.Label).Text = "Label Duplicated "
-					popupErrorPanel.Content.(*fyne.Container).Objects[1].(*widget.Label).Text = err.Error()
-					popupErrorPanel.Content.(*fyne.Container).Objects[2].(*widget.Label).Text = strings.Join(reports, "\n")
-					popupErrorPanel.Show()
-					// Disable the save button.
-					buttonSave.Disable()
-				} else {
-					// Enable the save button.
-					buttonSave.Enable()
-					popupFixturePanel.Hide()
-				}
-			}
+			return
 		}
-	})
+
+		// Check Name is not duplicated.
+		reports, err = checkForDuplicateName(fixturesConfig, fp)
+		if err != nil {
+			fmt.Printf("Name Duplicated %s:%s \n", err, strings.Join(reports, "\n"))
+			fp.FixturePanel.Refresh()
+			popupErrorPanel.Content.(*fyne.Container).Objects[0].(*widget.Label).Text = "Name Duplicated "
+			popupErrorPanel.Content.(*fyne.Container).Objects[1].(*widget.Label).Text = err.Error()
+			popupErrorPanel.Content.(*fyne.Container).Objects[2].(*widget.Label).Text = strings.Join(reports, "\n")
+			popupErrorPanel.Show()
+			buttonSave.Disable()
+			return
+		}
+
+		// Check Label is not duplicated.
+		reports, err = checkForDuplicateLabel(fixturesConfig, fp)
+		if err != nil {
+			fmt.Printf("Label Duplicated %s:%s \n", err, strings.Join(reports, "\n"))
+			fp.FixturePanel.Refresh()
+			popupErrorPanel.Content.(*fyne.Container).Objects[0].(*widget.Label).Text = "Label Duplicated "
+			popupErrorPanel.Content.(*fyne.Container).Objects[1].(*widget.Label).Text = err.Error()
+			popupErrorPanel.Content.(*fyne.Container).Objects[2].(*widget.Label).Text = strings.Join(reports, "\n")
+			popupErrorPanel.Show()
+			buttonSave.Disable()
+			return
+		}
+
+		// All checks passed: enable button and close window cleanly
+		buttonSave.Enable()
+		fixturePanel.Close()
+	}
+	buttonSave = widget.NewButton("OK", doSave)
 
 	// Cancel button.
-	buttonCancel := widget.NewButton("Cancel", func() {
-		popupFixturePanel.Hide()
-	})
+	doCancel := func() {
+		fixturePanel.Close()
+	}
+	buttonCancel := widget.NewButton("Cancel", doCancel)
+
 	saveCancel := container.NewHBox(layout.NewSpacer(), buttonCancel, buttonSave)
-	panel := container.New(layout.NewGridWrapLayout(fyne.Size{Height: 500, Width: 750}), fp.FixturePanel)
 
-	content := fyne.Container{}
-	main := container.NewBorder(title, nil, nil, nil, panel)
-	content = *container.NewBorder(main, nil, nil, nil, saveCancel)
+	main := container.NewBorder(title, nil, nil, nil, fp.FixturePanel)
+	content := container.NewBorder(nil, saveCancel, nil, nil, main)
 
-	// popup fixture panel.
-	popupFixturePanel = widget.NewModalPopUp(
-		&content,
-		w.Canvas(),
-	)
-	return popupFixturePanel, nil
+	fixturePanel.SetContent(content)
+
+	cleanupKeys := BindKeyboard(fixturePanel.Canvas(), doCancel, doSave)
+	fixturePanel.SetOnClosed(cleanupKeys)
+
+	return fixturePanel, nil
+
 }
 
 func getGroupOptions(groupConfig *fixture.Groups) []string {
@@ -1283,7 +1281,7 @@ func headerUpdate(id widget.TableCellID, o fyne.CanvasObject) {
 	case 5:
 		header.SetText("Label")
 	case 6:
-		header.SetText("Uni")
+		header.SetText("Universe")
 	case 7:
 		header.SetText("DMX")
 	case 8:

@@ -608,13 +608,12 @@ func (panel *MyPanel) GenerateRow(myWindow fyne.Window, rowNumber int,
 		})
 		if X == 8 && Y == 0 {
 			button := widget.NewButton("DMXLIGI", func() {
-				modal, err := editor.NewFixturePanel(this, sequences, myWindow, groupConfig, fixturesConfig, eventsForLaunchpad, guiButtons, commandChannels, SwitchOverrides)
+				fixturePanel, err := editor.NewFixturePanel(this, sequences, myWindow, groupConfig, fixturesConfig, eventsForLaunchpad, guiButtons, commandChannels, SwitchOverrides)
 				if err != nil {
 					fmt.Printf("config not found for Group %d and Fixture %d  - %s\n", Y, X, err)
 					return
 				}
-				modal.Resize(fyne.NewSize(800, 600))
-				modal.Show()
+				fixturePanel.Show()
 
 			}) // button widget
 			myLogo := canvas.NewImageFromFile("dmxlights.png")
@@ -648,13 +647,12 @@ func (panel *MyPanel) GenerateRow(myWindow fyne.Window, rowNumber int,
 
 func NewFixtureEditor(this *buttons.CurrentState, sequences []*common.Sequence, myWindow fyne.Window, groupConfig *fixture.Groups, fixturesConfig *fixture.Fixtures, eventsForLaunchpad chan common.ALight, guiButtons chan common.ALight, commandChannels []chan common.Command, SwitchOverrides *[][]common.Override) error {
 
-	modal, err := editor.NewFixturePanel(this, sequences, myWindow, groupConfig, fixturesConfig, eventsForLaunchpad, guiButtons, commandChannels, SwitchOverrides)
+	fixturePanel, err := editor.NewFixturePanel(this, sequences, myWindow, groupConfig, fixturesConfig, eventsForLaunchpad, guiButtons, commandChannels, SwitchOverrides)
 	if err != nil {
 		fmt.Println(err.Error())
 		return err
 	}
-	modal.Resize(fyne.NewSize(800, 600))
-	modal.Show()
+	fixturePanel.Show()
 	return nil
 }
 
