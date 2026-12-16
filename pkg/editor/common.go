@@ -110,9 +110,6 @@ func (e *focusEntry) FocusGained() {
 // FocusLost restores the parent primary action button highlight when focus leaves the entry.
 func (e *focusEntry) FocusLost() {
 	e.Entry.FocusLost()
-	if e.onBlur != nil {
-		e.onBlur()
-	}
 }
 
 // TypedKey intercepts the Escape key while typing to unfocus the entry and return focus
