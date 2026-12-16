@@ -13,7 +13,7 @@
 // GNU General Public License for more details.
 
 // You should have received a copy of the GNU General Public License
-// along with this program.  If not, see <http://www.gnu.org/licenses/>.
+// along with this program.  If not, see <http://gnu.org>.
 
 package editor
 
@@ -145,6 +145,23 @@ func NewSettingsPanel(w fyne.Window, channelPanel bool, SettingsList []fixture.S
 		fmt.Printf("NewSettingsPanel\n")
 	}
 
+	dimSaveButton := func() {
+		if buttonSave != nil {
+			buttonSave.Importance = widget.MediumImportance
+			buttonSave.Refresh()
+		}
+	}
+
+	restoreSettingsFocus := func() {
+		if w != nil && w.Canvas() != nil {
+			w.Canvas().Unfocus()
+		}
+		if buttonSave != nil && !buttonSave.Disabled() {
+			buttonSave.Importance = widget.HighImportance
+			buttonSave.Refresh()
+		}
+	}
+
 	var data = [][]string{}
 
 	st := SettingsPanel{}
@@ -156,7 +173,7 @@ func NewSettingsPanel(w fyne.Window, channelPanel bool, SettingsList []fixture.S
 	// Storage for error flags for each fixture.
 	st.NameEntryError = make(map[int]bool, len(st.SettingsList))
 	st.DMXValueEntryError = make(map[int]bool, len(st.SettingsList))
-	selectValue := make([]*widget.Select, maxNumberSettings)
+	selectValue := make([]*focusSelect, maxNumberSettings)
 
 	// Create a dialog for error messages.
 	var reports []string
@@ -164,6 +181,7 @@ func NewSettingsPanel(w fyne.Window, channelPanel bool, SettingsList []fixture.S
 	// Ok button.
 	button := widget.NewButton("OK", func() {
 		popupErrorPanel.Hide()
+		fyne.Do(restoreSettingsFocus)
 	})
 	popupErrorPanel = widget.NewModalPopUp(
 		container.NewVBox(
@@ -198,19 +216,23 @@ func NewSettingsPanel(w fyne.Window, channelPanel bool, SettingsList []fixture.S
 				// SETTING_NAME
 				container.NewStack(
 					canvas.NewRectangle(colors.White),
-					widget.NewEntry(),
+					newFocusEntry(dimSaveButton, func() {
+						fyne.Do(restoreSettingsFocus)
+					}),
 				),
 
 				// SETTING_CHANNEL
-				widget.NewSelect(st.ChannelOptions, func(value string) {}),
+				newFocusSelect(st.ChannelOptions, func(value string) {}, dimSaveButton),
 
 				// SETTING_VALUE
 				container.NewStack(
 					canvas.NewRectangle(colors.White),
-					widget.NewEntry(),
+					newFocusEntry(dimSaveButton, func() {
+						fyne.Do(restoreSettingsFocus)
+					}),
 				),
 				// SETTING_SELECT_VALUE
-				widget.NewSelect(st.SelectedValueOptions, func(value string) {}),
+				newFocusSelect(st.SelectedValueOptions, func(value string) {}, dimSaveButton),
 
 				// SETTING_DELETE
 				widget.NewButton("-", func() {}),
@@ -219,7 +241,6 @@ func NewSettingsPanel(w fyne.Window, channelPanel bool, SettingsList []fixture.S
 				widget.NewButton("+", func() {}),
 			)
 		},
-
 		// Function to update item in this table.
 		func(i widget.TableCellID, o fyne.CanvasObject) {
 
@@ -235,15 +256,19 @@ func NewSettingsPanel(w fyne.Window, channelPanel bool, SettingsList []fixture.S
 			// Show and Edit the Setting Name.
 			if i.Col == SETTING_NAME {
 				showSettingsField(SETTING_NAME, channelPanel, o)
+				o.(*fyne.Container).Objects[SETTING_NAME].(*fyne.Container).Objects[TEXT].(*focusEntry).OnSubmitted = nil
+				o.(*fyne.Container).Objects[SETTING_NAME].(*fyne.Container).Objects[TEXT].(*focusEntry).OnSubmitted = func(string) {
+					fyne.Do(restoreSettingsFocus)
+				}
 
 				if st.NameEntryError[st.SettingsList[i.Row].Number] {
 					o.(*fyne.Container).Objects[SETTING_NAME].(*fyne.Container).Objects[RECTANGLE].(*canvas.Rectangle).FillColor = colors.Red
 				} else {
 					o.(*fyne.Container).Objects[SETTING_NAME].(*fyne.Container).Objects[RECTANGLE].(*canvas.Rectangle).FillColor = colors.White
 				}
-				o.(*fyne.Container).Objects[SETTING_NAME].(*fyne.Container).Objects[TEXT].(*widget.Entry).OnChanged = nil
-				o.(*fyne.Container).Objects[SETTING_NAME].(*fyne.Container).Objects[TEXT].(*widget.Entry).SetText(data[i.Row][i.Col])
-				o.(*fyne.Container).Objects[SETTING_NAME].(*fyne.Container).Objects[TEXT].(*widget.Entry).OnChanged = func(settingName string) {
+				o.(*fyne.Container).Objects[SETTING_NAME].(*fyne.Container).Objects[TEXT].(*focusEntry).OnChanged = nil
+				o.(*fyne.Container).Objects[SETTING_NAME].(*fyne.Container).Objects[TEXT].(*focusEntry).SetText(data[i.Row][i.Col])
+				o.(*fyne.Container).Objects[SETTING_NAME].(*fyne.Container).Objects[TEXT].(*focusEntry).OnChanged = func(settingName string) {
 					if settingName != "" {
 						newSetting := makeNewSetting(st.SettingsList, i.Row)
 						newSetting.Label = settingName
@@ -267,11 +292,13 @@ func NewSettingsPanel(w fyne.Window, channelPanel bool, SettingsList []fixture.S
 							popupErrorPanel.Content.(*fyne.Container).Objects[TITLE].(*widget.Label).Text = "Name Entry Error"
 							popupErrorPanel.Content.(*fyne.Container).Objects[MESSAGE].(*widget.Label).Text = err.Error()
 							popupErrorPanel.Content.(*fyne.Container).Objects[REPORT].(*widget.Label).Text = strings.Join(reports, "\n")
-							o.(*fyne.Container).Objects[SETTING_NAME].(*fyne.Container).Objects[TEXT].(*widget.Entry).SetText(data[i.Row][i.Col])
+							o.(*fyne.Container).Objects[SETTING_NAME].(*fyne.Container).Objects[TEXT].(*focusEntry).SetText(data[i.Row][i.Col])
 							st.SettingsList[i.Row].Name = data[i.Row][i.Col]
-							popupErrorPanel.Show()
 							// Disable the save button.
 							buttonSave.Disable()
+							buttonSave.Importance = widget.MediumImportance
+							buttonSave.Refresh()
+							popupErrorPanel.Show()
 
 						} else {
 							st.NameEntryError[st.SettingsList[i.Row].Number] = false
@@ -288,14 +315,14 @@ func NewSettingsPanel(w fyne.Window, channelPanel bool, SettingsList []fixture.S
 			// Channel number.
 			if i.Col == SETTING_CHANNEL {
 				showSettingsField(SETTING_CHANNEL, channelPanel, o)
-				o.(*fyne.Container).Objects[SETTING_CHANNEL].(*widget.Select).OnChanged = nil
+				o.(*fyne.Container).Objects[SETTING_CHANNEL].(*focusSelect).OnChanged = nil
 				// Update the options to include any thing that might specified in the config file.
 				st.ChannelOptions = addOption(st.ChannelOptions, data[i.Row][i.Col])
-				o.(*fyne.Container).Objects[SETTING_CHANNEL].(*widget.Select).Options = st.ChannelOptions
+				o.(*fyne.Container).Objects[SETTING_CHANNEL].(*focusSelect).Options = st.ChannelOptions
 
 				// Match the options to the data in the field and display in anyway
-				o.(*fyne.Container).Objects[SETTING_CHANNEL].(*widget.Select).SetSelected(data[i.Row][i.Col])
-				o.(*fyne.Container).Objects[SETTING_CHANNEL].(*widget.Select).OnChanged = func(settingChannel string) {
+				o.(*fyne.Container).Objects[SETTING_CHANNEL].(*focusSelect).SetSelected(data[i.Row][i.Col])
+				o.(*fyne.Container).Objects[SETTING_CHANNEL].(*focusSelect).OnChanged = func(settingChannel string) {
 					newSetting := makeNewSetting(st.SettingsList, i.Row)
 					newSetting.Channel = settingChannel
 					st.SettingsList = updateSettingsItem(st.SettingsList, newSetting.Number, newSetting)
@@ -312,15 +339,22 @@ func NewSettingsPanel(w fyne.Window, channelPanel bool, SettingsList []fixture.S
 						}
 					}
 					// Set selectable channel options.
-					selectValue[i.Row].Options = st.SelectedValueOptions
-					selectValue[i.Row].ClearSelected()
+					if i.Row < len(selectValue) && selectValue[i.Row] != nil {
+						selectValue[i.Row].Options = st.SelectedValueOptions
+						selectValue[i.Row].ClearSelected()
+					}
 					st.SettingsPanel.Refresh()
+					fyne.Do(restoreSettingsFocus)
 				}
 			}
 
 			// Show and Edit the Setting Value.
 			if i.Col == SETTING_VALUE {
 				showSettingsField(SETTING_VALUE, channelPanel, o)
+				o.(*fyne.Container).Objects[SETTING_VALUE].(*fyne.Container).Objects[TEXT].(*focusEntry).OnSubmitted = nil
+				o.(*fyne.Container).Objects[SETTING_VALUE].(*fyne.Container).Objects[TEXT].(*focusEntry).OnSubmitted = func(string) {
+					fyne.Do(restoreSettingsFocus)
+				}
 
 				// Change the color of the value box if there's a DMX value error.
 				if st.DMXValueEntryError[st.SettingsList[i.Row].Number] {
@@ -329,9 +363,9 @@ func NewSettingsPanel(w fyne.Window, channelPanel bool, SettingsList []fixture.S
 					o.(*fyne.Container).Objects[SETTING_VALUE].(*fyne.Container).Objects[RECTANGLE].(*canvas.Rectangle).FillColor = colors.White
 				}
 
-				o.(*fyne.Container).Objects[SETTING_VALUE].(*fyne.Container).Objects[TEXT].(*widget.Entry).OnChanged = nil
-				o.(*fyne.Container).Objects[SETTING_VALUE].(*fyne.Container).Objects[TEXT].(*widget.Entry).SetText(data[i.Row][i.Col])
-				o.(*fyne.Container).Objects[SETTING_VALUE].(*fyne.Container).Objects[TEXT].(*widget.Entry).OnChanged = func(settingValue string) {
+				o.(*fyne.Container).Objects[SETTING_VALUE].(*fyne.Container).Objects[TEXT].(*focusEntry).OnChanged = nil
+				o.(*fyne.Container).Objects[SETTING_VALUE].(*fyne.Container).Objects[TEXT].(*focusEntry).SetText(data[i.Row][i.Col])
+				o.(*fyne.Container).Objects[SETTING_VALUE].(*fyne.Container).Objects[TEXT].(*focusEntry).OnChanged = func(settingValue string) {
 					if settingValue != "" {
 						newSetting := makeNewSetting(st.SettingsList, i.Row)
 						newSetting.Value = settingValue
@@ -362,11 +396,13 @@ func NewSettingsPanel(w fyne.Window, channelPanel bool, SettingsList []fixture.S
 								popupErrorPanel.Content.(*fyne.Container).Objects[0].(*widget.Label).Text = "Value Entry Error"
 								popupErrorPanel.Content.(*fyne.Container).Objects[1].(*widget.Label).Text = err.Error()
 								popupErrorPanel.Content.(*fyne.Container).Objects[2].(*widget.Label).Text = strings.Join(reports, "\n")
-								o.(*fyne.Container).Objects[SETTING_VALUE].(*fyne.Container).Objects[TEXT].(*widget.Entry).SetText(data[i.Row][i.Col])
+								o.(*fyne.Container).Objects[SETTING_VALUE].(*fyne.Container).Objects[TEXT].(*focusEntry).SetText(data[i.Row][i.Col])
 								st.SettingsList[i.Row].Value = data[i.Row][i.Col]
-								popupErrorPanel.Show()
 								// Disable the save button.
 								buttonSave.Disable()
+								buttonSave.Importance = widget.MediumImportance
+								buttonSave.Refresh()
+								popupErrorPanel.Show()
 							} else {
 								st.DMXValueEntryError[st.SettingsList[i.Row].Number] = false
 								// And make sure we refresh every row, when we update this field.
@@ -379,27 +415,26 @@ func NewSettingsPanel(w fyne.Window, channelPanel bool, SettingsList []fixture.S
 					}
 				}
 			}
-
 			if i.Col == SETTING_SELECT_VALUE {
 				showSettingsField(SETTING_SELECT_VALUE, channelPanel, o)
 
 				if i.Row < maxNumberSettings {
-					selectValue[i.Row] = o.(*fyne.Container).Objects[SETTING_SELECT_VALUE].(*widget.Select)
+					selectValue[i.Row] = o.(*fyne.Container).Objects[SETTING_SELECT_VALUE].(*focusSelect)
 				}
 
 				if !channelPanel {
 					st.SelectedValueOptions = populateSelectedValueNames(data[i.Row][SETTING_CHANNEL], st.UseFixtureName, st.Fixtures)
 				}
 
-				o.(*fyne.Container).Objects[SETTING_SELECT_VALUE].(*widget.Select).OnChanged = nil
+				o.(*fyne.Container).Objects[SETTING_SELECT_VALUE].(*focusSelect).OnChanged = nil
 
 				// Populate the options.
-				o.(*fyne.Container).Objects[SETTING_SELECT_VALUE].(*widget.Select).Options = st.SelectedValueOptions
+				o.(*fyne.Container).Objects[SETTING_SELECT_VALUE].(*focusSelect).Options = st.SelectedValueOptions
 
 				// Match the options to the data in the field and display in anyway.
-				o.(*fyne.Container).Objects[SETTING_SELECT_VALUE].(*widget.Select).SetSelected(data[i.Row][SETTING_SELECT_VALUE])
+				o.(*fyne.Container).Objects[SETTING_SELECT_VALUE].(*focusSelect).SetSelected(data[i.Row][SETTING_SELECT_VALUE])
 
-				o.(*fyne.Container).Objects[SETTING_SELECT_VALUE].(*widget.Select).OnChanged = func(settingSelectValue string) {
+				o.(*fyne.Container).Objects[SETTING_SELECT_VALUE].(*focusSelect).OnChanged = func(settingSelectValue string) {
 					newSetting := makeNewSetting(st.SettingsList, i.Row)
 
 					// Is this selected value a number.
@@ -410,12 +445,12 @@ func NewSettingsPanel(w fyne.Window, channelPanel bool, SettingsList []fixture.S
 						newSetting.Value = findSettingValueByName(st.UseFixtureName, data[i.Row][SETTING_CHANNEL], settingSelectValue, st.Fixtures)
 					}
 					// Now set the value field based on what we've selected.
-					o.(*fyne.Container).Objects[SETTING_VALUE].(*fyne.Container).Objects[TEXT].(*widget.Entry).SetText(newSetting.Value)
-					o.(*fyne.Container).Objects[SETTING_VALUE].(*fyne.Container).Objects[TEXT].(*widget.Entry).Refresh()
+					o.(*fyne.Container).Objects[SETTING_VALUE].(*fyne.Container).Objects[TEXT].(*focusEntry).SetText(newSetting.Value)
+					o.(*fyne.Container).Objects[SETTING_VALUE].(*fyne.Container).Objects[TEXT].(*focusEntry).Refresh()
 
 					// And use the name as the default name for this setting.
-					o.(*fyne.Container).Objects[SETTING_NAME].(*fyne.Container).Objects[TEXT].(*widget.Entry).SetText(settingSelectValue)
-					o.(*fyne.Container).Objects[SETTING_NAME].(*fyne.Container).Objects[TEXT].(*widget.Entry).Refresh()
+					o.(*fyne.Container).Objects[SETTING_NAME].(*fyne.Container).Objects[TEXT].(*focusEntry).SetText(settingSelectValue)
+					o.(*fyne.Container).Objects[SETTING_NAME].(*fyne.Container).Objects[TEXT].(*focusEntry).Refresh()
 
 					// Update the fields.
 					newSetting.Name = settingSelectValue
@@ -428,6 +463,7 @@ func NewSettingsPanel(w fyne.Window, channelPanel bool, SettingsList []fixture.S
 					st.UpdateThisChannel = st.CurrentChannel - 1
 
 					st.SettingsPanel.Refresh()
+					fyne.Do(restoreSettingsFocus)
 				}
 			}
 
@@ -448,6 +484,7 @@ func NewSettingsPanel(w fyne.Window, channelPanel bool, SettingsList []fixture.S
 					} else {
 						st.SettingsPanel.Refresh()
 					}
+					fyne.Do(restoreSettingsFocus)
 				}
 			}
 
@@ -466,7 +503,9 @@ func NewSettingsPanel(w fyne.Window, channelPanel bool, SettingsList []fixture.S
 						st.UpdateSettings = true
 						st.UpdateThisChannel = st.CurrentChannel - 1
 						st.SettingsPanel.Refresh()
+						fyne.Do(restoreSettingsFocus)
 					} else {
+						dimSaveButton()
 						popupErrorPanel = widget.NewModalPopUp(
 							container.NewVBox(
 								widget.NewLabel("Error"),
@@ -665,15 +704,15 @@ func showSettingsField(field int, channelPanel bool, o fyne.CanvasObject) {
 	case field == SETTING_NUMBER:
 		o.(*fyne.Container).Objects[SETTING_NUMBER].(*widget.Label).Hidden = false
 	case field == SETTING_NAME:
-		o.(*fyne.Container).Objects[SETTING_NAME].(*fyne.Container).Objects[TEXT].(*widget.Entry).Hidden = false
+		o.(*fyne.Container).Objects[SETTING_NAME].(*fyne.Container).Objects[TEXT].(*focusEntry).Hidden = false
 		o.(*fyne.Container).Objects[SETTING_NAME].(*fyne.Container).Objects[RECTANGLE].(*canvas.Rectangle).Hidden = false
 	case field == SETTING_CHANNEL && !channelPanel:
-		o.(*fyne.Container).Objects[SETTING_CHANNEL].(*widget.Select).Hidden = false
+		o.(*fyne.Container).Objects[SETTING_CHANNEL].(*focusSelect).Hidden = false
 	case field == SETTING_VALUE:
-		o.(*fyne.Container).Objects[SETTING_VALUE].(*fyne.Container).Objects[TEXT].(*widget.Entry).Hidden = false
+		o.(*fyne.Container).Objects[SETTING_VALUE].(*fyne.Container).Objects[TEXT].(*focusEntry).Hidden = false
 		o.(*fyne.Container).Objects[SETTING_VALUE].(*fyne.Container).Objects[RECTANGLE].(*canvas.Rectangle).Hidden = false
 	case field == SETTING_SELECT_VALUE:
-		o.(*fyne.Container).Objects[SETTING_SELECT_VALUE].(*widget.Select).Hidden = false
+		o.(*fyne.Container).Objects[SETTING_SELECT_VALUE].(*focusSelect).Hidden = false
 	case field == SETTING_DELETE:
 		o.(*fyne.Container).Objects[SETTING_DELETE].(*widget.Button).Hidden = false
 	case field == SETTING_ADD:
@@ -686,12 +725,12 @@ func hideAllSettingsFields(o fyne.CanvasObject) {
 		fmt.Printf("hideAllSettingsFields\n")
 	}
 	o.(*fyne.Container).Objects[SETTING_NUMBER].(*widget.Label).Hidden = true
-	o.(*fyne.Container).Objects[SETTING_NAME].(*fyne.Container).Objects[TEXT].(*widget.Entry).Hidden = true
+	o.(*fyne.Container).Objects[SETTING_NAME].(*fyne.Container).Objects[TEXT].(*focusEntry).Hidden = true
 	o.(*fyne.Container).Objects[SETTING_NAME].(*fyne.Container).Objects[RECTANGLE].(*canvas.Rectangle).Hidden = true
-	o.(*fyne.Container).Objects[SETTING_CHANNEL].(*widget.Select).Hidden = true
-	o.(*fyne.Container).Objects[SETTING_VALUE].(*fyne.Container).Objects[TEXT].(*widget.Entry).Hidden = true
+	o.(*fyne.Container).Objects[SETTING_CHANNEL].(*focusSelect).Hidden = true
+	o.(*fyne.Container).Objects[SETTING_VALUE].(*fyne.Container).Objects[TEXT].(*focusEntry).Hidden = true
 	o.(*fyne.Container).Objects[SETTING_VALUE].(*fyne.Container).Objects[RECTANGLE].(*canvas.Rectangle).Hidden = true
-	o.(*fyne.Container).Objects[SETTING_SELECT_VALUE].(*widget.Select).Hidden = true
+	o.(*fyne.Container).Objects[SETTING_SELECT_VALUE].(*focusSelect).Hidden = true
 	o.(*fyne.Container).Objects[SETTING_DELETE].(*widget.Button).Hidden = true
 	o.(*fyne.Container).Objects[SETTING_ADD].(*widget.Button).Hidden = true
 }
