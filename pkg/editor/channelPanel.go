@@ -13,7 +13,7 @@
 // GNU General Public License for more details.
 
 // You should have received a copy of the GNU General Public License
-// along with this program.  If not, see <http://www.gnu.org/licenses/>.
+// along with this program.  If not, see <http://gnu.org>.
 
 package editor
 
@@ -75,17 +75,32 @@ func headerChannelsUpdate(id widget.TableCellID, o fyne.CanvasObject) {
 	}
 }
 
-func NewChannelEditor(w fyne.Window, id int, channels []fixture.Channel, fp *FixturesPanel, groupConfig *fixture.Groups, fixtures *fixture.Fixtures) (modal *widget.PopUp, err error) {
+func NewChannelEditor(w fyne.Window, id int, channels []fixture.Channel, fp *FixturesPanel, groupConfig *fixture.Groups, fixtures *fixture.Fixtures, onClose func()) (modal *widget.PopUp, err error) {
 
 	if debug {
 		fmt.Printf("NewChannelEditor\n")
 	}
 
-	// Store the current channels incase we cancel changes.
-	savedChannels := append(channels[:0:0], channels...)
-
 	// Save Button. Create the save button early so we can pass the pointer to error checks.
 	buttonSave := widget.NewButton("OK", func() {})
+	buttonSave.Importance = widget.HighImportance
+
+	dimSaveButton := func() {
+		if buttonSave != nil {
+			buttonSave.Importance = widget.MediumImportance
+			buttonSave.Refresh()
+		}
+	}
+
+	restoreChannelFocus := func() {
+		if w != nil && w.Canvas() != nil {
+			w.Canvas().Unfocus()
+		}
+		if buttonSave != nil && !buttonSave.Disabled() {
+			buttonSave.Importance = widget.HighImportance
+			buttonSave.Refresh()
+		}
+	}
 
 	thisFixture, err := fixture.GetFixtureDetailsById(id, fixtures)
 	if err != nil {
@@ -106,35 +121,31 @@ func NewChannelEditor(w fyne.Window, id int, channels []fixture.Channel, fp *Fix
 	name := widget.NewEntry()
 	name.TextStyle.Bold = true
 	name.SetText(thisFixture.Name)
-	name.OnChanged = func(value string) {
-		name.SetText(thisFixture.Name)
-	}
+	name.Disable()
 	nameItem := widget.NewFormItem("Name", name)
 	formTopItems = append(formTopItems, nameItem)
 
 	tYpe := widget.NewEntry()
 	tYpe.TextStyle.Bold = true
 	tYpe.SetText(thisFixture.Type)
-	tYpe.OnChanged = func(value string) {
-		tYpe.SetText(thisFixture.Type)
-	}
+	tYpe.Disable()
 	typeItem := widget.NewFormItem("Type", tYpe)
 	formTopItems = append(formTopItems, typeItem)
 
 	description := widget.NewEntry()
 	description.TextStyle.Bold = true
 	description.SetText(thisFixture.Description)
-	description.OnChanged = func(value string) {
-		description.SetText(thisFixture.Description)
-	}
+	description.Disable()
 	descriptionItem := widget.NewFormItem("Description", description)
 	formTopItems = append(formTopItems, descriptionItem)
 
-	fileName := widget.NewEntry()
+	fileName := newFocusEntry(dimSaveButton, func() {
+		fyne.Do(restoreChannelFocus)
+	})
 	fileName.TextStyle.Bold = true
 	fileName.SetText(convert2Filename(thisFixture.Description))
-	fileName.OnChanged = func(value string) {
-		fileName.SetText(thisFixture.Description)
+	fileName.OnSubmitted = func(string) {
+		fyne.Do(restoreChannelFocus)
 	}
 	fileNameItem := widget.NewFormItem("Config Filename", fileName)
 	formTopItems = append(formTopItems, fileNameItem)
@@ -142,9 +153,7 @@ func NewChannelEditor(w fyne.Window, id int, channels []fixture.Channel, fp *Fix
 	dmxAddress := widget.NewEntry()
 	dmxAddress.TextStyle.Bold = true
 	dmxAddress.SetText(fmt.Sprintf("%d", thisFixture.Address))
-	dmxAddress.OnChanged = func(value string) {
-		tYpe.SetText(fmt.Sprintf("%d", thisFixture.Address))
-	}
+	dmxAddress.Disable()
 	dmxAddressItem := widget.NewFormItem("DMX Address", dmxAddress)
 	formTopItems = append(formTopItems, dmxAddressItem)
 
@@ -172,36 +181,18 @@ func NewChannelEditor(w fyne.Window, id int, channels []fixture.Channel, fp *Fix
 	settingsPanel = st.SettingsPanel
 
 	// Create Channel Panel.
-	cp := NewChannelPanel(thisFixture, channels, st)
+	cp := NewChannelPanel(thisFixture, channels, st, dimSaveButton, restoreChannelFocus)
 
 	// Setup forms with a compact minimum height so the modal always fits inside the parent window
 	scrollableChannelList := container.NewVScroll(cp.ChannelPanel)
 	scrollableChannelList.SetMinSize(fyne.Size{Height: 220, Width: 250})
 	scrollableSettingsList := container.NewVScroll(settingsPanel)
 	scrollableSettingsList.SetMinSize(fyne.Size{Height: 220, Width: 250})
-
-	// Setup OK buttons action.
-	buttonSave.OnTapped = func() {
-
-		// Insert updated fixture into fixtures.
-		for fixtureNumber, fixture := range fixtures.Fixtures {
-			if fixture.ID == id {
-				// Insert new channels into fixture above us, in the fixture selection panel.
-				fp.UpdateChannels = true
-				fp.UpdateThisFixture = fixtureNumber
-				fp.UpdatedChannelsList = cp.ChannelList
-				// Update our copy of the channel list.
-				thisFixture.Channels = cp.ChannelList
-			}
-		}
-
-		modal.Hide()
-	}
-
 	// Load fixture config button.
 	buttonLoadFixture := widget.NewButton("Load Fixture", func() {
 
 		selectedLabel := widget.NewLabel("No file selected")
+		dimSaveButton()
 
 		loadFixturePanel := showDirectoryPopup("./fixturesLibrary", w, func(path string) {
 			selectedLabel.SetText(path)
@@ -221,6 +212,7 @@ func NewChannelEditor(w fyne.Window, id int, channels []fixture.Channel, fp *Fix
 				}
 			}
 			cp.ChannelPanel.Refresh()
+			fyne.Do(restoreChannelFocus)
 		})
 		if loadFixturePanel != nil {
 			loadFixturePanel.Resize(fyne.NewSize(600, 400))
@@ -231,19 +223,19 @@ func NewChannelEditor(w fyne.Window, id int, channels []fixture.Channel, fp *Fix
 	var cleanupKeys func()
 
 	// Cancel action (runs on Cancel click OR Escape key)
-	onCancel := func() {
+	doCancel := func() {
 		if cleanupKeys != nil {
 			cleanupKeys()
 		}
-		// Assign the old saved channels back for this fixture
-		fp.UpdateChannels = true
-		cp.ChannelList = savedChannels
-		fp.UpdatedChannelsList = cp.ChannelList
+		fp.UpdateChannels = false
 		modal.Hide()
+		if onClose != nil {
+			fyne.Do(onClose)
+		}
 	}
 
 	// OK/Save action (runs on OK click OR Return/Enter key)
-	onSave := func() {
+	doSave := func() {
 		if cleanupKeys != nil {
 			cleanupKeys()
 		}
@@ -256,15 +248,20 @@ func NewChannelEditor(w fyne.Window, id int, channels []fixture.Channel, fp *Fix
 			}
 		}
 		modal.Hide()
+		if onClose != nil {
+			fyne.Do(onClose)
+		}
 	}
 
 	// Save fixture config to disk button (keeps modal open)
 	buttonSaveFixture := widget.NewButton("Save Fixture", func() {
-		WriteFixtureConfigToFile(fixtures.Fixtures[id], fileName.Text)
+		thisFixture.Channels = cp.ChannelList
+		WriteFixtureConfigToFile(thisFixture, fileName.Text)
+		fyne.Do(restoreChannelFocus)
 	})
 
-	buttonCancel := widget.NewButton("Cancel", onCancel)
-	buttonSave.OnTapped = onSave
+	buttonCancel := widget.NewButton("Cancel", doCancel)
+	buttonSave.OnTapped = doSave
 
 	saveCancel := container.NewHBox(layout.NewSpacer(), buttonLoadFixture, buttonSaveFixture, buttonCancel, buttonSave)
 
@@ -274,8 +271,8 @@ func NewChannelEditor(w fyne.Window, id int, channels []fixture.Channel, fp *Fix
 	box := container.NewAdaptiveGrid(2, scrollableChannelList, scrollableSettingsList)
 	content := container.NewBorder(topSection, saveCancel, nil, nil, box)
 
-	// Bind Escape -> onCancel and Return/Enter -> onSave on the active canvas
-	cleanupKeys = BindKeyboard(w.Canvas(), onCancel, onSave)
+	// Bind Escape -> doCancel and Return/Enter -> onSave on the active canvas
+	cleanupKeys = BindKeyboard(w.Canvas(), doCancel, doSave)
 
 	// Layout of channel config modal.
 	modal = widget.NewModalPopUp(
@@ -301,7 +298,7 @@ func convert2Filename(description string) string {
 	return s
 }
 
-func NewChannelPanel(thisFixture fixture.Fixture, channels []fixture.Channel, st *SettingsPanel) *ChannelPanel {
+func NewChannelPanel(thisFixture fixture.Fixture, channels []fixture.Channel, st *SettingsPanel, dimSaveButton func(), restoreChannelFocus func()) *ChannelPanel {
 
 	if debug {
 		fmt.Printf("NewChannelPanel\n")
@@ -355,7 +352,7 @@ func NewChannelPanel(thisFixture fixture.Fixture, channels []fixture.Channel, st
 				widget.NewLabel("template"),
 
 				// Channel Value as a selectable dialog box.
-				widget.NewSelect(cp.ChannelOptions, func(value string) {}),
+				newFocusSelect(cp.ChannelOptions, func(value string) {}, dimSaveButton),
 
 				// Chanell delete button.
 				widget.NewButton("-", func() {}),
@@ -386,11 +383,11 @@ func NewChannelPanel(thisFixture fixture.Fixture, channels []fixture.Channel, st
 			// Show the currently selected Channel option.
 			if i.Col == CHANNEL_NAME {
 				showChannelsField(CHANNEL_NAME, o)
-				o.(*fyne.Container).Objects[CHANNEL_NAME].(*widget.Select).OnChanged = nil
-				o.(*fyne.Container).Objects[CHANNEL_NAME].(*widget.Select).Selected = cp.ChannelList[i.Row].Name
-				o.(*fyne.Container).Objects[CHANNEL_NAME].(*widget.Select).Refresh()
+				o.(*fyne.Container).Objects[CHANNEL_NAME].(*focusSelect).OnChanged = nil
+				o.(*fyne.Container).Objects[CHANNEL_NAME].(*focusSelect).Selected = cp.ChannelList[i.Row].Name
+				o.(*fyne.Container).Objects[CHANNEL_NAME].(*focusSelect).Refresh()
 				// Edit the channel Value.
-				o.(*fyne.Container).Objects[CHANNEL_NAME].(*widget.Select).OnChanged = func(value string) {
+				o.(*fyne.Container).Objects[CHANNEL_NAME].(*focusSelect).OnChanged = func(value string) {
 					newChannel := fixture.Channel{}
 					newChannel.Name = value
 					newChannel.Number = cp.ChannelList[i.Row].Number
@@ -402,6 +399,9 @@ func NewChannelPanel(thisFixture fixture.Fixture, channels []fixture.Channel, st
 					newChannel.Overridable = cp.ChannelList[i.Row].Overridable
 					cp.ChannelList = updateChannelItem(cp.ChannelList, cp.ChannelList[i.Row].Number, newChannel)
 					data = makeChannelsArray(cp.ChannelList)
+					if restoreChannelFocus != nil {
+						fyne.Do(restoreChannelFocus)
+					}
 				}
 			}
 
@@ -412,6 +412,9 @@ func NewChannelPanel(thisFixture fixture.Fixture, channels []fixture.Channel, st
 					cp.ChannelList = deleteChannelItem(cp.ChannelList, cp.ChannelList[i.Row].Number)
 					data = makeChannelsArray(cp.ChannelList)
 					cp.ChannelPanel.Refresh()
+					if restoreChannelFocus != nil {
+						fyne.Do(restoreChannelFocus)
+					}
 				}
 			}
 
@@ -422,6 +425,9 @@ func NewChannelPanel(thisFixture fixture.Fixture, channels []fixture.Channel, st
 					cp.ChannelList = addChannelItem(cp.ChannelList, cp.ChannelList[i.Row].Number)
 					data = makeChannelsArray(cp.ChannelList)
 					cp.ChannelPanel.Refresh()
+					if restoreChannelFocus != nil {
+						fyne.Do(restoreChannelFocus)
+					}
 				}
 			}
 
@@ -447,12 +453,16 @@ func NewChannelPanel(thisFixture fixture.Fixture, channels []fixture.Channel, st
 							st.SettingsPanel.Refresh()
 						}
 					}
+					if restoreChannelFocus != nil {
+						fyne.Do(restoreChannelFocus)
+					}
 				}
 			}
 
 			// Override Check Box.
 			if i.Col == CHANNEL_OVERRIDE {
 				showChannelsField(CHANNEL_OVERRIDE, o)
+				o.(*fyne.Container).Objects[CHANNEL_OVERRIDE].(*widget.Check).OnChanged = nil
 				o.(*fyne.Container).Objects[CHANNEL_OVERRIDE].(*widget.Check).SetChecked(cp.ChannelList[i.Row].Overridable)
 				o.(*fyne.Container).Objects[CHANNEL_OVERRIDE].(*widget.Check).OnChanged = func(value bool) {
 					if cp.ChannelList != nil {
@@ -468,6 +478,9 @@ func NewChannelPanel(thisFixture fixture.Fixture, channels []fixture.Channel, st
 
 						cp.ChannelList = updateChannelItem(cp.ChannelList, cp.ChannelList[i.Row].Number, newChannel)
 						data = makeChannelsArray(cp.ChannelList)
+					}
+					if restoreChannelFocus != nil {
+						fyne.Do(restoreChannelFocus)
 					}
 				}
 			}
@@ -489,23 +502,28 @@ func NewChannelPanel(thisFixture fixture.Fixture, channels []fixture.Channel, st
 	return &cp
 }
 
-func createNewChannelSettingList() (settingsList []fixture.Setting) {
+// createNewChannelSettingList returns a default single-item Settings slice
+// used when initializing settings for a channel that has none configured.
+func createNewChannelSettingList() []fixture.Setting {
 
 	if debug {
-		fmt.Printf("createChannelSettingList\n")
+		fmt.Printf("createNewChannelSettingList\n")
 	}
 
-	newItem := fixture.Setting{}
-	newItem.Name = "New"
-	newItem.Label = "New"
-	newItem.Channel = "New"
-	newItem.Number = 1
-	newItem.Value = "0"
-	settingsList = append(settingsList, newItem)
-	return settingsList
+	return []fixture.Setting{
+		{
+			Name:    "New",
+			Label:   "New",
+			Channel: "New",
+			Number:  1,
+			Value:   "0",
+		},
+	}
 }
 
-func populateChannelSettingList(channelList []fixture.Channel, channelNumber int16) (settingsList []fixture.Setting) {
+// populateChannelSettingList returns a copy of the Settings slice for the channel
+// matching channelNumber, or nil if no matching channel is found.
+func populateChannelSettingList(channelList []fixture.Channel, channelNumber int16) []fixture.Setting {
 
 	if debug {
 		fmt.Printf("populateChannelSettingList\n")
@@ -513,127 +531,120 @@ func populateChannelSettingList(channelList []fixture.Channel, channelNumber int
 
 	for _, channel := range channelList {
 		if channelNumber == channel.Number {
-			return channel.Settings
+			return append([]fixture.Setting(nil), channel.Settings...)
 		}
 	}
-	return settingsList
+	return nil
 }
 
-func addChannelItem(channels []fixture.Channel, number int16) (outItems []fixture.Channel) {
+// addChannelItem inserts a new default channel immediately after the channel with the given number
+// and re-indexes all channel numbers sequentially.
+func addChannelItem(channels []fixture.Channel, number int16) []fixture.Channel {
 
 	if debug {
 		fmt.Printf("addChannelItem\n")
 	}
 
-	newChannels := []fixture.Channel{}
-	newItem := fixture.Channel{}
-	newItem.Number = number + 1
-	newItem.Name = "(Select one)"
 	emptyValue := int16(0)
-	newItem.Value = &emptyValue
-
-	var added bool // Only add once.
-
-	for no, item := range channels {
-		// Add at the start of an empty list.
-		if len(channels) == 0 && !added {
-			newChannels = append(newChannels, newItem)
-			added = true
-		}
-		// Insert at this position.
-		if item.Number == number+1 && !added {
-			newChannels = append(newChannels, newItem)
-			added = true
-		}
-		newChannels = append(newChannels, item)
-		// Append an item at the very end.
-		if no == len(channels)-1 && !added {
-			newChannels = append(newChannels, newItem)
-			added = true
-		}
+	newItem := fixture.Channel{
+		Number: number + 1,
+		Name:   "(Select one)",
+		Value:  &emptyValue,
 	}
 
-	// Now fix the item numbers
-	for number, indexedItem := range newChannels {
-		indexedItem.Number = int16(number + 1)
-		outItems = append(outItems, indexedItem)
-	}
-
-	return outItems
-}
-
-func deleteChannelItem(channelList []fixture.Channel, id int16) (outItems []fixture.Channel) {
-
-	if debug {
-		fmt.Printf("deleteChannelItem\n")
-	}
-
-	newChannels := []fixture.Channel{}
-	for _, channel := range channelList {
-		if channel.Number != id {
-			newChannels = append(newChannels, channel)
-		}
-	}
-
-	// Now fix the item numbers
-	for number, indexedItem := range newChannels {
-		indexedItem.Number = int16(number + 1)
-		outItems = append(outItems, indexedItem)
-	}
-
-	// If we have no items create a default one.
-	if len(outItems) == 0 {
-		// Create a default Channel
-		newItem := fixture.Channel{}
+	if len(channels) == 0 {
 		newItem.Number = 1
-		newItem.Name = "(Select one)"
+		return []fixture.Channel{newItem}
+	}
+
+	var outItems []fixture.Channel
+	var added bool
+
+	for _, item := range channels {
+		item.Number = int16(len(outItems) + 1)
+		outItems = append(outItems, item)
+
+		if item.Number == number && !added {
+			newItem.Number = int16(len(outItems) + 1)
+			outItems = append(outItems, newItem)
+			added = true
+		}
+	}
+
+	if !added {
+		newItem.Number = int16(len(outItems) + 1)
 		outItems = append(outItems, newItem)
 	}
 
 	return outItems
 }
 
-// UpdateItem replaces the selected item by id with newItem.
+// deleteChannelItem removes the channel with the given number, re-indexes the remaining
+// channel numbers sequentially, and creates a default placeholder channel if the list becomes empty.
+func deleteChannelItem(channelList []fixture.Channel, id int16) []fixture.Channel {
+
+	if debug {
+		fmt.Printf("deleteChannelItem\n")
+	}
+
+	var outItems []fixture.Channel
+	for _, channel := range channelList {
+		if channel.Number != id {
+			channel.Number = int16(len(outItems) + 1)
+			outItems = append(outItems, channel)
+		}
+	}
+
+	// If we have no items create a default one.
+	if len(outItems) == 0 {
+		emptyValue := int16(0)
+		outItems = append(outItems, fixture.Channel{
+			Number: 1,
+			Name:   "(Select one)",
+			Value:  &emptyValue,
+		})
+	}
+
+	return outItems
+}
+
+// updateChannelItem replaces the channel matching the given channel number with newChannel.
 func updateChannelItem(channels []fixture.Channel, id int16, newChannel fixture.Channel) []fixture.Channel {
 
 	if debug {
 		fmt.Printf("updateChannelItem\n")
 	}
 
-	newChannels := []fixture.Channel{}
+	newChannels := make([]fixture.Channel, 0, len(channels))
 	for _, channel := range channels {
 		if channel.Number == id {
-			// update the channel information.
 			newChannels = append(newChannels, newChannel)
 		} else {
-			// just add what was there before.
 			newChannels = append(newChannels, channel)
 		}
 	}
 	return newChannels
 }
 
-// makeChannelsArray - Convert the list of channels to an array of strings containing and array of strings with
-// the values from each channel.
-// This is done once when the channels panel is loaded.
+// makeChannelsArray converts the list of channels into a 2D string slice
+// representing the rows and columns displayed in the channels table.
 func makeChannelsArray(channels []fixture.Channel) [][]string {
 
 	if debug {
 		fmt.Printf("makeChannelsArray\n")
 	}
 
-	var data = [][]string{}
+	data := make([][]string, 0, len(channels))
 
 	for _, channel := range channels {
-		newChannel := []string{}
-		newChannel = append(newChannel, fmt.Sprintf("%d", channel.Number))
-		newChannel = append(newChannel, channel.Name)
-		newChannel = append(newChannel, "-")
-		newChannel = append(newChannel, "+")
-		newChannel = append(newChannel, "Settings")
-		newChannel = append(newChannel, "Override")
-
-		data = append(data, newChannel)
+		data = append(data, []string{
+			fmt.Sprintf("%d", channel.Number),
+			channel.Name,
+			"-",
+			"+",
+			"Settings",
+			"Override",
+		})
 	}
 
 	return data
@@ -644,18 +655,18 @@ func showChannelsField(field int, o fyne.CanvasObject) {
 		fmt.Printf("showChannelsField\n")
 	}
 	// Now show the selected field.
-	switch {
-	case field == CHANNEL_NUMBER:
+	switch field {
+	case CHANNEL_NUMBER:
 		o.(*fyne.Container).Objects[CHANNEL_NUMBER].(*widget.Label).Hidden = false
-	case field == CHANNEL_NAME:
-		o.(*fyne.Container).Objects[CHANNEL_NAME].(*widget.Select).Hidden = false
-	case field == CHANNEL_DELETE:
+	case CHANNEL_NAME:
+		o.(*fyne.Container).Objects[CHANNEL_NAME].(*focusSelect).Hidden = false
+	case CHANNEL_DELETE:
 		o.(*fyne.Container).Objects[CHANNEL_DELETE].(*widget.Button).Hidden = false
-	case field == CHANNEL_ADD:
+	case CHANNEL_ADD:
 		o.(*fyne.Container).Objects[CHANNEL_ADD].(*widget.Button).Hidden = false
-	case field == CHANNEL_SETTINGS:
+	case CHANNEL_SETTINGS:
 		o.(*fyne.Container).Objects[CHANNEL_SETTINGS].(*widget.Button).Hidden = false
-	case field == CHANNEL_OVERRIDE:
+	case CHANNEL_OVERRIDE:
 		o.(*fyne.Container).Objects[CHANNEL_OVERRIDE].(*widget.Check).Hidden = false
 
 	}
@@ -666,7 +677,7 @@ func hideAllChannelsFields(o fyne.CanvasObject) {
 		fmt.Printf("hideAllChannelsFields\n")
 	}
 	o.(*fyne.Container).Objects[CHANNEL_NUMBER].(*widget.Label).Hidden = true
-	o.(*fyne.Container).Objects[CHANNEL_NAME].(*widget.Select).Hidden = true
+	o.(*fyne.Container).Objects[CHANNEL_NAME].(*focusSelect).Hidden = true
 	o.(*fyne.Container).Objects[CHANNEL_DELETE].(*widget.Button).Hidden = true
 	o.(*fyne.Container).Objects[CHANNEL_ADD].(*widget.Button).Hidden = true
 	o.(*fyne.Container).Objects[CHANNEL_SETTINGS].(*widget.Button).Hidden = true
