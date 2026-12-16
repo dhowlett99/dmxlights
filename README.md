@@ -11,7 +11,8 @@ A DJ lighting controller built in Go for macOS.
 * **DMX Interfaces (1 or 2 Universes):** One or two USB-to-RS485 TTL Serial Converter Adapters (FTDI FT232RL 75176 Module_AM) providing **1,024 channels** across **Universe 1** and **Universe 2**.
 * **Platform:** Built and tested on macOS (Apple Silicon `arm64` and Intel `x86_64`).
 
-### Documentation & Release Notes
+## Documentation & Release Notes
+
 * [Complete User & Developer Manual](Manual.md)
 * [Version 4.0 Release Notes](Version4.0_Release_Notes.md)
 * [Version 3.0 Release Notes](Version3.0_Release_Notes.md)
@@ -34,6 +35,7 @@ A DJ lighting controller built in Go for macOS.
 ![Architecture](Architecture.png)
 
 ### Core Dependencies
+
 * `fyne.io/fyne/v2` (v2.8.2) — Cross-platform native GUI toolkit
 * `https://github.com` — CoreMIDI integration for Novation Launchpad Mini Mk3
 * `https://github.com` — Audio capture for 800Hz sound-to-light triggers
@@ -43,17 +45,21 @@ A DJ lighting controller built in Go for macOS.
 ## Build & Installation (macOS)
 
 ### 1. Prerequisites
+
 Install Xcode Command Line Tools, Go, and PortAudio via Homebrew:
+
 ```bash
 xcode-select --install
 brew install go portaudio pkg-config
 ```
 
 ### 2. Create a Self-Signed Code-Signing Certificate
+
 1. Open **Keychain Access → Certificate Assistant → Create a Certificate**.
 2. Name it `dmxlights`, choose **Self Signed Root Certificate**, and set Certificate Type to **Code Signing**.
 
 ### 3. Build, Test & Package
+
 ```bash
 # Run unit tests across all packages
 make test
@@ -61,6 +67,7 @@ make test
 # Build and sign the macOS application bundle
 make deploy
 ```
+
 Copy `dmxlights.app` into `/Applications` before launching so macOS persists Microphone permissions across updates.
 
 ---
