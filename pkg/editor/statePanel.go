@@ -112,7 +112,7 @@ func NewStatesEditor(w fyne.Window, fixtureID int, useFixtureName string, fp *Fi
 	}
 
 	// Create Actions Panel. fixtureInfo controls what options we see.
-	ap := NewActionsPanel(w, []fixture.Action{}, fixtureInfo, fixturesConfig)
+	ap := NewActionsPanel(w, []fixture.Action{}, fixtureInfo, fixturesConfig, dimSaveButton, restoreStateFocus)
 	ap.Fixture = thisFixture
 	ap.ActionGoboOptions = []string{"Default", "Auto"}
 
