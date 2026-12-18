@@ -27,6 +27,7 @@ import (
 	"fyne.io/fyne/v2/container"
 	"fyne.io/fyne/v2/layout"
 	"fyne.io/fyne/v2/widget"
+	"github.com/dhowlett99/dmxlights/pkg/common"
 	"github.com/dhowlett99/dmxlights/pkg/fixture"
 )
 
@@ -139,7 +140,7 @@ func NewChannelEditor(w fyne.Window, id int, channels []fixture.Channel, fp *Fix
 	descriptionItem := widget.NewFormItem("Description", description)
 	formTopItems = append(formTopItems, descriptionItem)
 
-	fileName := newFocusEntry(dimSaveButton, func() {
+	fileName := common.NewFocusEntry(dimSaveButton, func() {
 		fyne.Do(restoreChannelFocus)
 	})
 	fileName.TextStyle.Bold = true
@@ -272,7 +273,7 @@ func NewChannelEditor(w fyne.Window, id int, channels []fixture.Channel, fp *Fix
 	content := container.NewBorder(topSection, saveCancel, nil, nil, box)
 
 	// Bind Escape -> doCancel and Return/Enter -> onSave on the active canvas
-	cleanupKeys = BindKeyboard(w.Canvas(), doCancel, doSave)
+	cleanupKeys = common.BindKeyboard(w.Canvas(), doCancel, doSave)
 
 	// Layout of channel config modal.
 	modal = widget.NewModalPopUp(
@@ -352,7 +353,7 @@ func NewChannelPanel(thisFixture fixture.Fixture, channels []fixture.Channel, st
 				widget.NewLabel("template"),
 
 				// Channel Value as a selectable dialog box.
-				newFocusSelect(cp.ChannelOptions, func(value string) {}, dimSaveButton),
+				common.NewFocusSelect(cp.ChannelOptions, func(value string) {}, dimSaveButton),
 
 				// Chanell delete button.
 				widget.NewButton("-", func() {}),
@@ -383,11 +384,11 @@ func NewChannelPanel(thisFixture fixture.Fixture, channels []fixture.Channel, st
 			// Show the currently selected Channel option.
 			if i.Col == CHANNEL_NAME {
 				showChannelsField(CHANNEL_NAME, o)
-				o.(*fyne.Container).Objects[CHANNEL_NAME].(*focusSelect).OnChanged = nil
-				o.(*fyne.Container).Objects[CHANNEL_NAME].(*focusSelect).Selected = cp.ChannelList[i.Row].Name
-				o.(*fyne.Container).Objects[CHANNEL_NAME].(*focusSelect).Refresh()
+				o.(*fyne.Container).Objects[CHANNEL_NAME].(*common.FocusSelect).OnChanged = nil
+				o.(*fyne.Container).Objects[CHANNEL_NAME].(*common.FocusSelect).Selected = cp.ChannelList[i.Row].Name
+				o.(*fyne.Container).Objects[CHANNEL_NAME].(*common.FocusSelect).Refresh()
 				// Edit the channel Value.
-				o.(*fyne.Container).Objects[CHANNEL_NAME].(*focusSelect).OnChanged = func(value string) {
+				o.(*fyne.Container).Objects[CHANNEL_NAME].(*common.FocusSelect).OnChanged = func(value string) {
 					newChannel := fixture.Channel{}
 					newChannel.Name = value
 					newChannel.Number = cp.ChannelList[i.Row].Number
@@ -659,7 +660,7 @@ func showChannelsField(field int, o fyne.CanvasObject) {
 	case CHANNEL_NUMBER:
 		o.(*fyne.Container).Objects[CHANNEL_NUMBER].(*widget.Label).Hidden = false
 	case CHANNEL_NAME:
-		o.(*fyne.Container).Objects[CHANNEL_NAME].(*focusSelect).Hidden = false
+		o.(*fyne.Container).Objects[CHANNEL_NAME].(*common.FocusSelect).Hidden = false
 	case CHANNEL_DELETE:
 		o.(*fyne.Container).Objects[CHANNEL_DELETE].(*widget.Button).Hidden = false
 	case CHANNEL_ADD:
@@ -677,7 +678,7 @@ func hideAllChannelsFields(o fyne.CanvasObject) {
 		fmt.Printf("hideAllChannelsFields\n")
 	}
 	o.(*fyne.Container).Objects[CHANNEL_NUMBER].(*widget.Label).Hidden = true
-	o.(*fyne.Container).Objects[CHANNEL_NAME].(*focusSelect).Hidden = true
+	o.(*fyne.Container).Objects[CHANNEL_NAME].(*common.FocusSelect).Hidden = true
 	o.(*fyne.Container).Objects[CHANNEL_DELETE].(*widget.Button).Hidden = true
 	o.(*fyne.Container).Objects[CHANNEL_ADD].(*widget.Button).Hidden = true
 	o.(*fyne.Container).Objects[CHANNEL_SETTINGS].(*widget.Button).Hidden = true

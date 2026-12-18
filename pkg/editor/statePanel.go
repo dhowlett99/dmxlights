@@ -25,6 +25,7 @@ import (
 	"fyne.io/fyne/v2/container"
 	"fyne.io/fyne/v2/layout"
 	"fyne.io/fyne/v2/widget"
+	"github.com/dhowlett99/dmxlights/pkg/common"
 	"github.com/dhowlett99/dmxlights/pkg/fixture"
 )
 
@@ -95,7 +96,7 @@ func NewStatesEditor(w fyne.Window, fixtureID int, useFixtureName string, fp *Fi
 	name := container.NewAdaptiveGrid(3, nameLabel, nameInput, layout.NewSpacer())
 
 	// Description.
-	descInput := newFocusEntry(dimSaveButton, func() {
+	descInput := common.NewFocusEntry(dimSaveButton, func() {
 		fyne.Do(restoreStateFocus)
 	})
 	descInput.SetPlaceHolder(thisFixture.Description)
@@ -138,7 +139,7 @@ func NewStatesEditor(w fyne.Window, fixtureID int, useFixtureName string, fp *Fi
 	st.UseFixtureName = useFixtureName
 
 	// Use Fixture.
-	useInput := newFocusSelect(fixturesAvailable, func(value string) {}, dimSaveButton)
+	useInput := common.NewFocusSelect(fixturesAvailable, func(value string) {}, dimSaveButton)
 	useLabel := widget.NewLabel("Use Fixture")
 	use := container.NewAdaptiveGrid(3, useLabel, useInput, layout.NewSpacer())
 
@@ -285,7 +286,7 @@ func NewStatesEditor(w fyne.Window, fixtureID int, useFixtureName string, fp *Fi
 	bottom := container.NewBorder(main, nil, nil, nil, forms)
 	content = *container.NewBorder(bottom, nil, nil, nil, saveCancel)
 
-	cleanupKeys = BindKeyboard(w.Canvas(), doCancel, doSave)
+	cleanupKeys = common.BindKeyboard(w.Canvas(), doCancel, doSave)
 
 	// Layout of settings panel.
 	modal = widget.NewModalPopUp(
@@ -480,14 +481,14 @@ func NewStatePanel(statesList []fixture.State, ap *ActionPanel, st *SettingsPane
 				widget.NewLabel("template"),
 
 				// State Name.
-				newFocusEntry(dimSaveButton, func() {
+				common.NewFocusEntry(dimSaveButton, func() {
 					if restoreStateFocus != nil {
 						fyne.Do(restoreStateFocus)
 					}
 				}),
 
 				// Button Color.
-				newFocusSelect(sp.ButtonColorOptions, func(value string) {}, dimSaveButton),
+				common.NewFocusSelect(sp.ButtonColorOptions, func(value string) {}, dimSaveButton),
 
 				// Chanell delete button.
 				widget.NewButton("-", func() {}),
@@ -517,15 +518,15 @@ func NewStatePanel(statesList []fixture.State, ap *ActionPanel, st *SettingsPane
 			// Show the state name.
 			if thisState.Col == STATE_NAME {
 				showStatesField(STATE_NAME, o)
-				o.(*fyne.Container).Objects[STATE_NAME].(*focusEntry).OnSubmitted = nil
-				o.(*fyne.Container).Objects[STATE_NAME].(*focusEntry).OnSubmitted = func(string) {
+				o.(*fyne.Container).Objects[STATE_NAME].(*common.FocusEntry).OnSubmitted = nil
+				o.(*fyne.Container).Objects[STATE_NAME].(*common.FocusEntry).OnSubmitted = func(string) {
 					if restoreStateFocus != nil {
 						fyne.Do(restoreStateFocus)
 					}
 				}
-				o.(*fyne.Container).Objects[STATE_NAME].(*focusEntry).OnChanged = nil
-				o.(*fyne.Container).Objects[STATE_NAME].(*focusEntry).SetText(sp.StatesList[thisState.Row].Name)
-				o.(*fyne.Container).Objects[STATE_NAME].(*focusEntry).OnChanged = func(value string) {
+				o.(*fyne.Container).Objects[STATE_NAME].(*common.FocusEntry).OnChanged = nil
+				o.(*fyne.Container).Objects[STATE_NAME].(*common.FocusEntry).SetText(sp.StatesList[thisState.Row].Name)
+				o.(*fyne.Container).Objects[STATE_NAME].(*common.FocusEntry).OnChanged = func(value string) {
 					newState := fixture.State{}
 					newState.Name = value
 					newState.Number = sp.StatesList[thisState.Row].Number
@@ -544,13 +545,13 @@ func NewStatePanel(statesList []fixture.State, ap *ActionPanel, st *SettingsPane
 			if thisState.Col == STATE_BUTTONCOLOR {
 				showStatesField(STATE_BUTTONCOLOR, o)
 
-				o.(*fyne.Container).Objects[STATE_BUTTONCOLOR].(*focusSelect).OnChanged = nil
+				o.(*fyne.Container).Objects[STATE_BUTTONCOLOR].(*common.FocusSelect).OnChanged = nil
 				for _, option := range sp.ButtonColorOptions {
 					if option == sp.StatesList[thisState.Row].ButtonColor {
-						o.(*fyne.Container).Objects[STATE_BUTTONCOLOR].(*focusSelect).SetSelected(option)
+						o.(*fyne.Container).Objects[STATE_BUTTONCOLOR].(*common.FocusSelect).SetSelected(option)
 					}
 				}
-				o.(*fyne.Container).Objects[STATE_BUTTONCOLOR].(*focusSelect).OnChanged = func(value string) {
+				o.(*fyne.Container).Objects[STATE_BUTTONCOLOR].(*common.FocusSelect).OnChanged = func(value string) {
 					newState := fixture.State{}
 					newState.Name = sp.StatesList[thisState.Row].Name
 					newState.Number = sp.StatesList[thisState.Row].Number
@@ -566,7 +567,7 @@ func NewStatePanel(statesList []fixture.State, ap *ActionPanel, st *SettingsPane
 						fyne.Do(restoreStateFocus)
 					}
 				}
-				o.(*fyne.Container).Objects[STATE_BUTTONCOLOR].(*focusSelect).PlaceHolder = "Select"
+				o.(*fyne.Container).Objects[STATE_BUTTONCOLOR].(*common.FocusSelect).PlaceHolder = "Select"
 			}
 			// State delete button.
 			if thisState.Col == STATE_DELETE {
@@ -823,9 +824,9 @@ func showStatesField(field int, o fyne.CanvasObject) {
 	case field == STATE_NUMBER:
 		o.(*fyne.Container).Objects[STATE_NUMBER].(*widget.Label).Hidden = false
 	case field == STATE_NAME:
-		o.(*fyne.Container).Objects[STATE_NAME].(*focusEntry).Hidden = false
+		o.(*fyne.Container).Objects[STATE_NAME].(*common.FocusEntry).Hidden = false
 	case field == STATE_BUTTONCOLOR:
-		o.(*fyne.Container).Objects[STATE_BUTTONCOLOR].(*focusSelect).Hidden = false
+		o.(*fyne.Container).Objects[STATE_BUTTONCOLOR].(*common.FocusSelect).Hidden = false
 	case field == STATE_DELETE:
 		o.(*fyne.Container).Objects[STATE_DELETE].(*widget.Button).Hidden = false
 	case field == STATE_ADD:
@@ -842,8 +843,8 @@ func hideAllStatesFields(o fyne.CanvasObject) {
 		fmt.Printf("hideAllSettingsFields\n")
 	}
 	o.(*fyne.Container).Objects[STATE_NUMBER].(*widget.Label).Hidden = true
-	o.(*fyne.Container).Objects[STATE_NAME].(*focusEntry).Hidden = true
-	o.(*fyne.Container).Objects[STATE_BUTTONCOLOR].(*focusSelect).Hidden = true
+	o.(*fyne.Container).Objects[STATE_NAME].(*common.FocusEntry).Hidden = true
+	o.(*fyne.Container).Objects[STATE_BUTTONCOLOR].(*common.FocusSelect).Hidden = true
 	o.(*fyne.Container).Objects[STATE_DELETE].(*widget.Button).Hidden = true
 	o.(*fyne.Container).Objects[STATE_ADD].(*widget.Button).Hidden = true
 	o.(*fyne.Container).Objects[STATE_ACTIONS].(*widget.Button).Hidden = true

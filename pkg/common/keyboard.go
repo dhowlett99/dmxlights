@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
-package editor
+package common
 
 import (
 	"fyne.io/fyne/v2"
@@ -86,21 +86,21 @@ func BindPrimaryActionFocus(win fyne.Window, confirmBtn *widget.Button) func() {
 
 // focusEntry wraps widget.Entry to notify the parent panel when text editing
 // starts or ends so primary action buttons (such as OK) can update their focus styling.
-type focusEntry struct {
+type FocusEntry struct {
 	widget.Entry
 	onFocus func()
 	onBlur  func()
 }
 
 // newFocusEntry creates an extended Entry widget with callbacks for focus gain and blur/Escape events.
-func newFocusEntry(onFocus func(), onBlur func()) *focusEntry {
-	e := &focusEntry{onFocus: onFocus, onBlur: onBlur}
+func NewFocusEntry(onFocus func(), onBlur func()) *FocusEntry {
+	e := &FocusEntry{onFocus: onFocus, onBlur: onBlur}
 	e.ExtendBaseWidget(e)
 	return e
 }
 
 // FocusGained dims the parent primary action button while the user is typing in the entry.
-func (e *focusEntry) FocusGained() {
+func (e *FocusEntry) FocusGained() {
 	e.Entry.FocusGained()
 	if e.onFocus != nil {
 		e.onFocus()
@@ -108,13 +108,13 @@ func (e *focusEntry) FocusGained() {
 }
 
 // FocusLost restores the parent primary action button highlight when focus leaves the entry.
-func (e *focusEntry) FocusLost() {
+func (e *FocusEntry) FocusLost() {
 	e.Entry.FocusLost()
 }
 
 // TypedKey intercepts the Escape key while typing to unfocus the entry and return focus
 // to the parent panel's OK button without closing the window.
-func (e *focusEntry) TypedKey(ev *fyne.KeyEvent) {
+func (e *FocusEntry) TypedKey(ev *fyne.KeyEvent) {
 	if ev.Name == fyne.KeyEscape {
 		if e.onBlur != nil {
 			e.onBlur()
@@ -124,16 +124,16 @@ func (e *focusEntry) TypedKey(ev *fyne.KeyEvent) {
 	e.Entry.TypedKey(ev)
 }
 
-// focusSelect wraps widget.Select to notify the parent panel when a dropdown is opened
+// FocusSelect wraps widget.Select to notify the parent panel when a dropdown is opened
 // so primary action buttons can dim while a selection is in progress.
-type focusSelect struct {
+type FocusSelect struct {
 	widget.Select
 	onTap func()
 }
 
 // newFocusSelect creates an extended Select widget with options, change handler, and tap callback.
-func newFocusSelect(options []string, changed func(string), onTap func()) *focusSelect {
-	s := &focusSelect{onTap: onTap}
+func NewFocusSelect(options []string, changed func(string), onTap func()) *FocusSelect {
+	s := &FocusSelect{onTap: onTap}
 	s.Options = options
 	s.OnChanged = changed
 	s.ExtendBaseWidget(s)
@@ -141,7 +141,7 @@ func newFocusSelect(options []string, changed func(string), onTap func()) *focus
 }
 
 // Tapped triggers the onTap callback to dim the parent OK button before opening the dropdown menu.
-func (s *focusSelect) Tapped(ev *fyne.PointEvent) {
+func (s *FocusSelect) Tapped(ev *fyne.PointEvent) {
 	if s.onTap != nil {
 		s.onTap()
 	}

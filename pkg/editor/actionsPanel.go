@@ -27,6 +27,7 @@ import (
 	"fyne.io/fyne/v2/layout"
 	"fyne.io/fyne/v2/widget"
 	"github.com/dhowlett99/dmxlights/pkg/colors"
+	"github.com/dhowlett99/dmxlights/pkg/common"
 	"github.com/dhowlett99/dmxlights/pkg/fixture"
 )
 
@@ -173,7 +174,7 @@ func NewActionsPanel(w fyne.Window, actionsList []fixture.Action, fixtureInfo fi
 
 				container.NewHBox(
 					widget.NewLabel("Mode"),
-					newFocusSelect(ap.ActionModeOptions, func(value string) {}, dimSaveButton),
+					common.NewFocusSelect(ap.ActionModeOptions, func(value string) {}, dimSaveButton),
 				),
 
 				container.NewHBox(
@@ -201,43 +202,43 @@ func NewActionsPanel(w fyne.Window, actionsList []fixture.Action, fixtureInfo fi
 
 				container.NewHBox(
 					widget.NewLabel("Fade"),
-					newFocusSelect(ap.ActionFadeOptions, func(value string) {}, dimSaveButton),
+					common.NewFocusSelect(ap.ActionFadeOptions, func(value string) {}, dimSaveButton),
 				),
 				container.NewHBox(
 					widget.NewLabel("Size"),
-					newFocusSelect(ap.ActionSizeOptions, func(value string) {}, dimSaveButton),
+					common.NewFocusSelect(ap.ActionSizeOptions, func(value string) {}, dimSaveButton),
 				),
 				container.NewHBox(
 					widget.NewLabel("Speed"),
-					newFocusSelect(ap.ActionSpeedOptions, func(value string) {}, dimSaveButton),
+					common.NewFocusSelect(ap.ActionSpeedOptions, func(value string) {}, dimSaveButton),
 				),
 				container.NewHBox(
 					widget.NewLabel("Rotate"),
-					newFocusSelect(ap.ActionRotateStaticOptions, func(value string) {}, dimSaveButton),
+					common.NewFocusSelect(ap.ActionRotateStaticOptions, func(value string) {}, dimSaveButton),
 				),
 				container.NewHBox(
 					widget.NewLabel("Rotate Speed"),
-					newFocusSelect(ap.ActionRotateSpeedOptions, func(value string) {}, dimSaveButton),
+					common.NewFocusSelect(ap.ActionRotateSpeedOptions, func(value string) {}, dimSaveButton),
 				),
 				container.NewHBox(
 					widget.NewLabel("Program"),
-					newFocusSelect(ap.ActionProgramOptions, func(value string) {}, dimSaveButton),
+					common.NewFocusSelect(ap.ActionProgramOptions, func(value string) {}, dimSaveButton),
 				),
 				container.NewHBox(
 					widget.NewLabel("Program Speed"),
-					newFocusSelect(ap.ActionProgramSpeedOptions, func(value string) {}, dimSaveButton),
+					common.NewFocusSelect(ap.ActionProgramSpeedOptions, func(value string) {}, dimSaveButton),
 				),
 				container.NewHBox(
 					widget.NewLabel("Strobe"),
-					newFocusSelect(ap.ActionStrobeOptions, func(value string) {}, dimSaveButton),
+					common.NewFocusSelect(ap.ActionStrobeOptions, func(value string) {}, dimSaveButton),
 				),
 				container.NewHBox(
 					widget.NewLabel("Gobo"),
-					newFocusSelect(ap.ActionGoboOptions, func(value string) {}, dimSaveButton),
+					common.NewFocusSelect(ap.ActionGoboOptions, func(value string) {}, dimSaveButton),
 				),
 				container.NewHBox(
 					widget.NewLabel("Gobo Change"),
-					newFocusSelect(ap.ActionGoboSpeedOptions, func(value string) {}, dimSaveButton),
+					common.NewFocusSelect(ap.ActionGoboSpeedOptions, func(value string) {}, dimSaveButton),
 				),
 			)
 		},
@@ -252,9 +253,9 @@ func NewActionsPanel(w fyne.Window, actionsList []fixture.Action, fixtureInfo fi
 			}
 
 			// Mode
-			o.(*fyne.Container).Objects[ACTIONS_MODE].(*fyne.Container).Objects[SELECT].(*focusSelect).OnChanged = nil
-			o.(*fyne.Container).Objects[ACTIONS_MODE].(*fyne.Container).Objects[SELECT].(*focusSelect).SetSelected(ap.ActionsList[i].Mode)
-			o.(*fyne.Container).Objects[ACTIONS_MODE].(*fyne.Container).Objects[SELECT].(*focusSelect).OnChanged = func(value string) {
+			o.(*fyne.Container).Objects[ACTIONS_MODE].(*fyne.Container).Objects[SELECT].(*common.FocusSelect).OnChanged = nil
+			o.(*fyne.Container).Objects[ACTIONS_MODE].(*fyne.Container).Objects[SELECT].(*common.FocusSelect).SetSelected(ap.ActionsList[i].Mode)
+			o.(*fyne.Container).Objects[ACTIONS_MODE].(*fyne.Container).Objects[SELECT].(*common.FocusSelect).OnChanged = func(value string) {
 
 				if value == "None" || value == "" {
 
@@ -323,11 +324,11 @@ func NewActionsPanel(w fyne.Window, actionsList []fixture.Action, fixtureInfo fi
 					o.(*fyne.Container).Objects[ACTIONS_SHUTTER].(*fyne.Container).Objects[SHUTTER_RADIO_BUTTON].(*widget.RadioGroup).Hidden = true
 
 					o.(*fyne.Container).Objects[ACTIONS_ROTATE].(*fyne.Container).Objects[LABEL].(*widget.Label).Hidden = !fixtureInfo.HasRotate
-					o.(*fyne.Container).Objects[ACTIONS_ROTATE].(*fyne.Container).Objects[SELECT].(*focusSelect).Hidden = !fixtureInfo.HasRotate
-					o.(*fyne.Container).Objects[ACTIONS_ROTATE].(*fyne.Container).Objects[SELECT].(*focusSelect).Options = ap.ActionRotateStaticOptions
+					o.(*fyne.Container).Objects[ACTIONS_ROTATE].(*fyne.Container).Objects[SELECT].(*common.FocusSelect).Hidden = !fixtureInfo.HasRotate
+					o.(*fyne.Container).Objects[ACTIONS_ROTATE].(*fyne.Container).Objects[SELECT].(*common.FocusSelect).Options = ap.ActionRotateStaticOptions
 
 					o.(*fyne.Container).Objects[ACTIONS_GOBO].(*fyne.Container).Objects[LABEL].(*widget.Label).Hidden = !fixtureInfo.HasGobo
-					o.(*fyne.Container).Objects[ACTIONS_GOBO].(*fyne.Container).Objects[SELECT].(*focusSelect).Hidden = !fixtureInfo.HasGobo
+					o.(*fyne.Container).Objects[ACTIONS_GOBO].(*fyne.Container).Objects[SELECT].(*common.FocusSelect).Hidden = !fixtureInfo.HasGobo
 
 				}
 
@@ -365,20 +366,20 @@ func NewActionsPanel(w fyne.Window, actionsList []fixture.Action, fixtureInfo fi
 					o.(*fyne.Container).Objects[ACTIONS_SHUTTER].(*fyne.Container).Objects[SHUTTER_RADIO_BUTTON].(*widget.RadioGroup).Hidden = false
 
 					o.(*fyne.Container).Objects[ACTIONS_FADE].(*fyne.Container).Objects[LABEL].(*widget.Label).Hidden = false
-					o.(*fyne.Container).Objects[ACTIONS_FADE].(*fyne.Container).Objects[SELECT].(*focusSelect).Hidden = false
+					o.(*fyne.Container).Objects[ACTIONS_FADE].(*fyne.Container).Objects[SELECT].(*common.FocusSelect).Hidden = false
 
 					o.(*fyne.Container).Objects[ACTIONS_SIZE].(*fyne.Container).Objects[LABEL].(*widget.Label).Hidden = false
-					o.(*fyne.Container).Objects[ACTIONS_SIZE].(*fyne.Container).Objects[SELECT].(*focusSelect).Hidden = false
+					o.(*fyne.Container).Objects[ACTIONS_SIZE].(*fyne.Container).Objects[SELECT].(*common.FocusSelect).Hidden = false
 
 					o.(*fyne.Container).Objects[ACTIONS_SPEED].(*fyne.Container).Objects[LABEL].(*widget.Label).Hidden = false
-					o.(*fyne.Container).Objects[ACTIONS_SPEED].(*fyne.Container).Objects[SELECT].(*focusSelect).Hidden = false
+					o.(*fyne.Container).Objects[ACTIONS_SPEED].(*fyne.Container).Objects[SELECT].(*common.FocusSelect).Hidden = false
 
 					o.(*fyne.Container).Objects[ACTIONS_ROTATE].(*fyne.Container).Objects[LABEL].(*widget.Label).Hidden = !fixtureInfo.HasRotate
-					o.(*fyne.Container).Objects[ACTIONS_ROTATE].(*fyne.Container).Objects[SELECT].(*focusSelect).Hidden = !fixtureInfo.HasRotate
-					o.(*fyne.Container).Objects[ACTIONS_ROTATE].(*fyne.Container).Objects[SELECT].(*focusSelect).Options = ap.ActionRotateChaseOptions
+					o.(*fyne.Container).Objects[ACTIONS_ROTATE].(*fyne.Container).Objects[SELECT].(*common.FocusSelect).Hidden = !fixtureInfo.HasRotate
+					o.(*fyne.Container).Objects[ACTIONS_ROTATE].(*fyne.Container).Objects[SELECT].(*common.FocusSelect).Options = ap.ActionRotateChaseOptions
 
 					o.(*fyne.Container).Objects[ACTIONS_GOBO].(*fyne.Container).Objects[LABEL].(*widget.Label).Hidden = !fixtureInfo.HasGobo
-					o.(*fyne.Container).Objects[ACTIONS_GOBO].(*fyne.Container).Objects[SELECT].(*focusSelect).Hidden = !fixtureInfo.HasGobo
+					o.(*fyne.Container).Objects[ACTIONS_GOBO].(*fyne.Container).Objects[SELECT].(*common.FocusSelect).Hidden = !fixtureInfo.HasGobo
 
 					// If this fixture has no color wheel or no RGB color channels.
 					// Display black and white and disable color selection box.
@@ -426,21 +427,21 @@ func NewActionsPanel(w fyne.Window, actionsList []fixture.Action, fixtureInfo fi
 					o.(*fyne.Container).Objects[ACTIONS_SHUTTER].(*fyne.Container).Objects[SHUTTER_RADIO_BUTTON].(*widget.RadioGroup).Horizontal = true
 					o.(*fyne.Container).Objects[ACTIONS_SHUTTER].(*fyne.Container).Objects[SHUTTER_RADIO_BUTTON].(*widget.RadioGroup).Hidden = true
 					o.(*fyne.Container).Objects[ACTIONS_FADE].(*fyne.Container).Objects[LABEL].(*widget.Label).Hidden = true
-					o.(*fyne.Container).Objects[ACTIONS_FADE].(*fyne.Container).Objects[SELECT].(*focusSelect).Hidden = true
+					o.(*fyne.Container).Objects[ACTIONS_FADE].(*fyne.Container).Objects[SELECT].(*common.FocusSelect).Hidden = true
 					o.(*fyne.Container).Objects[ACTIONS_SIZE].(*fyne.Container).Objects[LABEL].(*widget.Label).Hidden = true
-					o.(*fyne.Container).Objects[ACTIONS_SIZE].(*fyne.Container).Objects[SELECT].(*focusSelect).Hidden = true
+					o.(*fyne.Container).Objects[ACTIONS_SIZE].(*fyne.Container).Objects[SELECT].(*common.FocusSelect).Hidden = true
 					o.(*fyne.Container).Objects[ACTIONS_SPEED].(*fyne.Container).Objects[LABEL].(*widget.Label).Hidden = true
-					o.(*fyne.Container).Objects[ACTIONS_SPEED].(*fyne.Container).Objects[SELECT].(*focusSelect).Hidden = true
+					o.(*fyne.Container).Objects[ACTIONS_SPEED].(*fyne.Container).Objects[SELECT].(*common.FocusSelect).Hidden = true
 					o.(*fyne.Container).Objects[ACTIONS_ROTATE].(*fyne.Container).Objects[LABEL].(*widget.Label).Hidden = true
-					o.(*fyne.Container).Objects[ACTIONS_ROTATE].(*fyne.Container).Objects[SELECT].(*focusSelect).Hidden = true
+					o.(*fyne.Container).Objects[ACTIONS_ROTATE].(*fyne.Container).Objects[SELECT].(*common.FocusSelect).Hidden = true
 					o.(*fyne.Container).Objects[ACTIONS_GOBO].(*fyne.Container).Objects[LABEL].(*widget.Label).Hidden = !fixtureInfo.HasGobo
-					o.(*fyne.Container).Objects[ACTIONS_GOBO].(*fyne.Container).Objects[SELECT].(*focusSelect).Hidden = !fixtureInfo.HasGobo
+					o.(*fyne.Container).Objects[ACTIONS_GOBO].(*fyne.Container).Objects[SELECT].(*common.FocusSelect).Hidden = !fixtureInfo.HasGobo
 					// Program, only show if fixture has a program channel.
 					o.(*fyne.Container).Objects[ACTIONS_PROGRAM].(*fyne.Container).Objects[LABEL].(*widget.Label).Hidden = !fixtureInfo.HasProgram
-					o.(*fyne.Container).Objects[ACTIONS_PROGRAM].(*fyne.Container).Objects[SELECT].(*focusSelect).Hidden = !fixtureInfo.HasProgram
+					o.(*fyne.Container).Objects[ACTIONS_PROGRAM].(*fyne.Container).Objects[SELECT].(*common.FocusSelect).Hidden = !fixtureInfo.HasProgram
 					// Program Speed, only show if fixture has a program speed channel.
 					o.(*fyne.Container).Objects[ACTIONS_PROGRAM_SPEED].(*fyne.Container).Objects[LABEL].(*widget.Label).Hidden = !fixtureInfo.HasProgramSpeed
-					o.(*fyne.Container).Objects[ACTIONS_PROGRAM_SPEED].(*fyne.Container).Objects[SELECT].(*focusSelect).Hidden = !fixtureInfo.HasProgramSpeed
+					o.(*fyne.Container).Objects[ACTIONS_PROGRAM_SPEED].(*fyne.Container).Objects[SELECT].(*common.FocusSelect).Hidden = !fixtureInfo.HasProgramSpeed
 				}
 				if restoreActionFocus != nil {
 					fyne.Do(restoreActionFocus)
@@ -479,9 +480,9 @@ func NewActionsPanel(w fyne.Window, actionsList []fixture.Action, fixtureInfo fi
 			}
 
 			// Fade
-			o.(*fyne.Container).Objects[ACTIONS_FADE].(*fyne.Container).Objects[SELECT].(*focusSelect).OnChanged = nil
-			o.(*fyne.Container).Objects[ACTIONS_FADE].(*fyne.Container).Objects[SELECT].(*focusSelect).SetSelected(ap.ActionsList[i].Fade)
-			o.(*fyne.Container).Objects[ACTIONS_FADE].(*fyne.Container).Objects[SELECT].(*focusSelect).OnChanged = func(value string) {
+			o.(*fyne.Container).Objects[ACTIONS_FADE].(*fyne.Container).Objects[SELECT].(*common.FocusSelect).OnChanged = nil
+			o.(*fyne.Container).Objects[ACTIONS_FADE].(*fyne.Container).Objects[SELECT].(*common.FocusSelect).SetSelected(ap.ActionsList[i].Fade)
+			o.(*fyne.Container).Objects[ACTIONS_FADE].(*fyne.Container).Objects[SELECT].(*common.FocusSelect).OnChanged = func(value string) {
 				newAction := createCopyOfAction(ap, i)
 				newAction.Fade = value
 				ap.ActionsList = updateAction(ap.CurrentStateName, ap.ActionsList, ap.ActionsList[i].Number, newAction)
@@ -493,9 +494,9 @@ func NewActionsPanel(w fyne.Window, actionsList []fixture.Action, fixtureInfo fi
 			}
 
 			// Size
-			o.(*fyne.Container).Objects[ACTIONS_SIZE].(*fyne.Container).Objects[SELECT].(*focusSelect).OnChanged = nil
-			o.(*fyne.Container).Objects[ACTIONS_SIZE].(*fyne.Container).Objects[SELECT].(*focusSelect).SetSelected(ap.ActionsList[i].Size)
-			o.(*fyne.Container).Objects[ACTIONS_SIZE].(*fyne.Container).Objects[SELECT].(*focusSelect).OnChanged = func(value string) {
+			o.(*fyne.Container).Objects[ACTIONS_SIZE].(*fyne.Container).Objects[SELECT].(*common.FocusSelect).OnChanged = nil
+			o.(*fyne.Container).Objects[ACTIONS_SIZE].(*fyne.Container).Objects[SELECT].(*common.FocusSelect).SetSelected(ap.ActionsList[i].Size)
+			o.(*fyne.Container).Objects[ACTIONS_SIZE].(*fyne.Container).Objects[SELECT].(*common.FocusSelect).OnChanged = func(value string) {
 				newAction := createCopyOfAction(ap, i)
 				newAction.Size = value
 				ap.ActionsList = updateAction(ap.CurrentStateName, ap.ActionsList, ap.ActionsList[i].Number, newAction)
@@ -507,9 +508,9 @@ func NewActionsPanel(w fyne.Window, actionsList []fixture.Action, fixtureInfo fi
 			}
 
 			// Speed
-			o.(*fyne.Container).Objects[ACTIONS_SPEED].(*fyne.Container).Objects[SELECT].(*focusSelect).OnChanged = nil
-			o.(*fyne.Container).Objects[ACTIONS_SPEED].(*fyne.Container).Objects[SELECT].(*focusSelect).SetSelected(ap.ActionsList[i].Speed)
-			o.(*fyne.Container).Objects[ACTIONS_SPEED].(*fyne.Container).Objects[SELECT].(*focusSelect).OnChanged = func(value string) {
+			o.(*fyne.Container).Objects[ACTIONS_SPEED].(*fyne.Container).Objects[SELECT].(*common.FocusSelect).OnChanged = nil
+			o.(*fyne.Container).Objects[ACTIONS_SPEED].(*fyne.Container).Objects[SELECT].(*common.FocusSelect).SetSelected(ap.ActionsList[i].Speed)
+			o.(*fyne.Container).Objects[ACTIONS_SPEED].(*fyne.Container).Objects[SELECT].(*common.FocusSelect).OnChanged = func(value string) {
 				newAction := createCopyOfAction(ap, i)
 				newAction.Speed = value
 				ap.ActionsList = updateAction(ap.CurrentStateName, ap.ActionsList, ap.ActionsList[i].Number, newAction)
@@ -521,17 +522,17 @@ func NewActionsPanel(w fyne.Window, actionsList []fixture.Action, fixtureInfo fi
 			}
 
 			// Rotate
-			o.(*fyne.Container).Objects[ACTIONS_ROTATE].(*fyne.Container).Objects[SELECT].(*focusSelect).OnChanged = nil
-			o.(*fyne.Container).Objects[ACTIONS_ROTATE].(*fyne.Container).Objects[SELECT].(*focusSelect).SetSelected(ap.ActionsList[i].Rotate)
-			o.(*fyne.Container).Objects[ACTIONS_ROTATE].(*fyne.Container).Objects[SELECT].(*focusSelect).OnChanged = func(value string) {
+			o.(*fyne.Container).Objects[ACTIONS_ROTATE].(*fyne.Container).Objects[SELECT].(*common.FocusSelect).OnChanged = nil
+			o.(*fyne.Container).Objects[ACTIONS_ROTATE].(*fyne.Container).Objects[SELECT].(*common.FocusSelect).SetSelected(ap.ActionsList[i].Rotate)
+			o.(*fyne.Container).Objects[ACTIONS_ROTATE].(*fyne.Container).Objects[SELECT].(*common.FocusSelect).OnChanged = func(value string) {
 
 				// If the rotate is set to auto then we need to show the rotate speed.
-				if o.(*fyne.Container).Objects[ACTIONS_ROTATE].(*fyne.Container).Objects[SELECT].(*focusSelect).Selected == "Auto" {
+				if o.(*fyne.Container).Objects[ACTIONS_ROTATE].(*fyne.Container).Objects[SELECT].(*common.FocusSelect).Selected == "Auto" {
 					o.(*fyne.Container).Objects[ACTIONS_ROTATESPEED].(*fyne.Container).Objects[LABEL].(*widget.Label).Hidden = false
-					o.(*fyne.Container).Objects[ACTIONS_ROTATESPEED].(*fyne.Container).Objects[SELECT].(*focusSelect).Hidden = false
+					o.(*fyne.Container).Objects[ACTIONS_ROTATESPEED].(*fyne.Container).Objects[SELECT].(*common.FocusSelect).Hidden = false
 				} else {
 					o.(*fyne.Container).Objects[ACTIONS_ROTATESPEED].(*fyne.Container).Objects[LABEL].(*widget.Label).Hidden = true
-					o.(*fyne.Container).Objects[ACTIONS_ROTATESPEED].(*fyne.Container).Objects[SELECT].(*focusSelect).Hidden = true
+					o.(*fyne.Container).Objects[ACTIONS_ROTATESPEED].(*fyne.Container).Objects[SELECT].(*common.FocusSelect).Hidden = true
 				}
 
 				newAction := createCopyOfAction(ap, i)
@@ -545,9 +546,9 @@ func NewActionsPanel(w fyne.Window, actionsList []fixture.Action, fixtureInfo fi
 			}
 
 			// RotateSpeed
-			o.(*fyne.Container).Objects[ACTIONS_ROTATESPEED].(*fyne.Container).Objects[SELECT].(*focusSelect).OnChanged = nil
-			o.(*fyne.Container).Objects[ACTIONS_ROTATESPEED].(*fyne.Container).Objects[SELECT].(*focusSelect).SetSelected(ap.ActionsList[i].RotateSpeed)
-			o.(*fyne.Container).Objects[ACTIONS_ROTATESPEED].(*fyne.Container).Objects[SELECT].(*focusSelect).OnChanged = func(value string) {
+			o.(*fyne.Container).Objects[ACTIONS_ROTATESPEED].(*fyne.Container).Objects[SELECT].(*common.FocusSelect).OnChanged = nil
+			o.(*fyne.Container).Objects[ACTIONS_ROTATESPEED].(*fyne.Container).Objects[SELECT].(*common.FocusSelect).SetSelected(ap.ActionsList[i].RotateSpeed)
+			o.(*fyne.Container).Objects[ACTIONS_ROTATESPEED].(*fyne.Container).Objects[SELECT].(*common.FocusSelect).OnChanged = func(value string) {
 				newAction := createCopyOfAction(ap, i)
 				newAction.RotateSpeed = value
 				ap.ActionsList = updateAction(ap.CurrentStateName, ap.ActionsList, ap.ActionsList[i].Number, newAction)
@@ -559,9 +560,9 @@ func NewActionsPanel(w fyne.Window, actionsList []fixture.Action, fixtureInfo fi
 			}
 
 			// Program
-			o.(*fyne.Container).Objects[ACTIONS_PROGRAM].(*fyne.Container).Objects[SELECT].(*focusSelect).OnChanged = nil
-			o.(*fyne.Container).Objects[ACTIONS_PROGRAM].(*fyne.Container).Objects[SELECT].(*focusSelect).SetSelected(ap.ActionsList[i].Program)
-			o.(*fyne.Container).Objects[ACTIONS_PROGRAM].(*fyne.Container).Objects[SELECT].(*focusSelect).OnChanged = func(value string) {
+			o.(*fyne.Container).Objects[ACTIONS_PROGRAM].(*fyne.Container).Objects[SELECT].(*common.FocusSelect).OnChanged = nil
+			o.(*fyne.Container).Objects[ACTIONS_PROGRAM].(*fyne.Container).Objects[SELECT].(*common.FocusSelect).SetSelected(ap.ActionsList[i].Program)
+			o.(*fyne.Container).Objects[ACTIONS_PROGRAM].(*fyne.Container).Objects[SELECT].(*common.FocusSelect).OnChanged = func(value string) {
 				newAction := createCopyOfAction(ap, i)
 				newAction.Program = value
 				ap.ActionsList = updateAction(ap.CurrentStateName, ap.ActionsList, ap.ActionsList[i].Number, newAction)
@@ -573,9 +574,9 @@ func NewActionsPanel(w fyne.Window, actionsList []fixture.Action, fixtureInfo fi
 			}
 
 			// Program Speed
-			o.(*fyne.Container).Objects[ACTIONS_PROGRAM_SPEED].(*fyne.Container).Objects[SELECT].(*focusSelect).OnChanged = nil
-			o.(*fyne.Container).Objects[ACTIONS_PROGRAM_SPEED].(*fyne.Container).Objects[SELECT].(*focusSelect).SetSelected(ap.ActionsList[i].ProgramSpeed)
-			o.(*fyne.Container).Objects[ACTIONS_PROGRAM_SPEED].(*fyne.Container).Objects[SELECT].(*focusSelect).OnChanged = func(value string) {
+			o.(*fyne.Container).Objects[ACTIONS_PROGRAM_SPEED].(*fyne.Container).Objects[SELECT].(*common.FocusSelect).OnChanged = nil
+			o.(*fyne.Container).Objects[ACTIONS_PROGRAM_SPEED].(*fyne.Container).Objects[SELECT].(*common.FocusSelect).SetSelected(ap.ActionsList[i].ProgramSpeed)
+			o.(*fyne.Container).Objects[ACTIONS_PROGRAM_SPEED].(*fyne.Container).Objects[SELECT].(*common.FocusSelect).OnChanged = func(value string) {
 				newAction := createCopyOfAction(ap, i)
 				newAction.ProgramSpeed = value
 				ap.ActionsList = updateAction(ap.CurrentStateName, ap.ActionsList, ap.ActionsList[i].Number, newAction)
@@ -587,9 +588,9 @@ func NewActionsPanel(w fyne.Window, actionsList []fixture.Action, fixtureInfo fi
 			}
 
 			// Strobe
-			o.(*fyne.Container).Objects[ACTIONS_STROBE].(*fyne.Container).Objects[SELECT].(*focusSelect).OnChanged = nil
-			o.(*fyne.Container).Objects[ACTIONS_STROBE].(*fyne.Container).Objects[SELECT].(*focusSelect).SetSelected(ap.ActionsList[i].Strobe)
-			o.(*fyne.Container).Objects[ACTIONS_STROBE].(*fyne.Container).Objects[SELECT].(*focusSelect).OnChanged = func(value string) {
+			o.(*fyne.Container).Objects[ACTIONS_STROBE].(*fyne.Container).Objects[SELECT].(*common.FocusSelect).OnChanged = nil
+			o.(*fyne.Container).Objects[ACTIONS_STROBE].(*fyne.Container).Objects[SELECT].(*common.FocusSelect).SetSelected(ap.ActionsList[i].Strobe)
+			o.(*fyne.Container).Objects[ACTIONS_STROBE].(*fyne.Container).Objects[SELECT].(*common.FocusSelect).OnChanged = func(value string) {
 				newAction := createCopyOfAction(ap, i)
 				newAction.Strobe = value
 				ap.ActionsList = updateAction(ap.CurrentStateName, ap.ActionsList, ap.ActionsList[i].Number, newAction)
@@ -601,9 +602,9 @@ func NewActionsPanel(w fyne.Window, actionsList []fixture.Action, fixtureInfo fi
 			}
 
 			// Gobo
-			o.(*fyne.Container).Objects[ACTIONS_GOBO].(*fyne.Container).Objects[SELECT].(*focusSelect).OnChanged = nil
-			o.(*fyne.Container).Objects[ACTIONS_GOBO].(*fyne.Container).Objects[SELECT].(*focusSelect).SetSelected(ap.ActionsList[i].Gobo)
-			o.(*fyne.Container).Objects[ACTIONS_GOBO].(*fyne.Container).Objects[SELECT].(*focusSelect).OnChanged = func(value string) {
+			o.(*fyne.Container).Objects[ACTIONS_GOBO].(*fyne.Container).Objects[SELECT].(*common.FocusSelect).OnChanged = nil
+			o.(*fyne.Container).Objects[ACTIONS_GOBO].(*fyne.Container).Objects[SELECT].(*common.FocusSelect).SetSelected(ap.ActionsList[i].Gobo)
+			o.(*fyne.Container).Objects[ACTIONS_GOBO].(*fyne.Container).Objects[SELECT].(*common.FocusSelect).OnChanged = func(value string) {
 				// We have data for Gobo, but no gobo channel.
 				if !ep.PopupOnlyOnce && ap.ActionsList[i].Gobo != "" && !fixtureInfo.HasGobo {
 					ep.PopupOnlyOnce = true
@@ -612,10 +613,10 @@ func NewActionsPanel(w fyne.Window, actionsList []fixture.Action, fixtureInfo fi
 
 				if value == "Auto" {
 					o.(*fyne.Container).Objects[ACTIONS_GOBO_SPEED].(*fyne.Container).Objects[LABEL].(*widget.Label).Hidden = false
-					o.(*fyne.Container).Objects[ACTIONS_GOBO_SPEED].(*fyne.Container).Objects[SELECT].(*focusSelect).Hidden = false
+					o.(*fyne.Container).Objects[ACTIONS_GOBO_SPEED].(*fyne.Container).Objects[SELECT].(*common.FocusSelect).Hidden = false
 				} else {
 					o.(*fyne.Container).Objects[ACTIONS_GOBO_SPEED].(*fyne.Container).Objects[LABEL].(*widget.Label).Hidden = true
-					o.(*fyne.Container).Objects[ACTIONS_GOBO_SPEED].(*fyne.Container).Objects[SELECT].(*focusSelect).Hidden = true
+					o.(*fyne.Container).Objects[ACTIONS_GOBO_SPEED].(*fyne.Container).Objects[SELECT].(*common.FocusSelect).Hidden = true
 				}
 
 				newAction := createCopyOfAction(ap, i)
@@ -629,9 +630,9 @@ func NewActionsPanel(w fyne.Window, actionsList []fixture.Action, fixtureInfo fi
 			}
 
 			// Gobo Speed
-			o.(*fyne.Container).Objects[ACTIONS_GOBO_SPEED].(*fyne.Container).Objects[SELECT].(*focusSelect).OnChanged = nil
-			o.(*fyne.Container).Objects[ACTIONS_GOBO_SPEED].(*fyne.Container).Objects[SELECT].(*focusSelect).SetSelected(ap.ActionsList[i].GoboSpeed)
-			o.(*fyne.Container).Objects[ACTIONS_GOBO_SPEED].(*fyne.Container).Objects[SELECT].(*focusSelect).OnChanged = func(value string) {
+			o.(*fyne.Container).Objects[ACTIONS_GOBO_SPEED].(*fyne.Container).Objects[SELECT].(*common.FocusSelect).OnChanged = nil
+			o.(*fyne.Container).Objects[ACTIONS_GOBO_SPEED].(*fyne.Container).Objects[SELECT].(*common.FocusSelect).SetSelected(ap.ActionsList[i].GoboSpeed)
+			o.(*fyne.Container).Objects[ACTIONS_GOBO_SPEED].(*fyne.Container).Objects[SELECT].(*common.FocusSelect).OnChanged = func(value string) {
 				newAction := createCopyOfAction(ap, i)
 				newAction.GoboSpeed = value
 				ap.ActionsList = updateAction(ap.CurrentStateName, ap.ActionsList, ap.ActionsList[i].Number, newAction)
@@ -788,34 +789,34 @@ func hideAllActionFields(o fyne.CanvasObject) {
 	o.(*fyne.Container).Objects[ACTIONS_SHUTTER].(*fyne.Container).Objects[SHUTTER_RADIO_BUTTON].(*widget.RadioGroup).Hidden = true
 	// Fade
 	o.(*fyne.Container).Objects[ACTIONS_FADE].(*fyne.Container).Objects[LABEL].(*widget.Label).Hidden = true
-	o.(*fyne.Container).Objects[ACTIONS_FADE].(*fyne.Container).Objects[SELECT].(*focusSelect).Hidden = true
+	o.(*fyne.Container).Objects[ACTIONS_FADE].(*fyne.Container).Objects[SELECT].(*common.FocusSelect).Hidden = true
 	// Size
 	o.(*fyne.Container).Objects[ACTIONS_SIZE].(*fyne.Container).Objects[LABEL].(*widget.Label).Hidden = true
-	o.(*fyne.Container).Objects[ACTIONS_SIZE].(*fyne.Container).Objects[SELECT].(*focusSelect).Hidden = true
+	o.(*fyne.Container).Objects[ACTIONS_SIZE].(*fyne.Container).Objects[SELECT].(*common.FocusSelect).Hidden = true
 	// Speed
 	o.(*fyne.Container).Objects[ACTIONS_SPEED].(*fyne.Container).Objects[LABEL].(*widget.Label).Hidden = true
-	o.(*fyne.Container).Objects[ACTIONS_SPEED].(*fyne.Container).Objects[SELECT].(*focusSelect).Hidden = true
+	o.(*fyne.Container).Objects[ACTIONS_SPEED].(*fyne.Container).Objects[SELECT].(*common.FocusSelect).Hidden = true
 	// Rotate
 	o.(*fyne.Container).Objects[ACTIONS_ROTATE].(*fyne.Container).Objects[LABEL].(*widget.Label).Hidden = true
-	o.(*fyne.Container).Objects[ACTIONS_ROTATE].(*fyne.Container).Objects[SELECT].(*focusSelect).Hidden = true
+	o.(*fyne.Container).Objects[ACTIONS_ROTATE].(*fyne.Container).Objects[SELECT].(*common.FocusSelect).Hidden = true
 	// Rotate RotateSpeed
 	o.(*fyne.Container).Objects[ACTIONS_ROTATESPEED].(*fyne.Container).Objects[LABEL].(*widget.Label).Hidden = true
-	o.(*fyne.Container).Objects[ACTIONS_ROTATESPEED].(*fyne.Container).Objects[SELECT].(*focusSelect).Hidden = true
+	o.(*fyne.Container).Objects[ACTIONS_ROTATESPEED].(*fyne.Container).Objects[SELECT].(*common.FocusSelect).Hidden = true
 	// Program
 	o.(*fyne.Container).Objects[ACTIONS_PROGRAM].(*fyne.Container).Objects[LABEL].(*widget.Label).Hidden = true
-	o.(*fyne.Container).Objects[ACTIONS_PROGRAM].(*fyne.Container).Objects[SELECT].(*focusSelect).Hidden = true
+	o.(*fyne.Container).Objects[ACTIONS_PROGRAM].(*fyne.Container).Objects[SELECT].(*common.FocusSelect).Hidden = true
 	// Program Speed
 	o.(*fyne.Container).Objects[ACTIONS_PROGRAM_SPEED].(*fyne.Container).Objects[LABEL].(*widget.Label).Hidden = true
-	o.(*fyne.Container).Objects[ACTIONS_PROGRAM_SPEED].(*fyne.Container).Objects[SELECT].(*focusSelect).Hidden = true
+	o.(*fyne.Container).Objects[ACTIONS_PROGRAM_SPEED].(*fyne.Container).Objects[SELECT].(*common.FocusSelect).Hidden = true
 	// Strobe
 	o.(*fyne.Container).Objects[ACTIONS_STROBE].(*fyne.Container).Objects[LABEL].(*widget.Label).Hidden = true
-	o.(*fyne.Container).Objects[ACTIONS_STROBE].(*fyne.Container).Objects[SELECT].(*focusSelect).Hidden = true
+	o.(*fyne.Container).Objects[ACTIONS_STROBE].(*fyne.Container).Objects[SELECT].(*common.FocusSelect).Hidden = true
 	// Gobo
 	o.(*fyne.Container).Objects[ACTIONS_GOBO].(*fyne.Container).Objects[LABEL].(*widget.Label).Hidden = true
-	o.(*fyne.Container).Objects[ACTIONS_GOBO].(*fyne.Container).Objects[SELECT].(*focusSelect).Hidden = true
+	o.(*fyne.Container).Objects[ACTIONS_GOBO].(*fyne.Container).Objects[SELECT].(*common.FocusSelect).Hidden = true
 	// Gobo Speed
 	o.(*fyne.Container).Objects[ACTIONS_GOBO_SPEED].(*fyne.Container).Objects[LABEL].(*widget.Label).Hidden = true
-	o.(*fyne.Container).Objects[ACTIONS_GOBO_SPEED].(*fyne.Container).Objects[SELECT].(*focusSelect).Hidden = true
+	o.(*fyne.Container).Objects[ACTIONS_GOBO_SPEED].(*fyne.Container).Objects[SELECT].(*common.FocusSelect).Hidden = true
 }
 
 // updateAction replaces the action matching id with newAction and filters out

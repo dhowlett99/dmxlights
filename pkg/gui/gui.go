@@ -24,6 +24,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"time"
 
 	"fyne.io/fyne/v2"
@@ -823,7 +824,29 @@ func FileSave(myWindow fyne.Window, startConfig *fixture.Fixtures, fixturesConfi
 func RunSettingsPopUp(w fyne.Window, soundConfig *sound.SoundConfig,
 	guiButtons chan common.ALight, eventsForLaunchPad chan common.ALight, dmxControllerConfig *dmx.ControllerConfig, launchPadName string) (modal *widget.PopUp) {
 
-	selectedAudioInput := soundConfig.GetDeviceName()
+	initialAudioInput := soundConfig.GetDeviceName()
+	selectedAudioInput := initialAudioInput
+
+	// Ok button (created early so focus helpers can update its Importance).
+	button := widget.NewButton("OK", func() {})
+	button.Importance = widget.HighImportance
+
+	dimSaveButton := func() {
+		if button != nil {
+			button.Importance = widget.MediumImportance
+			button.Refresh()
+		}
+	}
+
+	restoreSettingsFocus := func() {
+		if w != nil && w.Canvas() != nil {
+			w.Canvas().Unfocus()
+		}
+		if button != nil && !button.Disabled() {
+			button.Importance = widget.HighImportance
+			button.Refresh()
+		}
+	}
 
 	title := widget.NewLabel("Settings")
 	title.TextStyle = fyne.TextStyle{
@@ -833,15 +856,13 @@ func RunSettingsPopUp(w fyne.Window, soundConfig *sound.SoundConfig,
 	launchpadLabel := widget.NewLabel("Midi Interface Installed")
 
 	// Launchpad configuration.
-	var launchPads []string
-	launchPads = append(launchPads, launchPadName)
-	launchpadSelect := widget.NewSelect(launchPads, func(value string) {
-		selectedAudioInput = launchPadName
-	})
+	launchPads := []string{launchPadName}
+	launchpadSelect := common.NewFocusSelect(launchPads, func(value string) {
+		fyne.Do(restoreSettingsFocus)
+	}, dimSaveButton)
 	launchpadSelect.PlaceHolder = launchPadName
 
 	// Start of DMX Universe Selection.
-
 	formatPortStatus := func(port string, connected bool) string {
 		if port == "" {
 			return "Not connected"
@@ -855,7 +876,7 @@ func RunSettingsPopUp(w fyne.Window, soundConfig *sound.SoundConfig,
 	dmxUniverse1Label := widget.NewLabel("Universe 1")
 	dmxUniverse2Label := widget.NewLabel("Universe 2")
 
-	var dmxInterfaceSelect1 *widget.Select
+	var dmxInterfaceSelect1 *common.FocusSelect
 	dmxInterfaceSelect2 := widget.NewLabel("Not connected")
 	portStatusMap := make(map[string]string)
 
@@ -905,35 +926,57 @@ func RunSettingsPopUp(w fyne.Window, soundConfig *sound.SoundConfig,
 		}
 	}()
 
-	dmxInterfaceSelect1 = widget.NewSelect([]string{"Not connected"}, func(selectedLabel string) {
+	dmxInterfaceSelect1 = common.NewFocusSelect([]string{"Not connected"}, func(selectedLabel string) {
 		rawPort, ok := portStatusMap[selectedLabel]
-		if !ok || rawPort == "" {
-			return
+		if ok && rawPort != "" {
+			dmxControllerConfig.AssignUniverse1Port(rawPort)
+			fmt.Printf("Assigned Universe 1 to %s\n", rawPort)
+			refreshUniverseStatus()
 		}
-		dmxControllerConfig.AssignUniverse1Port(rawPort)
-		fmt.Printf("Assigned Universe 1 to %s\n", rawPort)
-		refreshUniverseStatus()
-	})
-
-	// Populate initial options and status immediately
-	refreshUniverseStatus()
-
-	// End of DMX universe selection.
+		fyne.Do(restoreSettingsFocus)
+	}, dimSaveButton)
 
 	// Populate initial status for both Universe 1 and Universe 2.
 	refreshUniverseStatus()
+	// End of DMX universe selection.
+
 	// Audio interface configuration.
 	audioInterfaceLabel := widget.NewLabel("Select Audio Input")
-	audioInterfaceSelect := widget.NewSelect(soundConfig.GetSoundConfig(), func(AudioValue string) {
-	})
+	audioInterfaceSelect := common.NewFocusSelect(soundConfig.GetSoundConfig(), func(audioValue string) {
+		if audioValue != "" {
+			selectedAudioInput = audioValue
+		}
+		fyne.Do(restoreSettingsFocus)
+	}, dimSaveButton)
 	audioInterfaceSelect.PlaceHolder = selectedAudioInput
 
-	// Ok button.
-	button := widget.NewButton("OK", func() {
-		modal.Hide()
-		soundConfig.StopSoundConfig()
-		soundConfig.StartSoundConfig(selectedAudioInput, guiButtons, eventsForLaunchPad)
-	})
+	var cleanupKeys func()
+	var closeOnce sync.Once
+	closeModal := func() {
+		closeOnce.Do(func() {
+			if cleanupKeys != nil {
+				cleanupKeys()
+			}
+			close(stopSettingsRefresh)
+			modal.Hide()
+		})
+	}
+
+	// Save / OK action (runs on OK click OR Return/Enter key).
+	doSave := func() {
+		closeModal()
+		if selectedAudioInput != "" && selectedAudioInput != initialAudioInput {
+			soundConfig.StopSoundConfig()
+			soundConfig.StartSoundConfig(selectedAudioInput, guiButtons, eventsForLaunchPad)
+		}
+	}
+
+	// Cancel action (runs on Escape key).
+	doCancel := func() {
+		closeModal()
+	}
+
+	button.OnTapped = doSave
 
 	// Layout of settings panel.
 	modal = widget.NewModalPopUp(
@@ -948,6 +991,9 @@ func RunSettingsPopUp(w fyne.Window, soundConfig *sound.SoundConfig,
 		),
 		w.Canvas(),
 	)
+
+	cleanupKeys = common.BindKeyboard(w.Canvas(), doCancel, doSave)
+
 	return modal
 }
 
