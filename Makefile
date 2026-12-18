@@ -88,22 +88,27 @@ legacy-deploy:
 	cp *.json dmxlights.app/Contents/Resources/
 
 installer:
-	go install fyne.io/fyne/v2/cmd/fyne@latest
+	go install fyne.io/tools/cmd/fyne@latest
 
 certificate:
 	# Clean out configuration files and existing certificate.
 	rm -rf dmxlights.csr dmxlights.rsa dmxlights.crt
-	- sudo security delete-certificate -c $(CERT)
+	- security delete-certificate -c $(CERT) "$(HOME)/Library/Keychains/login.keychain-db"
 	# Generate private key.
 	openssl genrsa -out dmxlights.rsa 2048
 	# Create signing request and generate certificate.
 	openssl req -x509 -new -nodes -key dmxlights.rsa -config code_sign_csr.conf -subj "/CN=$(CERT)" -days 3650 -out dmxlights.crt -extensions v3_ca -extensions codesign_reqext
-	# Upload private key to login keychain.
-	sudo security import dmxlights.rsa -k "$(HOME)/Library/Keychains/login.keychain-db"
-	# Upload self signed certificate to login keychain.
-	sudo security add-trusted-cert -r trustRoot -k "$(HOME)/Library/Keychains/login.keychain-db" dmxlights.crt
+	# Import private key into login keychain and allow codesign without password prompts.
+	security import dmxlights.rsa -k "$(HOME)/Library/Keychains/login.keychain-db" -T /usr/bin/codesign
+	# Trust certificate in login keychain (prompts once via macOS GUI dialog).
+	security add-trusted-cert -r trustRoot -k "$(HOME)/Library/Keychains/login.keychain-db" dmxlights.crt
+	# Unlock partition list for codesign using login keychain password.
+	@read -s -p "Enter macOS login password to authorize codesign: " KEYCHAIN_PASS; echo ""; \
+	security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$$KEYCHAIN_PASS" "$(HOME)/Library/Keychains/login.keychain-db"
 
-deploy: installer certificate 
+
+deploy: installer
+	@security find-identity -v -p codesigning | grep -q '"$(CERT)"' || $(MAKE) certificate
 	$(eval BUILD := $(shell cat $(BUILD_FILE)))
 	echo "Version ${VERSION} Build ${BUILD}"	
 	rm -rf dmxlights.app/
@@ -111,8 +116,6 @@ deploy: installer certificate
 	# fix the Info.plist
 	./fix.sh dmxlights.app/Contents/Info.plist > /tmp/file
 	mv /tmp/file dmxlights.app/Contents/Info.plist
-	# sign the app:
-	codesign --force --deep --entitlements entitlements.plist --verbose=2 --options runtime --sign $(CERT) -i $(APP_ID) $(APP_NAME).app
 	mkdir -p dmxlights.app/Contents/Resources/projects
 	cp projects/Default.yaml dmxlights.app/Contents/Resources/projects
 	- ./deploy_presets.sh
@@ -121,9 +124,21 @@ deploy: installer certificate
 	cp dmxlights.png dmxlights.app/Contents/Resources/
 	cp labels.yaml dmxlights.app/Contents/Resources/
 	cp Credits.html dmxlights.app/Contents/Resources/
+	# sign the app after all resources are copied:
+	codesign --force --deep --entitlements entitlements.plist --verbose=2 --options runtime --sign $(CERT) -i $(APP_ID) $(APP_NAME).app
+
 
 release: deploy
-	$(GOPATH)/bin/fyne release -os ios -appID $(APP_ID) -appVersion $(VERSION) -appBuild ${BUILD} -icon dmxlights.png -use-raw-icon -profile 1
+	$(eval BUILD := $(shell cat $(BUILD_FILE)))
+	$(eval DMG_NAME := $(APP_NAME)-$(VERSION)-build$(BUILD).dmg)
+	rm -rf /tmp/$(APP_NAME)_dmg $(DMG_NAME)
+	mkdir -p /tmp/$(APP_NAME)_dmg
+	cp -R $(APP_NAME).app /tmp/$(APP_NAME)_dmg/
+	ln -s /Applications /tmp/$(APP_NAME)_dmg/Applications
+	hdiutil create -volname "$(APP_NAME) $(VERSION)" -srcfolder /tmp/$(APP_NAME)_dmg -ov -format UDZO $(DMG_NAME)
+	rm -rf /tmp/$(APP_NAME)_dmg
+	codesign --force --sign $(CERT) $(DMG_NAME)
+	@echo "Created $(DMG_NAME)"
 
 
 
