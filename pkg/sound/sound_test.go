@@ -12,13 +12,15 @@
 // GNU General Public License for more details.
 
 // You should have received a copy of the GNU General Public License
-// along with this program.  If not, see <http://www.gnu.org/licenses/>.
+// along with this program.  If not, see <http://gnu.org>.
 
 package sound
 
 import (
+	"math"
 	"reflect"
 	"testing"
+	"time"
 
 	"github.com/dhowlett99/dmxlights/pkg/common"
 	"github.com/gordonklaus/portaudio"
@@ -47,6 +49,13 @@ func Test_findLargest(t *testing.T) {
 				values: []int{12342, 7293, 4930, 3378, 2364, 1661, 1124, 732, 489, 309},
 			},
 			want: 9,
+		},
+		{
+			name: "all zeros returns index 0",
+			args: args{
+				values: []int{0, 0, 0, 0},
+			},
+			want: 0,
 		},
 	}
 	for _, tt := range tests {
@@ -77,10 +86,11 @@ func TestSoundConfig_EnableSoundTrigger(t *testing.T) {
 		switchNumber int
 	}
 	tests := []struct {
-		name   string
-		fields fields
-		args   args
-		want   []common.Trigger
+		name    string
+		fields  fields
+		args    args
+		want    []common.Trigger
+		wantErr bool
 	}{
 		{
 			name: "enable first trigger",
@@ -120,6 +130,22 @@ func TestSoundConfig_EnableSoundTrigger(t *testing.T) {
 				{Name: "switch0", State: false, Gain: 0, Channel: nil},
 				{Name: "switch1", State: true, Gain: 0, Channel: nil},
 			},
+			wantErr: false,
+		},
+		{
+			name: "missing trigger returns error",
+			args: args{
+				name: "nonexistent",
+			},
+			fields: fields{
+				SoundTriggers: []*common.Trigger{
+					{Name: "sequence0", State: false},
+				},
+			},
+			want: []common.Trigger{
+				{Name: "sequence0", State: false, Gain: 0, Channel: nil},
+			},
+			wantErr: true,
 		},
 	}
 	for _, tt := range tests {
@@ -127,15 +153,16 @@ func TestSoundConfig_EnableSoundTrigger(t *testing.T) {
 			soundConfig := &SoundConfig{
 				deviceName:      tt.fields.deviceName,
 				availableInputs: tt.fields.availableInputs,
-				stream:          tt.fields.stream,
 				SoundTriggers:   tt.fields.SoundTriggers,
 				gainSelected:    tt.fields.gainSelected,
 				gainCounters:    tt.fields.gainCounters,
-				inputChannels:   tt.fields.inputChannels,
 				stopChannel:     tt.fields.stopChannel,
 			}
 
-			soundConfig.EnableSoundTrigger(tt.args.name)
+			err := soundConfig.EnableSoundTrigger(tt.args.name)
+			if (err != nil) != tt.wantErr {
+				t.Errorf("EnableSoundTrigger() error = %v, wantErr %v", err, tt.wantErr)
+			}
 
 			// Resolve the pointers.
 			triggers := []common.Trigger{}
@@ -144,7 +171,7 @@ func TestSoundConfig_EnableSoundTrigger(t *testing.T) {
 			}
 
 			if !reflect.DeepEqual(triggers, tt.want) {
-				t.Errorf("SoundConfig.RegisterSoundTrigger() got = %+v, want %+v", triggers, tt.want)
+				t.Errorf("SoundConfig.EnableSoundTrigger() got = %+v, want %+v", triggers, tt.want)
 			}
 		})
 	}
@@ -166,10 +193,11 @@ func TestSoundConfig_DisableSoundTrigger(t *testing.T) {
 		name string
 	}
 	tests := []struct {
-		name   string
-		fields fields
-		args   args
-		want   []common.Trigger
+		name    string
+		fields  fields
+		args    args
+		want    []common.Trigger
+		wantErr bool
 	}{
 		{
 			name: "disable switch1 trigger",
@@ -207,6 +235,22 @@ func TestSoundConfig_DisableSoundTrigger(t *testing.T) {
 				{Name: "switch0", State: false, Gain: 0},
 				{Name: "switch1", State: false, Gain: 0},
 			},
+			wantErr: false,
+		},
+		{
+			name: "missing trigger returns error",
+			args: args{
+				name: "nonexistent",
+			},
+			fields: fields{
+				SoundTriggers: []*common.Trigger{
+					{Name: "sequence0", State: true},
+				},
+			},
+			want: []common.Trigger{
+				{Name: "sequence0", State: true, Gain: 0},
+			},
+			wantErr: true,
 		},
 	}
 	for _, tt := range tests {
@@ -214,15 +258,16 @@ func TestSoundConfig_DisableSoundTrigger(t *testing.T) {
 			soundConfig := &SoundConfig{
 				deviceName:      tt.fields.deviceName,
 				availableInputs: tt.fields.availableInputs,
-				stream:          tt.fields.stream,
 				SoundTriggers:   tt.fields.SoundTriggers,
 				gainSelected:    tt.fields.gainSelected,
 				gainCounters:    tt.fields.gainCounters,
-				inputChannels:   tt.fields.inputChannels,
 				stopChannel:     tt.fields.stopChannel,
 			}
 
-			soundConfig.DisableSoundTrigger(tt.args.name)
+			err := soundConfig.DisableSoundTrigger(tt.args.name)
+			if (err != nil) != tt.wantErr {
+				t.Errorf("DisableSoundTrigger() error = %v, wantErr %v", err, tt.wantErr)
+			}
 
 			// Resolve the pointers.
 			triggers := []common.Trigger{}
@@ -231,9 +276,130 @@ func TestSoundConfig_DisableSoundTrigger(t *testing.T) {
 			}
 
 			if !reflect.DeepEqual(triggers, tt.want) {
-				t.Errorf("SoundConfig.RegisterSoundTrigger() got = %+v, want %+v", triggers, tt.want)
+				t.Errorf("SoundConfig.DisableSoundTrigger() got = %+v, want %+v", triggers, tt.want)
 			}
-
 		})
+	}
+}
+
+func TestSoundConfig_GetSoundTriggerState(t *testing.T) {
+	sc := &SoundConfig{
+		SoundTriggers: []*common.Trigger{
+			{Name: "sequence0", State: true},
+			{Name: "switch0", State: false},
+		},
+	}
+
+	if !sc.GetSoundTriggerState("sequence0") {
+		t.Errorf("expected sequence0 state to be true")
+	}
+	if sc.GetSoundTriggerState("switch0") {
+		t.Errorf("expected switch0 state to be false")
+	}
+	if sc.GetSoundTriggerState("unknown") {
+		t.Errorf("expected unknown trigger state to be false")
+	}
+}
+
+func TestSoundConfig_DeviceGetters(t *testing.T) {
+	inputs := []string{"Built-in Microphone", "USB Audio Interface"}
+	sc := &SoundConfig{
+		deviceName:      "Built-in Microphone",
+		availableInputs: inputs,
+	}
+
+	if got := sc.GetDeviceName(); got != "Built-in Microphone" {
+		t.Errorf("GetDeviceName() = %q, want %q", got, "Built-in Microphone")
+	}
+	if got := sc.GetSoundConfig(); !reflect.DeepEqual(got, inputs) {
+		t.Errorf("GetSoundConfig() = %v, want %v", got, inputs)
+	}
+}
+
+func TestSoundConfig_reportLevels(t *testing.T) {
+	// Save and restore package-level gainCounters.
+	orig := append([]int(nil), gainCounters...)
+	defer func() {
+		copy(gainCounters, orig)
+	}()
+
+	for i := range gainCounters {
+		gainCounters[i] = 0
+	}
+
+	sc := &SoundConfig{}
+
+	// Below gain[0] (0.11): no counters incremented.
+	sc.reportLevels(0.05)
+	for i, c := range gainCounters {
+		if c != 0 {
+			t.Errorf("after level 0.05, gainCounters[%d] = %d, want 0", i, c)
+		}
+	}
+
+	// Between gain[2] (0.13) and gain[3] (0.14): buckets 0, 1, 2 increment.
+	sc.reportLevels(0.135)
+	wantMid := []int{1, 1, 1, 0, 0, 0, 0, 0, 0, 0}
+	if !reflect.DeepEqual(gainCounters, wantMid) {
+		t.Errorf("after level 0.135, gainCounters = %v, want %v", gainCounters, wantMid)
+	}
+
+	// Above gain[9] (0.20): all 10 buckets increment.
+	sc.reportLevels(0.25)
+	wantHigh := []int{2, 2, 2, 1, 1, 1, 1, 1, 1, 1}
+	if !reflect.DeepEqual(gainCounters, wantHigh) {
+		t.Errorf("after level 0.25, gainCounters = %v, want %v", gainCounters, wantHigh)
+	}
+}
+
+func TestSoundConfig_filter(t *testing.T) {
+	sc := &SoundConfig{}
+	got := sc.filter(800)
+
+	// Expected alpha for 800 Hz cutoff at 44100 Hz sample rate: dt / (RC + dt) ~= 0.10233
+	want := float32(0.10233)
+	if math.Abs(float64(got-want)) > 0.0005 {
+		t.Errorf("filter(800) = %v, want ~%v", got, want)
+	}
+}
+
+func TestSoundConfig_AutomaticGainControl(t *testing.T) {
+	origCounters := append([]int(nil), gainCounters...)
+	origSelected := gainSelected
+	defer func() {
+		copy(gainCounters, origCounters)
+		gainSelected = origSelected
+	}()
+
+	for i := range gainCounters {
+		gainCounters[i] = 0
+	}
+	gainSelected = 0
+
+	sc := &SoundConfig{
+		stopChannel: make(chan bool, 1),
+	}
+
+	// Simulate incoming audio peaks: 3 hits above 0.11 (bucket 0) and 1 peak at 0.145 (buckets 0..3).
+	sc.reportLevels(0.115)
+	sc.reportLevels(0.115)
+	sc.reportLevels(0.145)
+
+	// Start the AGC background loop and wait just past its 3-second tick.
+	go sc.gainChecker()
+	defer sc.StopSoundConfig()
+
+	time.Sleep(3150 * time.Millisecond)
+
+	// Bucket 3 (threshold 0.14) had the lowest non-zero count (1), so gainSelected should become 3.
+	if gainSelected != 3 {
+		t.Errorf("gainSelected = %d, want 3", gainSelected)
+	}
+
+	// All gainCounters should be reset to 0 after the AGC cycle.
+	for i, c := range gainCounters {
+		if c != 0 {
+			t.Errorf("gainCounters[%d] = %d after AGC tick, want 0", i, c)
+		}
 	}
 }

@@ -27,7 +27,6 @@ ifeq ($(ARCH),arm64)
 	export PKG_CONFIG_PATH = /opt/homebrew/lib/pkgconfig
 	export CGO_CFLAGS = -I/opt/homebrew/include
 	export CGO_LDFLAGS = -L/opt/homebrew/lib -mmacosx-version-min=26.0 -Wl,-no_warn_duplicate_libraries
-	PORTAUDIO_DYLIB = /opt/homebrew/opt/portaudio/lib/libportaudio.2.dylib
 else ifeq ($(ARCH),x86_64)
 	export GOARCH = amd64
 	export GOHOSTARCH = amd64
@@ -35,7 +34,6 @@ else ifeq ($(ARCH),x86_64)
 	export PKG_CONFIG_PATH = /usr/local/lib/pkgconfig
 	export CGO_CFLAGS = -I/usr/local/include
 	export CGO_LDFLAGS = -L/usr/local/lib -mmacosx-version-min=10.15
-	PORTAUDIO_DYLIB = /usr/local/opt/portaudio/lib/libportaudio.2.dylib
 else
 	$(error Unknown Architecture: $(ARCH))
 endif
@@ -109,8 +107,6 @@ deploy: installer certificate
 	$(eval BUILD := $(shell cat $(BUILD_FILE)))
 	echo "Version ${VERSION} Build ${BUILD}"	
 	rm -rf dmxlights.app/
-	codesign --remove-signature $(PORTAUDIO_DYLIB)
-	codesign --force --deep --entitlements entitlements.plist --sign $(CERT) -i $(APP_ID) $(PORTAUDIO_DYLIB)
 	$(GOPATH)/bin/fyne package --appVersion $(VERSION) -appBuild $(BUILD) --id $(APP_ID) -os darwin -icon dmxlights.png -use-raw-icon
 	# fix the Info.plist
 	./fix.sh dmxlights.app/Contents/Info.plist > /tmp/file

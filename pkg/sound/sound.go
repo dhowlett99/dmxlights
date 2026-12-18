@@ -1,6 +1,6 @@
 // Copyright (C) 2022,2023 dhowlett99.
 // This is the dmxlights sound trigger system.
-// Implemented by and depends on portaudio.
+// Implemented directly using Apple CoreAudio / AudioToolbox.
 //
 // This program is free software: you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -13,17 +13,33 @@
 // GNU General Public License for more details.
 
 // You should have received a copy of the GNU General Public License
-// along with this program.  If not, see <http://www.gnu.org/licenses/>.
+// along with this program.  If not, see <http://gnu.org>.
 
 package sound
 
+/*
+#cgo darwin LDFLAGS: -framework AudioToolbox -framework CoreAudio -framework CoreFoundation
+
+#include <AudioToolbox/AudioToolbox.h>
+#include <stdlib.h>
+
+AudioQueueRef createCoreAudioInputQueue(double sampleRate, UInt32 framesPerBuffer, const char *deviceUID, uintptr_t handle, OSStatus *outStatus);
+OSStatus startCoreAudioQueue(AudioQueueRef queue);
+void stopAndDisposeCoreAudioQueue(AudioQueueRef queue);
+char *listCoreAudioInputDevices(void);
+*/
+import "C"
+
 import (
 	"fmt"
+	"runtime/cgo"
+	"strings"
+	"sync"
 	"time"
+	"unsafe"
 
 	"github.com/dhowlett99/dmxlights/pkg/colors"
 	"github.com/dhowlett99/dmxlights/pkg/common"
-	"github.com/gordonklaus/portaudio"
 )
 
 const debug = false
@@ -36,12 +52,38 @@ var gainCounters = make([]int, 10)
 type SoundConfig struct {
 	deviceName      string
 	availableInputs []string
-	stream          *portaudio.Stream
+	deviceUIDs      map[string]string
+	queue           C.AudioQueueRef
+	audioCh         chan []float32
+	handle          cgo.Handle
+	mu              sync.Mutex
 	SoundTriggers   []*common.Trigger
 	gainSelected    int
 	gainCounters    []int
-	inputChannels   []*portaudio.HostApiInfo
 	stopChannel     chan bool
+}
+
+//export goAudioInputCallback
+func goAudioInputCallback(handle C.uintptr_t, samples *C.float, count C.int) {
+	if count <= 0 || samples == nil {
+		return
+	}
+	h := cgo.Handle(handle)
+	sc, ok := h.Value().(*SoundConfig)
+	if !ok || sc == nil || sc.audioCh == nil {
+		return
+	}
+
+	n := int(count)
+	cSlice := unsafe.Slice((*float32)(unsafe.Pointer(samples)), n)
+	buf := make([]float32, n)
+	copy(buf, cSlice)
+
+	select {
+	case sc.audioCh <- buf:
+	default:
+		// Drop buffer if consumer is momentarily busy rather than stalling CoreAudio thread.
+	}
 }
 
 func NewSoundTrigger(channels common.Channels, guiButtons chan common.ALight, eventsForLaunchpad chan common.ALight) *SoundConfig {
@@ -51,9 +93,15 @@ func NewSoundTrigger(channels common.Channels, guiButtons chan common.ALight, ev
 	soundConfig.gainSelected = gainSelected
 	soundConfig.gainCounters = gainCounters
 	soundConfig.SoundTriggers = channels.SoundTriggers
+	soundConfig.deviceUIDs = make(map[string]string)
 
 	soundConfig.getAvailableInputs()
-	soundConfig.StartSoundConfig("Built-in Microphone", guiButtons, eventsForLaunchpad)
+
+	defaultDevice := "Built-in Microphone"
+	if len(soundConfig.availableInputs) > 0 {
+		defaultDevice = soundConfig.availableInputs[0]
+	}
+	soundConfig.StartSoundConfig(defaultDevice, guiButtons, eventsForLaunchpad)
 
 	return &soundConfig
 
@@ -62,77 +110,52 @@ func NewSoundTrigger(channels common.Channels, guiButtons chan common.ALight, ev
 func (soundConfig *SoundConfig) StartSoundConfig(deviceName string, guiButtons chan common.ALight, eventsForLaunchpad chan common.ALight) {
 
 	if debug {
-		fmt.Printf("Starting Sound System Version %s\n", portaudio.VersionText())
+		fmt.Printf("Starting CoreAudio Sound System\n")
 	}
 
 	soundConfig.deviceName = deviceName
+	soundConfig.audioCh = make(chan []float32, 16)
+	soundConfig.handle = cgo.NewHandle(soundConfig)
 
 	go func() {
+		defer func() {
+			soundConfig.mu.Lock()
+			if soundConfig.queue != nil {
+				C.stopAndDisposeCoreAudioQueue(soundConfig.queue)
+				soundConfig.queue = nil
+			}
+			soundConfig.mu.Unlock()
+			soundConfig.handle.Delete()
+		}()
 
-		err := portaudio.Initialize()
-		if err != nil {
-			fmt.Printf("error: portaudio: failed to initialise portaudio\n")
-		}
-
-		defer portaudio.Terminate()
-
-		in := make([]float32, 128) // Making the buffer bigger makes the music trigger have less latency.
-		out := make([]float32, 128)
+		const bufferFrames = 128
+		out := make([]float32, bufferFrames)
 		gain := []float32{0.05, 0.06, 0.07, 0.08, 0.09, 0.1, 0.11, 0.12, 0.13, 0.14, 0.15}
 
-		if deviceName == "Built-in Microphone" {
-			// Open the default input stream.
-			soundConfig.stream, err = portaudio.OpenDefaultStream(1, 0, sampleRate, len(in), in)
-			if err != nil {
-				fmt.Printf("error: portaudio: failed to open default stream \n")
-			}
-		} else {
-			inputChannels, err := portaudio.HostApis()
-			if err != nil {
-				fmt.Printf("error: portaudio: failed to list input channels \n")
-			}
-			for _, inputChannel := range inputChannels {
-				if debug {
-					fmt.Printf("New Input Channel %v\n", *inputChannel)
-				}
-
-				for _, device := range inputChannel.Devices {
-					if device.MaxInputChannels > 0 {
-						if device.Name == deviceName {
-							if debug {
-								fmt.Printf("Found device %s\n", device.Name)
-							}
-							p := portaudio.HighLatencyParameters(device, nil)
-							if debug {
-								fmt.Printf("Input.Channels %d\n", device.MaxInputChannels)
-							}
-							p.Input.Channels = device.MaxInputChannels
-							if debug {
-								fmt.Printf("Output.Channels %d\n", device.MaxOutputChannels)
-							}
-							p.Output.Channels = device.MaxOutputChannels
-							if debug {
-								fmt.Printf("SampleRate %f\n", device.DefaultSampleRate)
-							}
-							p.SampleRate = device.DefaultSampleRate
-							p.FramesPerBuffer = len(in)
-							soundConfig.stream, err = portaudio.OpenStream(p, in)
-							if err != nil {
-								fmt.Printf("error: portaudio: failed to open stream %s\n", device.Name)
-							}
-						}
-					}
-				}
+		var cUID *C.char
+		if deviceName != "" && deviceName != "Built-in Microphone" {
+			if uid, ok := soundConfig.deviceUIDs[deviceName]; ok && uid != "" {
+				cUID = C.CString(uid)
+				defer C.free(unsafe.Pointer(cUID))
 			}
 		}
+
+		var status C.OSStatus
+		q := C.createCoreAudioInputQueue(C.double(sampleRate), C.UInt32(bufferFrames), cUID, C.uintptr_t(soundConfig.handle), &status)
+		if status != 0 || q == nil {
+			fmt.Printf("error: coreaudio: failed to create input queue for %s (status %d)\n", deviceName, int(status))
+			return
+		}
+
+		soundConfig.mu.Lock()
+		soundConfig.queue = q
+		soundConfig.mu.Unlock()
 
 		// Start listening on the microphone input.
-		soundConfig.stream.Start()
-		if err != nil {
-			fmt.Printf("error: portaudio: failed to start stream\n")
+		if startStatus := C.startCoreAudioQueue(q); startStatus != 0 {
+			fmt.Printf("error: coreaudio: failed to start queue (status %d)\n", int(startStatus))
+			return
 		}
-
-		defer soundConfig.stream.Close()
 
 		numSamples := 10
 
@@ -140,21 +163,24 @@ func (soundConfig *SoundConfig) StartSoundConfig(deviceName string, guiButtons c
 		go soundConfig.gainChecker()
 
 		for {
+			var in []float32
+
 			// We need a way to shutdown the sound trigger subsystem when we switch
 			// audio inputs in the settings dialog box.
 			select {
 			case <-soundConfig.stopChannel:
 				return
-			case <-time.After(1 * time.Millisecond):
+			case in = <-soundConfig.audioCh:
 			}
 
-			// Read from the input stream.
-			soundConfig.stream.Read()
+			if len(in) < numSamples {
+				continue
+			}
 
-			// Implenent a 800Hz low pass filter.
+			// Implement a 800Hz low pass filter.
 			cutoff := float32(800)
 
-			// Now loop getting beats from portaudio.
+			// Now loop getting beats from CoreAudio.
 			for i := 1; i < numSamples; i++ {
 
 				out[i] = in[i-1] + soundConfig.filter(cutoff)*in[i] - in[i-1]
@@ -186,7 +212,7 @@ func (soundConfig *SoundConfig) StartSoundConfig(deviceName string, guiButtons c
 
 						}
 					}
-					// A short delay stop a sequnece being overwhelmed by trigger events.
+					// A short delay stops a sequence being overwhelmed by trigger events.
 					time.Sleep(time.Millisecond * 10)
 					common.LightLamp(common.Button{X: 0, Y: -1}, colors.White, common.MAX_DMX_BRIGHTNESS, eventsForLaunchpad, guiButtons)
 				}
@@ -242,27 +268,30 @@ func (soundConfig *SoundConfig) GetSoundTriggerState(name string) bool {
 }
 
 func (soundConfig *SoundConfig) getAvailableInputs() {
-	// Fire up the audio subsystem just to find the number of audio inputs.
-	err := portaudio.Initialize()
-	if err != nil {
-		fmt.Printf("error: portaudio: failed to initialise portaudio\n")
+	soundConfig.availableInputs = nil
+	if soundConfig.deviceUIDs == nil {
+		soundConfig.deviceUIDs = make(map[string]string)
 	}
 
-	soundConfig.inputChannels, err = portaudio.HostApis()
-	if err != nil {
-		fmt.Printf("error: portaudio: failed to list input channels \n")
+	raw := C.listCoreAudioInputDevices()
+	if raw == nil {
+		return
 	}
+	defer C.free(unsafe.Pointer(raw))
 
-	for _, inputChannel := range soundConfig.inputChannels {
-		for _, device := range inputChannel.Devices {
-			if device.MaxInputChannels > 0 {
-				fmt.Printf("device %s\n", device.Name)
-				soundConfig.availableInputs = append(soundConfig.availableInputs, device.Name)
-			}
+	lines := strings.Split(strings.TrimSpace(C.GoString(raw)), "\n")
+	for _, line := range lines {
+		if line == "" {
+			continue
+		}
+		parts := strings.SplitN(line, "\t", 2)
+		if len(parts) == 2 {
+			name, uid := parts[0], parts[1]
+			fmt.Printf("device %s\n", name)
+			soundConfig.availableInputs = append(soundConfig.availableInputs, name)
+			soundConfig.deviceUIDs[name] = uid
 		}
 	}
-
-	portaudio.Terminate()
 }
 
 func (soundConfig *SoundConfig) StopSoundConfig() {
@@ -285,7 +314,12 @@ func (soundConfig *SoundConfig) GetSoundConfig() []string {
 func (soundConfig *SoundConfig) gainChecker() {
 	for {
 		timer1 := time.NewTimer(3 * time.Second)
-		<-timer1.C
+		select {
+		case <-soundConfig.stopChannel:
+			timer1.Stop()
+			return
+		case <-timer1.C:
+		}
 
 		if debug {
 			fmt.Printf(">>>> I AM CHECKING THE GAIN \n")
@@ -301,27 +335,21 @@ func (soundConfig *SoundConfig) gainChecker() {
 	}
 }
 
-// findGain determine which counter has the largest value
-// and returns the element number i.e. what gain.
+// findGain determines which counter has the smallest non-zero value
+// and returns the highest matching element number i.e. what gain.
 func (soundConfig *SoundConfig) findGain(values []int) int {
-	// Find minimum
-	min := values[0]
-	for _, v := range values {
-		if v == 0 { // exlcude the empty counters to find peak.
+	min := 0
+	bestIdx := 0
+	for i, v := range values {
+		if v == 0 { // exclude the empty counters to find peak.
 			continue
 		}
-		if v < min {
+		if min == 0 || v <= min {
 			min = v
+			bestIdx = i
 		}
 	}
-
-	// Find element
-	for i, v := range values {
-		if v == min {
-			return i
-		}
-	}
-	return 0
+	return bestIdx
 }
 
 func (soundConfig *SoundConfig) reportLevels(level float32) {

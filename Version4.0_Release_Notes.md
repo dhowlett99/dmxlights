@@ -13,13 +13,16 @@ Built and tested on **macOS Tahoe 26.6.2 (build 25G83)** on **MacBook Air M5 (`a
 ## New in Version 4.0
 
 ### Dual-Universe DMX512 & Native Serial Driver
+
 * **Dual-Universe DMX512 Output (1,024 Channels):** Run two independent 512-channel DMX universes (**Universe 1** and **Universe 2**) concurrently across two USB-to-DMX interfaces.
 * **Native macOS Serial Multi-OpenDMX Driver (`pkg/dmx`):** Replaced the legacy `libusb` driver (`oliread/usbdmx`) with a native macOS `termios`/`ioctl` serial implementation communicating directly through Apple's built-in FTDI Virtual COM Port driver (`/dev/cu.usbserial-*`) at `250,000` baud, 8N2, with hardware `BREAK` and `MAB` timing—eliminating `kextunload` workarounds.
 * **Automatic Discovery & Hot-Plug Watcher:** Connected FTDI OpenDMX interfaces are automatically discovered at startup and bound to Universe 1 and Universe 2, while a background watcher detects and reconnects interfaces plugged in mid-show.
 * **Non-Blocking Disconnect Recovery:** Serial port writes and flushes run in non-blocking mode (`O_NONBLOCK` / `TIOCFLUSH`) so unplugging a DMX cable never stalls the UI or audio engine.
 * **Launchpad Hot-Plug & Throttle Protection:** Added automatic USB reconnection for the Novation Launchpad Mini Mk3 and a throttle fix to prevent overrunning the Launchpad MIDI buffer.
+* **Replaced PortAudio** with native macOS CoreAudio for audio beat detection, removing external Homebrew dependencies.
 
 ### Fixture Patching, UI & Playback Improvements
+
 * **Per-Fixture Universe Addressing:** Fixtures now support an explicit `universe` property (`1` or `2`, defaulting to `1` for full backward compatibility with v3.x project YAML files) alongside standard `1–512` DMX channel addressing.
 * **Save & Recall Fixture Templates:** Save and load individual fixture channel configurations by name from the fixture library.
 * **Dedicated Fixture List Window & Scrollable Channel Editor:** Moved the Fixture List into its own resizable window with a **Uni** (`1`/`2`) selector, and pinned action buttons (`Load Fixture`, `Save Fixture`, `Cancel`, `OK`) in **Edit Channel Config** so buttons never clip on multi-channel fixtures.
@@ -30,7 +33,7 @@ Built and tested on **macOS Tahoe 26.6.2 (build 25G83)** on **MacBook Air M5 (`a
   * Updated to the Fyne `v2.8.2` threading model (`fyne.Do`).
   * Fixed momentary **Flash** buttons in Static mode to flash between white and the active static color, and ensured **Reset** cleanly disables Static mode and clears off-colors to black.
   * Fixed static fades across different brightness levels of the same color.
-  * Converted top-row **Tilt**, **Pan**, **Sensitivity**, and **Master** controls into buttons matching the bottom control row.
+  * Converted top-row **Tilt**, **Pan**, **Sensitivity**, and **Master** controls into buttons matching the bottom control row.\
 
 ---
 
@@ -57,12 +60,14 @@ The macOS build environment was migrated from legacy Intel (`x86_64`) to native 
 ---
 
 ## Upgrade Notes & Known Limitations
+
 * **Backward Compatibility:** Existing v3.x `fixtures.yaml` files without a `universe:` field automatically default to **Universe 1** on load.
 * **Launchpad Compatibility:** Supports **Novation Launchpad Mini Mk3** only (Launchpad X uses different SysEx and velocity messages).
 
 ---
 
 ## Dependencies
+
 * [Fyne v2.8.2](https://fyne.io) — Cross-platform native GUI toolkit for Go (`fyne.io/fyne/v2 v2.8.2`).
 * [scgolang/midi](https://github.com) — CoreMIDI integration for the Novation Launchpad Mini Mk3.
 * [PortAudio](http://portaudio.com) & [gordonklaus/portaudio](https://github.com) — Cross-platform audio I/O for sound-reactive triggers.
@@ -71,7 +76,8 @@ The macOS build environment was migrated from legacy Intel (`x86_64`) to native 
 ## Shared Libraries Used
 
 otool -L ./dmxlights
-```
+
+``` sh
     /System/Library/Frameworks/Foundation.framework/Versions/C/Foundation (compatibility version 300.0.0, current version 5026.5.4)
         /System/Library/Frameworks/UserNotifications.framework/Versions/A/UserNotifications (compatibility version 1.0.0, current version 1.0.0)
         /usr/lib/libobjc.A.dylib (compatibility version 1.0.0, current version 228.0.0)
