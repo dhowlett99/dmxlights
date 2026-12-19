@@ -36,9 +36,10 @@ A DJ lighting controller built in Go for macOS.
 
 ### Core Dependencies
 
-* `fyne.io/fyne/v2` (v2.8.2) — Cross-platform native GUI toolkit
-* `https://github.com` — CoreMIDI integration for Novation Launchpad Mini Mk3
-* `https://github.com` — Audio capture for 800Hz sound-to-light triggers
+* [https://github.com](https://github.com)
+* Apple CoreAudio / AudioToolbox (native macOS audio capture — no external PortAudio dependency)
+* [fyne.io/fyne/v2](https://fyne.io)
+* FTDI USB-to-Serial DMX interface support (native serial port hot-plug)
 
 ---
 
@@ -65,7 +66,13 @@ brew install go portaudio pkg-config
 make test
 
 # Build and sign the macOS application bundle
-make deploy
+Build and sign `dmxlights.app`:
+
+$ make deploy
+
+Build a distributable `.dmg` disk image:
+
+$ make release
 ```
 
 Copy `dmxlights.app` into `/Applications` before launching so macOS persists Microphone permissions across updates.

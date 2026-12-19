@@ -129,15 +129,15 @@ func updateRGBSteps(steps []common.Step, availablePatterns []common.Pattern, seq
 	return steps
 }
 
-func stepClearFixture(fixtureNumber int, fixtureStepChannels []chan common.FixtureCommand) {
+func stepClearFixture(sequenceNumber int, fixtureNumber int, fixtureStepChannels []chan common.FixtureCommand) {
 	if debug {
-		fmt.Printf("stepClearFixture number %d\n", fixtureNumber)
+		fmt.Printf("stepClearFixture sequence %d number %d\n", sequenceNumber, fixtureNumber)
 	}
 
 	command := common.FixtureCommand{
-		ClearFixture: true,
+		SequenceNumber: sequenceNumber,
+		ClearFixture:   true,
 	}
-	// Start the fixture group.
 	fixtureStepChannels[fixtureNumber] <- command
 }
 

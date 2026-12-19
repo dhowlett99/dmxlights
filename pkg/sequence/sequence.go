@@ -135,7 +135,7 @@ func StartSequence(sequence common.Sequence,
 				if !sequence.Run || sequence.ClearAllFixtures || sequence.StartFlood || sequence.StopFlood ||
 					sequence.Static || sequence.UpdateShift || sequence.StartPattern || sequence.UpdateColors || sequence.UpdateSize {
 					for fixtureNumber := 0; fixtureNumber < sequence.NumberFixtures; fixtureNumber++ {
-						stepClearFixture(fixtureNumber, fixtureStepChannels)
+						stepClearFixture(sequence.Number, fixtureNumber, fixtureStepChannels)
 					}
 					if debug {
 						fmt.Printf("%d: Break\n", sequence.Number)
