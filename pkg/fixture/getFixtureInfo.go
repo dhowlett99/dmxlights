@@ -1176,14 +1176,3 @@ func countMultiFixtureCells(channels []Channel) int {
 	}
 	return 0
 }
-
-func haveWeSeenThisBefore(recents []int, fixtureNumber int) bool {
-
-	for _, recent := range recents {
-		if fixtureNumber == recent {
-			return true
-		}
-
-	}
-	return false
-}

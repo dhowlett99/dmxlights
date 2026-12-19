@@ -31,6 +31,7 @@ import (
 	"fyne.io/fyne/v2/container"
 	"fyne.io/fyne/v2/driver/desktop"
 	"fyne.io/fyne/v2/layout"
+	"fyne.io/fyne/v2/theme"
 	"fyne.io/fyne/v2/widget"
 	"github.com/dhowlett99/dmxlights/pkg/buttons"
 	"github.com/dhowlett99/dmxlights/pkg/common"
@@ -52,6 +53,18 @@ const NumberOfSwitches = 8
 
 const DEFAULT_PROJECT = "Default"
 
+type dmxTheme struct {
+	fyne.Theme
+	bgColor color.Color
+}
+
+func (t *dmxTheme) Color(name fyne.ThemeColorName, variant fyne.ThemeVariant) color.Color {
+	if name == theme.ColorNameBackground {
+		return t.bgColor
+	}
+	return t.Theme.Color(name, variant)
+}
+
 func main() {
 
 	fmt.Println("DMX Lighting")
@@ -62,6 +75,11 @@ func main() {
 	fmt.Println("Starting GUI")
 	panel := gui.NewPanel() // Panel represents the buttons in the GUI.
 	myApp := app.NewWithID("com.github.dhowlett99.dmxlights")
+
+	myApp.Settings().SetTheme(&dmxTheme{
+		Theme:   theme.DefaultTheme(),
+		bgColor: color.NRGBA{R: 227, G: 227, B: 227, A: 255}, // Dark stage-lighting slate
+	})
 
 	myWindow := myApp.NewWindow("DMX Lights")
 	myWindow.Resize(fyne.NewSize(400, 50))

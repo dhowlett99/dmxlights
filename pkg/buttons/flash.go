@@ -59,20 +59,24 @@ func flashOn(sequence common.Sequence, X int, Y int, this *CurrentState, eventsF
 	program := flashSequence.Pattern.Steps[X].Fixtures[X].Program
 	programSpeed := flashSequence.Pattern.Steps[X].Fixtures[X].ProgramSpeed
 
-	if this.SelectedType == "rgb" {
-		common.LightLamp(common.Button{X: X, Y: Y}, color, common.MAX_DMX_BRIGHTNESS, eventsForLaunchpad, guiButtons)
-		fixture.MapFixtures(false, false, false, Y, X, color, color, pan, tilt, shutter, rotate, program, programSpeed, gobo, 0, fixturesConfig, this.Blackout, common.MAX_DMX_BRIGHTNESS, common.MAX_DMX_BRIGHTNESS, music, this.Strobe[this.SelectedSequence], this.StrobeSpeed[this.SelectedSequence], dmxController, this.DmxInterfacePresent)
-	}
-	if this.SelectedType == "scanner" {
-		common.LightLamp(common.Button{X: X, Y: Y}, colors.White, this.MasterBrightness[this.TargetSequence], eventsForLaunchpad, guiButtons)
-		fixture.MapFixtures(false, false, false, Y, X, color, color, pan, tilt, shutter, rotate, program, programSpeed, gobo, 0, fixturesConfig, this.Blackout, common.MAX_DMX_BRIGHTNESS, common.MAX_DMX_BRIGHTNESS, music, this.Strobe[this.SelectedSequence], this.StrobeSpeed[this.SelectedSequence], dmxController, this.DmxInterfacePresent)
-	}
-
 	if this.GUI {
-		time.Sleep(200 * time.Millisecond)
-		fixtureColor, master, brightness := handleStatic(sequence, X)
-		common.LightLamp(common.Button{X: X, Y: Y}, fixtureColor, brightness, eventsForLaunchpad, guiButtons)
-		fixture.MapFixtures(false, false, false, Y, X, color, color, pan, tilt, shutter, rotate, program, programSpeed, gobo, 0, fixturesConfig, this.Blackout, brightness, master, music, this.Strobe[this.SelectedSequence], this.StrobeSpeed[this.SelectedSequence], dmxController, this.DmxInterfacePresent)
+		go func() {
+			common.LightLamp(common.Button{X: X, Y: Y}, colors.White, common.MAX_DMX_BRIGHTNESS, eventsForLaunchpad, guiButtons)
+			time.Sleep(200 * time.Millisecond)
+			fixtureColor, master, brightness := handleStatic(sequence, X)
+			_ = master
+			common.LightLamp(common.Button{X: X, Y: Y}, fixtureColor, brightness, eventsForLaunchpad, guiButtons)
+			fixture.MapFixtures(false, false, false, Y, X, color, color, pan, tilt, shutter, rotate, program, programSpeed, gobo, 0, fixturesConfig, this.Blackout, brightness, master, music, this.Strobe[this.SelectedSequence], this.StrobeSpeed[this.SelectedSequence], dmxController, this.DmxInterfacePresent)
+		}()
+	} else {
+		if this.SelectedType == "rgb" {
+			common.LightLamp(common.Button{X: X, Y: Y}, color, common.MAX_DMX_BRIGHTNESS, eventsForLaunchpad, guiButtons)
+			fixture.MapFixtures(false, false, false, Y, X, color, color, pan, tilt, shutter, rotate, program, programSpeed, gobo, 0, fixturesConfig, this.Blackout, common.MAX_DMX_BRIGHTNESS, common.MAX_DMX_BRIGHTNESS, music, this.Strobe[this.SelectedSequence], this.StrobeSpeed[this.SelectedSequence], dmxController, this.DmxInterfacePresent)
+		}
+		if this.SelectedType == "scanner" {
+			common.LightLamp(common.Button{X: X, Y: Y}, colors.White, this.MasterBrightness[this.TargetSequence], eventsForLaunchpad, guiButtons)
+			fixture.MapFixtures(false, false, false, Y, X, color, color, pan, tilt, shutter, rotate, program, programSpeed, gobo, 0, fixturesConfig, this.Blackout, common.MAX_DMX_BRIGHTNESS, common.MAX_DMX_BRIGHTNESS, music, this.Strobe[this.SelectedSequence], this.StrobeSpeed[this.SelectedSequence], dmxController, this.DmxInterfacePresent)
+		}
 	}
 }
 
