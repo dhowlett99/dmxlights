@@ -13,7 +13,7 @@
 // GNU General Public License for more details.
 
 // You should have received a copy of the GNU General Public License
-// along with this program.  If not, see <http://www.gnu.org/licenses/>.
+// along with this program.  If not, see <http://gnu.org>.
 
 package pattern
 
@@ -31,6 +31,16 @@ const debug = false
 const (
 	full = 255
 )
+
+func clampDMX(v int) int {
+	if v < common.MIN_DMX_BRIGHTNESS {
+		return common.MIN_DMX_BRIGHTNESS
+	}
+	if v > common.MAX_DMX_BRIGHTNESS {
+		return common.MAX_DMX_BRIGHTNESS
+	}
+	return v
+}
 
 func MakeSingleFixtureChase(colors []color.RGBA) common.Pattern {
 
@@ -98,6 +108,9 @@ type scanner struct {
 func GenerateScannerPattern(Coordinates []Coordinate, NumberFixtures int, requestedShift int, chase bool, scannerState []common.FixtureState) common.Pattern {
 
 	NumberCoordinates := len(Coordinates)
+	if NumberCoordinates == 0 {
+		return common.Pattern{}
+	}
 
 	if debug {
 		fmt.Printf("Number Fixtures %d\n", NumberFixtures)
@@ -263,6 +276,9 @@ func makeEnabledScannerList(scannerState map[int]common.FixtureState, NumberCoor
 }
 
 func findStepSize(NumberCoordinates int, numberEnabledScanners int) int {
+	if numberEnabledScanners <= 0 {
+		return 0
+	}
 
 	actualNumberCoodinates := float64(NumberCoordinates)
 	acutalnumberEnabledScanners := float64(numberEnabledScanners)
@@ -271,8 +287,11 @@ func findStepSize(NumberCoordinates int, numberEnabledScanners int) int {
 }
 
 func CircleGenerator(radius int, NumberCoordinates int, posX float64, posY float64) (out []Coordinate) {
-	var theta float64
-	for theta = 0; theta < 360; theta += (360 / float64(NumberCoordinates)) {
+	if NumberCoordinates <= 0 {
+		return out
+	}
+	for i := range NumberCoordinates {
+		theta := float64(i) * 360.0 / float64(NumberCoordinates)
 		n := Coordinate{}
 		n.Tilt, n.Pan = circleXY(float64(radius), theta, posX, posY)
 		out = append(out, n)
@@ -312,8 +331,14 @@ func findStart(posY int, maxDMX int) (start float64, stop float64) {
 }
 
 func scaleBetween(unscaledNum []int, minAllowed int, maxAllowed int, min int, max int) (out []int) {
+	if max == min {
+		for range unscaledNum {
+			out = append(out, minAllowed)
+		}
+		return out
+	}
 	for _, number := range unscaledNum {
-		arg := (maxAllowed-minAllowed)*(number-min)/max - min + minAllowed
+		arg := (maxAllowed-minAllowed)*(number-min)/(max-min) + minAllowed
 		out = append(out, arg)
 	}
 	return out
@@ -325,6 +350,9 @@ func ScanGenerateSawTooth(size float64, frequency float64, numberCoordinates flo
 	var x float64
 
 	size = size * 2
+	if size > common.MAX_DMX_BRIGHTNESS {
+		size = common.MAX_DMX_BRIGHTNESS
+	}
 
 	lift := (common.MAX_DMX_BRIGHTNESS - size) / 2
 
@@ -333,8 +361,8 @@ func ScanGenerateSawTooth(size float64, frequency float64, numberCoordinates flo
 	for y = start; y < stop; y += float64(255 / numberCoordinates) {
 		n := Coordinate{}
 		x = traingle(y, size, frequency)
-		n.Tilt = int(x) + int(lift) - 127 + int(posX)
-		n.Pan = int(y)
+		n.Tilt = clampDMX(int(x) + int(lift) - 127 + int(posX))
+		n.Pan = clampDMX(int(y))
 		out = append(out, n)
 	}
 	return out
@@ -348,42 +376,48 @@ func traingle(y float64, size float64, freq float64) float64 {
 }
 
 func ScanGeneratorUpDown(size float64, NumberCoordinates float64, posX float64, posY float64) (out []Coordinate) {
-	var tilt float64
-	var divideBy float64
 	pan := posY
 	size = size * 2
-
-	lift := (common.MAX_DMX_BRIGHTNESS - size) / 2
 
 	if size > 255 {
 		size = 255
 	}
-	divideBy = 255 / NumberCoordinates
 
-	for tilt = 0; tilt < size; tilt += divideBy {
+	lift := (common.MAX_DMX_BRIGHTNESS - size) / 2
+	count := int(NumberCoordinates)
+	if count <= 0 {
+		return out
+	}
+
+	for i := range count {
+		tilt := float64(i) * (size / float64(count))
 		n := Coordinate{}
-		n.Tilt = int(tilt) + int(lift) - 127 + int(posX)
-		n.Pan = int(pan)
+		n.Tilt = clampDMX(int(tilt) + int(lift) - 127 + int(posX))
+		n.Pan = clampDMX(int(pan))
 		out = append(out, n)
 	}
 	return out
 }
 
 func ScanGeneratorLeftRight(size float64, NumberCoordinates float64, posX float64, posY float64) (out []Coordinate) {
-	var tilt float64
-	var pan float64
-	tilt = posX
-	size = (size * 2)
-
-	lift := (common.MAX_DMX_BRIGHTNESS - size) / 2
+	tilt := posX
+	size = size * 2
 
 	if size > 255 {
 		size = 255
 	}
-	for pan = 0; pan < size; pan += (255 / NumberCoordinates) {
+
+	lift := (common.MAX_DMX_BRIGHTNESS - size) / 2
+	count := int(NumberCoordinates)
+	if count <= 0 {
+		return out
+	}
+
+	for i := range count {
+		pan := float64(i) * (size / float64(count))
 		n := Coordinate{}
-		n.Tilt = int(tilt)
-		n.Pan = int(pan) + int(lift) - 127 + int(posY)
+		n.Tilt = clampDMX(int(tilt))
+		n.Pan = clampDMX(int(pan) + int(lift) - 127 + int(posY))
 		out = append(out, n)
 	}
 	return out
@@ -393,7 +427,7 @@ func circleXY(radius float64, theta float64, posX float64, posY float64) (int, i
 	// Convert angle to radians
 	theta = (theta - 90) * math.Pi / 180
 	// Adding the raduis always positions the circle so no we don't get any negitive numbers.
-	x := int(radius*math.Cos(theta) + posX)
-	y := int(-radius*math.Sin(theta) + posY)
+	x := clampDMX(int(radius*math.Cos(theta) + posX))
+	y := clampDMX(int(-radius*math.Sin(theta) + posY))
 	return x, y
 }

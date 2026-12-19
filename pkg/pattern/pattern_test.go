@@ -18,6 +18,7 @@ package pattern
 
 import (
 	"fmt"
+	"image/color"
 	"reflect"
 	"testing"
 
@@ -1265,5 +1266,88 @@ func Test_traingle(t *testing.T) {
 				t.Errorf("traingle() = %v, want %v", got, tt.want)
 			}
 		})
+	}
+}
+
+func TestScannerGenerators_ClampDMX(t *testing.T) {
+	checkBounds := func(name string, coords []Coordinate) {
+		t.Helper()
+		for i, c := range coords {
+			if c.Pan < 0 || c.Pan > 255 || c.Tilt < 0 || c.Tilt > 255 {
+				t.Errorf("%s[%d] out of DMX bounds [0..255]: Pan=%d Tilt=%d", name, i, c.Pan, c.Tilt)
+			}
+		}
+	}
+
+	checkBounds("CircleGenerator_low", CircleGenerator(127, 16, 0, 0))
+	checkBounds("CircleGenerator_high", CircleGenerator(127, 16, 255, 255))
+	checkBounds("SawTooth_low", ScanGenerateSawTooth(200, 32, 32, 0, 127))
+	checkBounds("SawTooth_high", ScanGenerateSawTooth(200, 32, 32, 255, 127))
+	checkBounds("UpDown_oversize", ScanGeneratorUpDown(200, 16, 255, 127))
+	checkBounds("LeftRight_oversize", ScanGeneratorLeftRight(200, 16, 127, 0))
+}
+
+func TestCircleGenerator_ExactCount(t *testing.T) {
+	for _, n := range []int{4, 7, 8, 12, 24, 36} {
+		got := CircleGenerator(100, n, 128, 128)
+		if len(got) != n {
+			t.Errorf("CircleGenerator(n=%d) returned %d coordinates, want %d", n, len(got), n)
+		}
+	}
+	if got := CircleGenerator(100, 0, 128, 128); len(got) != 0 {
+		t.Errorf("CircleGenerator(n=0) returned %d coordinates, want 0", len(got))
+	}
+}
+
+func TestScanGenerators_UpDownAndLeftRight(t *testing.T) {
+	upDown := ScanGeneratorUpDown(64, 4, 127, 90)
+	if len(upDown) != 4 {
+		t.Fatalf("ScanGeneratorUpDown len = %d, want 4", len(upDown))
+	}
+	for i, c := range upDown {
+		if c.Pan != 90 {
+			t.Errorf("UpDown[%d].Pan = %d, want 90", i, c.Pan)
+		}
+	}
+
+	leftRight := ScanGeneratorLeftRight(64, 4, 110, 127)
+	if len(leftRight) != 4 {
+		t.Fatalf("ScanGeneratorLeftRight len = %d, want 4", len(leftRight))
+	}
+	for i, c := range leftRight {
+		if c.Tilt != 110 {
+			t.Errorf("LeftRight[%d].Tilt = %d, want 110", i, c.Tilt)
+		}
+	}
+}
+
+func Test_findStepSize_ZeroEnabled(t *testing.T) {
+	if got := findStepSize(64, 0); got != 0 {
+		t.Errorf("findStepSize(64, 0) = %d, want 0", got)
+	}
+}
+
+func TestMakePatternsAndSingleChase(t *testing.T) {
+	patterns := MakePatterns(4)
+	if len(patterns) != 8 {
+		t.Fatalf("MakePatterns(4) returned %d patterns, want 8", len(patterns))
+	}
+	for i, p := range patterns {
+		if len(p.Steps) == 0 {
+			t.Errorf("MakePatterns(4)[%d] (%s) has 0 steps", i, p.Name)
+		}
+	}
+
+	chaseColors := []color.RGBA{colors.Red, colors.Green, colors.Blue}
+	single := MakeSingleFixtureChase(chaseColors)
+	if len(single.Steps) != 3 {
+		t.Fatalf("MakeSingleFixtureChase len = %d, want 3", len(single.Steps))
+	}
+	for idx, wantCol := range chaseColors {
+		for fix := range 4 {
+			if single.Steps[idx].Fixtures[fix].Color != wantCol {
+				t.Errorf("step %d fixture %d color = %v, want %v", idx, fix, single.Steps[idx].Fixtures[fix].Color, wantCol)
+			}
+		}
 	}
 }
