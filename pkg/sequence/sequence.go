@@ -134,8 +134,10 @@ func StartSequence(sequence common.Sequence,
 				sequence = commands.ListenCommandChannelAndWait(sequence.Number, speed, sequence, channels, fixturesConfig)
 				if !sequence.Run || sequence.ClearAllFixtures || sequence.StartFlood || sequence.StopFlood ||
 					sequence.Static || sequence.UpdateShift || sequence.StartPattern || sequence.UpdateColors || sequence.UpdateSize {
-					for fixtureNumber := 0; fixtureNumber < sequence.NumberFixtures; fixtureNumber++ {
-						stepClearFixture(sequence.Number, fixtureNumber, fixtureStepChannels)
+					if sequence.Type != "switch" {
+						for fixtureNumber := 0; fixtureNumber < sequence.NumberFixtures; fixtureNumber++ {
+							stepClearFixture(sequence.Number, fixtureNumber, fixtureStepChannels)
+						}
 					}
 					if debug {
 						fmt.Printf("%d: Break\n", sequence.Number)

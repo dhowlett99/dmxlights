@@ -79,6 +79,7 @@ const IS_RGB = false
 
 var GlobalScannerSequenceNumber int
 var GlobalChaserSequenceNumber int
+var GlobalSwitchSequenceNumber int
 
 var FLOOD_BUTTON = Button{X: 8, Y: 3}
 var SAVE_BUTTON = Button{X: 8, Y: 4}

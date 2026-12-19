@@ -352,6 +352,10 @@ func main() {
 			common.GlobalScannerSequenceNumber = sequenceNumber
 		}
 
+		if newSequence.Type == "switch" {
+			common.GlobalSwitchSequenceNumber = sequenceNumber
+		}
+
 		// Count the number of fixtures for this sequence.
 		// The chaser uses the fixtures from the scanner group.
 		if newSequence.Label == "chaser" {

@@ -380,8 +380,16 @@ func clearFixture(fixtureNumber int, cmd common.FixtureCommand, stopFadeDown cha
 	case <-time.After(100 * time.Millisecond):
 	}
 
-	common.LightLamp(common.Button{X: fixtureNumber, Y: cmd.SequenceNumber}, colors.Black, common.MAX_DMX_BRIGHTNESS, eventsForLaunchpad, guiButtons)
-	return MapFixtures(false, false, false, cmd.SequenceNumber, fixtureNumber, colors.Black, colors.Black, 0, 0, 0, 0, 0, 0, 0, cmd.ScannerColor, fixtures, cmd.Blackout, common.MIN_DMX_BRIGHTNESS, common.MIN_DMX_BRIGHTNESS, cmd.Music, cmd.Strobe, cmd.StrobeSpeed, dmxController, dmxInterfacePresent)
+	targetSeq := cmd.SequenceNumber
+	if cmd.SequenceNumber == common.GlobalChaserSequenceNumber {
+		targetSeq = common.GlobalScannerSequenceNumber
+		if !cmd.Hidden {
+			common.LightLamp(common.Button{X: fixtureNumber, Y: targetSeq}, colors.Black, common.MAX_DMX_BRIGHTNESS, eventsForLaunchpad, guiButtons)
+		}
+	} else if cmd.SequenceNumber != common.GlobalSwitchSequenceNumber && cmd.Type != "switch" && !cmd.Hidden {
+		common.LightLamp(common.Button{X: fixtureNumber, Y: cmd.SequenceNumber}, colors.Black, common.MAX_DMX_BRIGHTNESS, eventsForLaunchpad, guiButtons)
+	}
+	return MapFixtures(false, false, false, targetSeq, fixtureNumber, colors.Black, colors.Black, 0, 0, 0, 0, 0, 0, 0, cmd.ScannerColor, fixtures, cmd.Blackout, common.MIN_DMX_BRIGHTNESS, common.MIN_DMX_BRIGHTNESS, cmd.Music, cmd.Strobe, cmd.StrobeSpeed, dmxController, dmxInterfacePresent)
 }
 
 func MapFixturesColorOnly(sequenceNumber, selectedFixture, selectedUniverse, selectedColor int, dmxController *dmx.ControllerConfig, fixtures *Fixtures, dmxInterfacePresent bool) {

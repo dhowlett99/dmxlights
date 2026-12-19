@@ -36,6 +36,15 @@ Built and tested on **macOS Tahoe 26.6.2 (build 25G83)** on **MacBook Air M5 (`a
   * Fixed static brightness fades across levels of the same color.
   * Converted top-row **Tilt**, **Pan**, **Sensitivity**, and **Master** controls into buttons matching the bottom control row.
 
+
+### Removal of Third-Party Launchpad Dependencies (pkg/pad & pkg/launchpad)
+
+* Eliminated External MIDI Libraries: Removed https://github.com and https://github.com (along with legacy scgolang/launchpad and rakyll/launchpad patterns), leaving zero third-party MIDI dependencies in go.mod.
+* Direct Apple CoreMIDI & IOKit Integration (pkg/pad/coremidi_darwin.c & pkg/pad/pad_darwin.go): Built a native cgo bridge using Apple's CoreMIDI, CoreFoundation, and IOKit frameworks on a dedicated CFRunLoopRun() thread for direct Launchpad Mini MK3 discovery, I/O, and USB hot-plug detection.
+* Single-Frame SysEx Transmission & Batch Pacing (pkg/pad/pad.go & pkg/launchpad/launchpad.go): Replaced legacy 3-byte SysEx chunking (WriteSysExChunked) with serialized single-frame SysEx writes (WriteSysEx) capped at 16 LED specs per message (maxSpecsPerSysEx = 16), preventing USB-MIDI buffer overruns under heavy sequence load.
+* Full MK3 Control Surface & Hot-Plug Support: Added support for Control Change (0xB0) top/side buttons alongside Note-On (0x90) grid pads, instant MIDINotification setup-change callbacks, and full unit test coverage in pkg/pad/pad_test.go.
+
+
 ---
 
 ## DMX Driver Architecture

@@ -7,20 +7,19 @@ import (
 	"time"
 
 	"github.com/dhowlett99/dmxlights/pkg/common"
-	"github.com/scgolang/midi"
 )
 
-// mockTransport records every Write() chunk and lets tests push incoming MIDI packets.
+// mockTransport records every Write() message and lets tests push incoming MIDI packets.
 type mockTransport struct {
-	chunks   [][]byte
-	packets  chan []midi.Packet
+	writes   [][]byte
+	packets  chan []midiPacket
 	writeErr error
 	closed   bool
 }
 
 func newMockTransport() *mockTransport {
 	return &mockTransport{
-		packets: make(chan []midi.Packet, 8),
+		packets: make(chan []midiPacket, 8),
 	}
 }
 
@@ -36,24 +35,23 @@ func (m *mockTransport) Write(p []byte) (int, error) {
 		return 0, m.writeErr
 	}
 	cp := append([]byte(nil), p...)
-	m.chunks = append(m.chunks, cp)
+	m.writes = append(m.writes, cp)
 	return len(p), nil
 }
 
-func (m *mockTransport) Packets() (<-chan []midi.Packet, error) {
+func (m *mockTransport) Packets() (<-chan []midiPacket, error) {
 	return m.packets, nil
 }
 
 func (m *mockTransport) fullStream() []byte {
 	var out []byte
-	for _, c := range m.chunks {
-		out = append(out, c...)
+	for _, w := range m.writes {
+		out = append(out, w...)
 	}
 	return out
 }
 
 func newTestPad(t midiTransport) *Pad {
-
 	return &Pad{
 		transport:   t,
 		online:      true,
@@ -91,10 +89,9 @@ func TestProgramAndReset(t *testing.T) {
 			if got := mock.fullStream(); !bytes.Equal(got, tc.want) {
 				t.Errorf("got SysEx %X, want %X", got, tc.want)
 			}
-			for i, chunk := range mock.chunks {
-				if len(chunk) > 3 {
-					t.Errorf("chunk %d exceeded 3 bytes: len=%d (%X)", i, len(chunk), chunk)
-				}
+			// Native CoreMIDI sends each complete SysEx frame in a single Write call.
+			if len(mock.writes) != 1 {
+				t.Errorf("expected 1 single-frame Write call, got %d", len(mock.writes))
 			}
 		})
 	}
@@ -201,13 +198,16 @@ func TestLightBatch(t *testing.T) {
 	}
 }
 
-func TestWriteSysExChunkedPropagatesError(t *testing.T) {
+func TestWriteSysExPropagatesError(t *testing.T) {
 	mock := newMockTransport()
 	mock.writeErr = errors.New("usb disconnect")
 	p := newTestPad(mock)
 
 	if err := p.Program(); err == nil {
 		t.Fatal("expected write error to propagate, got nil")
+	}
+	if p.IsConnected() {
+		t.Error("expected pad to mark itself offline after write error")
 	}
 }
 
@@ -223,9 +223,11 @@ func TestListen(t *testing.T) {
 	}()
 
 	// LED 43 corresponds to x=2, y=4 ((8-4)*10 + 2 + 1 = 43)
-	mock.packets <- []midi.Packet{
-		{Data: [3]byte{0x90, 43, 127}}, // Press
-		{Data: [3]byte{0x90, 43, 0}},   // Release (X offset by +100)
+	// LED 91 corresponds to x=0, y=-1 (top arrow row sent via Control Change 0xB0)
+	mock.packets <- []midiPacket{
+		{Data: [3]byte{0x90, 43, 127}}, // Note On press
+		{Data: [3]byte{0x90, 43, 0}},   // Note On release (X offset by +100)
+		{Data: [3]byte{0xB0, 91, 127}}, // Control Change top-row button press
 	}
 
 	readButton := func() common.Button {
@@ -247,6 +249,11 @@ func TestListen(t *testing.T) {
 	release := readButton()
 	if release.X != 102 || release.Y != 4 {
 		t.Errorf("release event = (%d, %d), want (102, 4)", release.X, release.Y)
+	}
+
+	ccPress := readButton()
+	if ccPress.X != 0 || ccPress.Y != -1 {
+		t.Errorf("CC press event = (%d, %d), want (0, -1)", ccPress.X, ccPress.Y)
 	}
 
 	if err := p.Close(); err != nil {
@@ -312,7 +319,7 @@ func TestAutoReconnect(t *testing.T) {
 	}
 
 	// Verify button presses flow again on the reconnected transport
-	second.packets <- []midi.Packet{{Data: [3]byte{0x90, 43, 127}}}
+	second.packets <- []midiPacket{{Data: [3]byte{0x90, 43, 127}}}
 	select {
 	case btn := <-buttons:
 		if btn.X != 2 || btn.Y != 4 {

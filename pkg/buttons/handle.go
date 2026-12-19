@@ -177,7 +177,9 @@ func HandleSelect(sequences []*common.Sequence, this *CurrentState, eventsForLau
 	}
 
 	// Clear the buttons.
-	common.ClearSelectedRowOfButtons(this.SelectedSequence, eventsForLaunchpad, guiButtons)
+	if sequences[this.SelectedSequence].Type != "switch" {
+		common.ClearSelectedRowOfButtons(this.SelectedSequence, eventsForLaunchpad, guiButtons)
+	}
 
 	// If selected show the static sequence.
 	if this.Static[this.TargetSequence] {
@@ -287,7 +289,9 @@ func removeColorPicker(this *CurrentState, sequences []*common.Sequence, eventsF
 
 	// Clear the first three launchpad rows used by the color picker.
 	for sequenceNumber, sequence := range sequences {
-		common.ClearSelectedRowOfButtons(sequenceNumber, eventsForLaunchpad, guiButtons)
+		if sequenceNumber < 3 {
+			common.ClearSelectedRowOfButtons(sequenceNumber, eventsForLaunchpad, guiButtons)
+		}
 
 		if sequenceNumber != this.SwitchSequenceNumber {
 

@@ -6,8 +6,6 @@ require (
 	fyne.io/fyne/v2 v2.8.5
 	github.com/go-yaml/yaml v2.1.0+incompatible
 	github.com/gordonklaus/portaudio v0.0.0-20261121085658-afc58c9e4446
-	github.com/pkg/errors v0.9.1
-	github.com/scgolang/midi v0.5.0
 )
 
 require (

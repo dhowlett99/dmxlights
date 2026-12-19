@@ -12,7 +12,7 @@
 // GNU General Public License for more details.
 
 // You should have received a copy of the GNU General Public License
-// along with this program.  If not, see <http://www.gnu.org/licenses/>.
+// along with this program.  If not, see <http://gnu.org>.
 package launchpad
 
 import (
@@ -73,6 +73,7 @@ func ListenAndSendToLaunchPad(eventsForLaunchpad chan common.ALight, pad *pad.Pa
 		B     uint8
 		Flash bool
 	}
+
 	go func() {
 		launchPadMap := make(map[coordinate]PrivateColorMap, 81)
 		pending := make(map[coordinate]common.ALight, 81)
@@ -111,9 +112,23 @@ func ListenAndSendToLaunchPad(eventsForLaunchpad chan common.ALight, pad *pad.Pa
 					continue
 				}
 
-				// Build one combined SysEx 03h message for all dirty buttons
-				sysex := make([]byte, 0, 8+len(pending)*5)
+				// Flush in small SysEx 03h batches (max 16 LEDs / ~88 bytes per message)
+				// so the Launchpad Mini MK3 MIDI RX buffer never overruns under heavy load.
+				const maxSpecsPerSysEx = 16
+				sysex := make([]byte, 0, 8+maxSpecsPerSysEx*5)
 				sysex = append(sysex, 0xF0, 0x00, 0x20, 0x29, 0x02, 0x0D, 0x03)
+				specsInBatch := 0
+
+				flushBatch := func() error {
+					if specsInBatch == 0 {
+						return nil
+					}
+					sysex = append(sysex, 0xF7)
+					err := pad.WriteSysEx(sysex)
+					sysex = sysex[:7]
+					specsInBatch = 0
+					return err
+				}
 
 				for whichLamp, alight := range pending {
 					storedColor := launchPadMap[whichLamp]
@@ -139,6 +154,7 @@ func ListenAndSendToLaunchPad(eventsForLaunchpad chan common.ALight, pad *pad.Pa
 							}
 							// 0x03 = Static RGB LED spec (5 bytes)
 							sysex = append(sysex, 0x03, led, red&0x7F, green&0x7F, blue&0x7F)
+							specsInBatch++
 						}
 					} else {
 						onCode := common.GetLaunchPadCodeByRGBColor(alight.OnColor)
@@ -149,19 +165,23 @@ func ListenAndSendToLaunchPad(eventsForLaunchpad chan common.ALight, pad *pad.Pa
 						}
 						// 0x01 = Flashing LED spec (4 bytes: offCode then onCode)
 						sysex = append(sysex, 0x01, led, offCode&0x7F, onCode&0x7F)
+						specsInBatch++
 					}
 
 					launchPadMap[whichLamp] = newColor
 					delete(pending, whichLamp)
+
+					if specsInBatch >= maxSpecsPerSysEx {
+						if err := flushBatch(); err != nil {
+							launchPadMap = make(map[coordinate]PrivateColorMap, 81)
+							break
+						}
+					}
 				}
 
-				// Only send if at least one LED actually changed
-				if len(sysex) > 7 {
-					sysex = append(sysex, 0xF7)
-					if err := pad.WriteSysExChunked(sysex); err != nil {
-						// Write failed (device just unplugged); reset cache so next reconnect repaints everything
-						launchPadMap = make(map[coordinate]PrivateColorMap, 81)
-					}
+				if err := flushBatch(); err != nil {
+					// Write failed (device just unplugged); reset cache so next reconnect repaints everything
+					launchPadMap = make(map[coordinate]PrivateColorMap, 81)
 				}
 			}
 		}

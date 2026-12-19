@@ -13,7 +13,7 @@
 // GNU General Public License for more details.
 
 // You should have received a copy of the GNU General Public License
-// along with this program.  If not, see <http://www.gnu.org/licenses/>.
+// along with this program.  If not, see <http://gnu.org>.
 
 package gui
 
@@ -152,116 +152,95 @@ const White = 23
 
 func (panel *MyPanel) UpdateColorDisplayWidget(control common.ColorDisplayControl) {
 
-	// Clear all colors.
-	for box := range panel.ColorDisplay.Objects {
-		panel.ColorDisplay.Objects[box].(*fyne.Container).Objects[0].(*canvas.Rectangle).FillColor = colors.Grey
-		panel.ColorDisplay.Objects[box].(*fyne.Container).Objects[0].(*canvas.Rectangle).Hidden = false
-	}
-	panel.ColorDisplay.Hidden = false
 	fyne.Do(func() {
-		panel.ColorDisplay.Refresh()
-	})
+		// Clear all colors.
+		for box := range panel.ColorDisplay.Objects {
+			rect := panel.ColorDisplay.Objects[box].(*fyne.Container).Objects[0].(*canvas.Rectangle)
+			rect.FillColor = colors.Grey
+			rect.Hidden = false
+		}
 
-	if control.Red {
-		panel.ColorDisplay.Objects[Red].(*fyne.Container).Objects[0].(*canvas.Rectangle).FillColor = colors.Red
-		panel.ColorDisplay.Objects[Red].(*fyne.Container).Objects[0].(*canvas.Rectangle).Hidden = false
-	}
-	if control.Orange {
-		panel.ColorDisplay.Objects[Orange].(*fyne.Container).Objects[0].(*canvas.Rectangle).FillColor = colors.Orange
-		panel.ColorDisplay.Objects[Orange].(*fyne.Container).Objects[0].(*canvas.Rectangle).Hidden = false
-	}
-	if control.Yellow {
-		panel.ColorDisplay.Objects[Yellow].(*fyne.Container).Objects[0].(*canvas.Rectangle).FillColor = colors.Yellow
-		panel.ColorDisplay.Objects[Yellow].(*fyne.Container).Objects[0].(*canvas.Rectangle).Hidden = false
-	}
-	if control.Green {
-		panel.ColorDisplay.Objects[Green].(*fyne.Container).Objects[0].(*canvas.Rectangle).FillColor = colors.Green
-		panel.ColorDisplay.Objects[Green].(*fyne.Container).Objects[0].(*canvas.Rectangle).Hidden = false
-	}
-	if control.Cyan {
-		panel.ColorDisplay.Objects[Cyan].(*fyne.Container).Objects[0].(*canvas.Rectangle).FillColor = colors.Cyan
-		panel.ColorDisplay.Objects[Cyan].(*fyne.Container).Objects[0].(*canvas.Rectangle).Hidden = false
-	}
-	if control.Blue {
-		panel.ColorDisplay.Objects[Blue].(*fyne.Container).Objects[0].(*canvas.Rectangle).FillColor = colors.Blue
-		panel.ColorDisplay.Objects[Blue].(*fyne.Container).Objects[0].(*canvas.Rectangle).Hidden = false
-	}
-	if control.Purple {
-		panel.ColorDisplay.Objects[Purple].(*fyne.Container).Objects[0].(*canvas.Rectangle).FillColor = colors.Purple
-		panel.ColorDisplay.Objects[Purple].(*fyne.Container).Objects[0].(*canvas.Rectangle).Hidden = false
-	}
-	if control.Magenta {
-		panel.ColorDisplay.Objects[Magenta].(*fyne.Container).Objects[0].(*canvas.Rectangle).FillColor = colors.Magenta
-		panel.ColorDisplay.Objects[Magenta].(*fyne.Container).Objects[0].(*canvas.Rectangle).Hidden = false
-	}
+		setBox := func(idx int, c color.Color) {
+			rect := panel.ColorDisplay.Objects[idx].(*fyne.Container).Objects[0].(*canvas.Rectangle)
+			rect.FillColor = c
+			rect.Hidden = false
+		}
 
-	if control.Crimson {
-		panel.ColorDisplay.Objects[Crimson].(*fyne.Container).Objects[0].(*canvas.Rectangle).FillColor = colors.Crimson
-		panel.ColorDisplay.Objects[Crimson].(*fyne.Container).Objects[0].(*canvas.Rectangle).Hidden = false
-	}
-	if control.DarkOrange {
-		panel.ColorDisplay.Objects[DarkOrange].(*fyne.Container).Objects[0].(*canvas.Rectangle).FillColor = colors.DarkOrange
-		panel.ColorDisplay.Objects[DarkOrange].(*fyne.Container).Objects[0].(*canvas.Rectangle).Hidden = false
-	}
-	if control.Gold {
-		panel.ColorDisplay.Objects[Gold].(*fyne.Container).Objects[0].(*canvas.Rectangle).FillColor = colors.Gold
-		panel.ColorDisplay.Objects[Gold].(*fyne.Container).Objects[0].(*canvas.Rectangle).Hidden = false
-	}
-	if control.ForestGreen {
-		panel.ColorDisplay.Objects[ForestGreen].(*fyne.Container).Objects[0].(*canvas.Rectangle).FillColor = colors.ForestGreen
-		panel.ColorDisplay.Objects[ForestGreen].(*fyne.Container).Objects[0].(*canvas.Rectangle).Hidden = false
-	}
-	if control.Aqua {
-		panel.ColorDisplay.Objects[Aqua].(*fyne.Container).Objects[0].(*canvas.Rectangle).FillColor = colors.Aqua
-		panel.ColorDisplay.Objects[Aqua].(*fyne.Container).Objects[0].(*canvas.Rectangle).Hidden = false
-	}
-	if control.SkyBlue {
-		panel.ColorDisplay.Objects[SkyBlue].(*fyne.Container).Objects[0].(*canvas.Rectangle).FillColor = colors.SkyBlue
-		panel.ColorDisplay.Objects[SkyBlue].(*fyne.Container).Objects[0].(*canvas.Rectangle).Hidden = false
-	}
-	if control.DarkPurple {
-		panel.ColorDisplay.Objects[DarkPurple].(*fyne.Container).Objects[0].(*canvas.Rectangle).FillColor = colors.DarkPurple
-		panel.ColorDisplay.Objects[DarkPurple].(*fyne.Container).Objects[0].(*canvas.Rectangle).Hidden = false
-	}
-	if control.Pink {
-		panel.ColorDisplay.Objects[Pink].(*fyne.Container).Objects[0].(*canvas.Rectangle).FillColor = colors.Pink
-		panel.ColorDisplay.Objects[Pink].(*fyne.Container).Objects[0].(*canvas.Rectangle).Hidden = false
-	}
+		if control.Red {
+			setBox(Red, colors.Red)
+		}
+		if control.Orange {
+			setBox(Orange, colors.Orange)
+		}
+		if control.Yellow {
+			setBox(Yellow, colors.Yellow)
+		}
+		if control.Green {
+			setBox(Green, colors.Green)
+		}
+		if control.Cyan {
+			setBox(Cyan, colors.Cyan)
+		}
+		if control.Blue {
+			setBox(Blue, colors.Blue)
+		}
+		if control.Purple {
+			setBox(Purple, colors.Purple)
+		}
+		if control.Magenta {
+			setBox(Magenta, colors.Magenta)
+		}
 
-	if control.Salmon {
-		panel.ColorDisplay.Objects[Salmon].(*fyne.Container).Objects[0].(*canvas.Rectangle).FillColor = colors.Salmon
-		panel.ColorDisplay.Objects[Salmon].(*fyne.Container).Objects[0].(*canvas.Rectangle).Hidden = false
-	}
-	if control.LightOrange {
-		panel.ColorDisplay.Objects[LightOrange].(*fyne.Container).Objects[0].(*canvas.Rectangle).FillColor = colors.LightOrange
-		panel.ColorDisplay.Objects[LightOrange].(*fyne.Container).Objects[0].(*canvas.Rectangle).Hidden = false
-	}
-	if control.Olive {
-		panel.ColorDisplay.Objects[Olive].(*fyne.Container).Objects[0].(*canvas.Rectangle).FillColor = colors.Olive
-		panel.ColorDisplay.Objects[Olive].(*fyne.Container).Objects[0].(*canvas.Rectangle).Hidden = false
-	}
-	if control.LawnGreen {
-		panel.ColorDisplay.Objects[LawnGreen].(*fyne.Container).Objects[0].(*canvas.Rectangle).FillColor = colors.LawnGreen
-		panel.ColorDisplay.Objects[LawnGreen].(*fyne.Container).Objects[0].(*canvas.Rectangle).Hidden = false
-	}
-	if control.Teal {
-		panel.ColorDisplay.Objects[Teal].(*fyne.Container).Objects[0].(*canvas.Rectangle).FillColor = colors.Teal
-		panel.ColorDisplay.Objects[Teal].(*fyne.Container).Objects[0].(*canvas.Rectangle).Hidden = false
-	}
-	if control.LightBlue {
-		panel.ColorDisplay.Objects[LightBlue].(*fyne.Container).Objects[0].(*canvas.Rectangle).FillColor = colors.LightBlue
-		panel.ColorDisplay.Objects[LightBlue].(*fyne.Container).Objects[0].(*canvas.Rectangle).Hidden = false
-	}
-	if control.Violet {
-		panel.ColorDisplay.Objects[Violet].(*fyne.Container).Objects[0].(*canvas.Rectangle).FillColor = colors.Violet
-		panel.ColorDisplay.Objects[Violet].(*fyne.Container).Objects[0].(*canvas.Rectangle).Hidden = false
-	}
-	if control.White {
-		panel.ColorDisplay.Objects[White].(*fyne.Container).Objects[0].(*canvas.Rectangle).FillColor = colors.White
-		panel.ColorDisplay.Objects[White].(*fyne.Container).Objects[0].(*canvas.Rectangle).Hidden = false
-	}
+		if control.Crimson {
+			setBox(Crimson, colors.Crimson)
+		}
+		if control.DarkOrange {
+			setBox(DarkOrange, colors.DarkOrange)
+		}
+		if control.Gold {
+			setBox(Gold, colors.Gold)
+		}
+		if control.ForestGreen {
+			setBox(ForestGreen, colors.ForestGreen)
+		}
+		if control.Aqua {
+			setBox(Aqua, colors.Aqua)
+		}
+		if control.SkyBlue {
+			setBox(SkyBlue, colors.SkyBlue)
+		}
+		if control.DarkPurple {
+			setBox(DarkPurple, colors.DarkPurple)
+		}
+		if control.Pink {
+			setBox(Pink, colors.Pink)
+		}
 
-	fyne.Do(func() {
+		if control.Salmon {
+			setBox(Salmon, colors.Salmon)
+		}
+		if control.LightOrange {
+			setBox(LightOrange, colors.LightOrange)
+		}
+		if control.Olive {
+			setBox(Olive, colors.Olive)
+		}
+		if control.LawnGreen {
+			setBox(LawnGreen, colors.LawnGreen)
+		}
+		if control.Teal {
+			setBox(Teal, colors.Teal)
+		}
+		if control.LightBlue {
+			setBox(LightBlue, colors.LightBlue)
+		}
+		if control.Violet {
+			setBox(Violet, colors.Violet)
+		}
+		if control.White {
+			setBox(White, colors.White)
+		}
+
 		panel.ColorDisplay.Hidden = false
 		panel.ColorDisplay.Refresh()
 	})
@@ -282,11 +261,9 @@ func (panel *MyPanel) UpdateButtonColor(alight common.ALight, GuiFlashButtons []
 		return
 	}
 
-	// Shortcut to label a button.
+	// Shortcut to label a button (UpdateButtonLabel dispatches via fyne.Do itself).
 	if alight.UpdateLabel {
-		fyne.Do(func() {
-			panel.UpdateButtonLabel(alight.Button.X, alight.Button.Y, alight.Label)
-		})
+		panel.UpdateButtonLabel(alight.Button.X, alight.Button.Y, alight.Label)
 		return
 	}
 
@@ -306,15 +283,22 @@ func (panel *MyPanel) UpdateButtonColor(alight common.ALight, GuiFlashButtons []
 		Green := (float64(alight.Green) / 100) * (float64(alight.Brightness) / 2.55)
 		Blue := (float64(alight.Blue) / 100) * (float64(alight.Brightness) / 2.55)
 
-		color := color.RGBA{}
-		color.R = uint8(Red)
-		color.G = uint8(Green)
-		color.B = uint8(Blue)
-		color.A = 255
+		c := color.RGBA{
+			R: uint8(Red),
+			G: uint8(Green),
+			B: uint8(Blue),
+			A: 255,
+		}
 
+		x, y := alight.Button.X, alight.Button.Y
 		fyne.Do(func() {
-			panel.Buttons[alight.Button.X][alight.Button.Y].rectangle.FillColor = color
-			panel.Buttons[alight.Button.X][alight.Button.Y].rectangle.Refresh()
+			if panel.Buttons[x][y].rectangle != nil {
+				panel.Buttons[x][y].rectangle.FillColor = c
+				panel.Buttons[x][y].rectangle.Refresh()
+			}
+			if panel.Buttons[x][y].container != nil {
+				panel.Buttons[x][y].container.Refresh()
+			}
 		})
 	} else {
 
@@ -327,19 +311,27 @@ func (panel *MyPanel) UpdateButtonColor(alight common.ALight, GuiFlashButtons []
 		// Let everyone know that we're flashing.
 		GuiFlashButtons[alight.Button.X][alight.Button.Y].Flash = true
 
+		flashMsg := alight
+
 		// We create a thread to flash the button.
-		go func() {
+		go func(msg common.ALight) {
+			x, y := msg.Button.X, msg.Button.Y
 			for {
 				// Turn on.
 				// Convert the RGB color into RGBA for the fyne.io GUI.
 				fyne.Do(func() {
-					panel.Buttons[alight.Button.X][alight.Button.Y].rectangle.FillColor = common.ConvertRGBtoRGBA(alight.OnColor)
-					panel.Buttons[alight.Button.X][alight.Button.Y].rectangle.Refresh()
+					if panel.Buttons[x][y].rectangle != nil {
+						panel.Buttons[x][y].rectangle.FillColor = common.ConvertRGBtoRGBA(msg.OnColor)
+						panel.Buttons[x][y].rectangle.Refresh()
+					}
+					if panel.Buttons[x][y].container != nil {
+						panel.Buttons[x][y].container.Refresh()
+					}
 				})
 
 				// We wait for a stop message or 250ms which ever comes first.
 				select {
-				case <-GuiFlashButtons[alight.Button.X][alight.Button.Y].FlashStopChannel:
+				case <-GuiFlashButtons[x][y].FlashStopChannel:
 					return
 				case <-time.After(250 * time.Millisecond):
 				}
@@ -347,29 +339,37 @@ func (panel *MyPanel) UpdateButtonColor(alight common.ALight, GuiFlashButtons []
 				// Turn off.
 				// Convert the RGB color into RGBA for the fyne.io GUI.
 				fyne.Do(func() {
-					panel.Buttons[alight.Button.X][alight.Button.Y].rectangle.FillColor = common.ConvertRGBtoRGBA(alight.OffColor)
-					panel.Buttons[alight.Button.X][alight.Button.Y].rectangle.Refresh()
+					if panel.Buttons[x][y].rectangle != nil {
+						panel.Buttons[x][y].rectangle.FillColor = common.ConvertRGBtoRGBA(msg.OffColor)
+						panel.Buttons[x][y].rectangle.Refresh()
+					}
+					if panel.Buttons[x][y].container != nil {
+						panel.Buttons[x][y].container.Refresh()
+					}
 				})
 
 				// We wait for a stop message or 250ms which ever comes first.
 				select {
-				case <-GuiFlashButtons[alight.Button.X][alight.Button.Y].FlashStopChannel:
+				case <-GuiFlashButtons[x][y].FlashStopChannel:
 					return
 				case <-time.After(250 * time.Millisecond):
 				}
 			}
-		}()
+		}(flashMsg)
 	}
 }
 
 func (panel *MyPanel) UpdateButtonLabel(X int, Y int, label string) {
+
 	// If the label contains a space, replace it with a new line.
 	label = strings.Replace(label, " ", "\n", 2)
 	// If the label contains a period, replace it with a new line.
 	label = strings.Replace(label, ".", "\n", 2)
 	fyne.Do(func() {
-		panel.Buttons[X][Y].button.Text = label
-		panel.Buttons[X][Y].button.Refresh()
+		if panel.Buttons[X][Y].button != nil {
+			panel.Buttons[X][Y].button.Text = label
+			panel.Buttons[X][Y].button.Refresh()
+		}
 	})
 }
 
@@ -997,232 +997,48 @@ func RunSettingsPopUp(w fyne.Window, soundConfig *sound.SoundConfig,
 	return modal
 }
 
+func makeBox(c color.Color) *fyne.Container {
+	rect := canvas.NewRectangle(c)
+	rect.SetMinSize(fyne.Size{Height: 5, Width: 5})
+	rect.StrokeColor = color.Black
+	rect.StrokeWidth = 1
+	rect.Hidden = true
+	return container.NewStack(rect)
+}
+
 func ShowColorDisplay() *fyne.Container {
-
-	red := Button{}
-	red.rectangle = canvas.NewRectangle(colors.Red)
-	red.rectangle.SetMinSize(fyne.Size{Height: 5, Width: 5})
-	red.rectangle.StrokeColor = color.Black
-	red.rectangle.StrokeWidth = 1
-	red.rectangle.Hidden = true
-	red.container = container.NewStack(red.rectangle)
-
-	orange := Button{}
-	orange.rectangle = canvas.NewRectangle(colors.Orange)
-	orange.rectangle.SetMinSize(fyne.Size{Height: 5, Width: 5})
-	orange.rectangle.StrokeColor = color.Black
-	orange.rectangle.StrokeWidth = 1
-	orange.rectangle.Hidden = true
-	orange.container = container.NewStack(orange.rectangle)
-
-	yellow := Button{}
-	yellow.rectangle = canvas.NewRectangle(colors.Yellow)
-	yellow.rectangle.SetMinSize(fyne.Size{Height: 5, Width: 5})
-	yellow.rectangle.StrokeColor = color.Black
-	yellow.rectangle.StrokeWidth = 1
-	yellow.rectangle.Hidden = true
-	yellow.container = container.NewStack(yellow.rectangle)
-
-	green := Button{}
-	green.rectangle = canvas.NewRectangle(colors.Green)
-	green.rectangle.Hidden = true
-	green.rectangle.SetMinSize(fyne.Size{Height: 5, Width: 5})
-	green.rectangle.StrokeColor = color.Black
-	green.rectangle.StrokeWidth = 1
-	green.rectangle.Hidden = true
-	green.container = container.NewStack(green.rectangle)
-
-	cyan := Button{}
-	cyan.rectangle = canvas.NewRectangle(colors.Cyan)
-	cyan.rectangle.SetMinSize(fyne.Size{Height: 5, Width: 5})
-	cyan.rectangle.StrokeColor = color.Black
-	cyan.rectangle.StrokeWidth = 1
-	cyan.rectangle.Hidden = true
-	cyan.container = container.NewStack(cyan.rectangle)
-
-	blue := Button{}
-	blue.rectangle = canvas.NewRectangle(colors.Blue)
-	blue.rectangle.SetMinSize(fyne.Size{Height: 5, Width: 5})
-	blue.rectangle.StrokeColor = color.Black
-	blue.rectangle.StrokeWidth = 1
-	blue.rectangle.Hidden = true
-	blue.container = container.NewStack(blue.rectangle)
-
-	purple := Button{}
-	purple.rectangle = canvas.NewRectangle(colors.Purple)
-	purple.rectangle.SetMinSize(fyne.Size{Height: 5, Width: 5})
-	purple.rectangle.StrokeColor = color.Black
-	purple.rectangle.StrokeWidth = 1
-	purple.rectangle.Hidden = true
-	purple.container = container.NewStack(purple.rectangle)
-
-	pink := Button{}
-	pink.rectangle = canvas.NewRectangle(colors.Pink)
-	pink.rectangle.SetMinSize(fyne.Size{Height: 5, Width: 5})
-	pink.rectangle.StrokeColor = color.Black
-	pink.rectangle.StrokeWidth = 1
-	pink.rectangle.Hidden = true
-	pink.container = container.NewStack(pink.rectangle)
-
-	crimsom := Button{}
-	crimsom.rectangle = canvas.NewRectangle(colors.Crimson)
-	crimsom.rectangle.SetMinSize(fyne.Size{Height: 5, Width: 5})
-	crimsom.rectangle.StrokeColor = color.Black
-	crimsom.rectangle.StrokeWidth = 1
-	crimsom.rectangle.Hidden = true
-	crimsom.container = container.NewStack(crimsom.rectangle)
-
-	darkOrange := Button{}
-	darkOrange.rectangle = canvas.NewRectangle(colors.DarkOrange)
-	darkOrange.rectangle.SetMinSize(fyne.Size{Height: 5, Width: 5})
-	darkOrange.rectangle.StrokeColor = color.Black
-	darkOrange.rectangle.StrokeWidth = 1
-	darkOrange.rectangle.Hidden = true
-	darkOrange.container = container.NewStack(darkOrange.rectangle)
-
-	gold := Button{}
-	gold.rectangle = canvas.NewRectangle(colors.Gold)
-	gold.rectangle.SetMinSize(fyne.Size{Height: 5, Width: 5})
-	gold.rectangle.StrokeColor = color.Black
-	gold.rectangle.StrokeWidth = 1
-	gold.rectangle.Hidden = true
-	gold.container = container.NewStack(gold.rectangle)
-
-	forestGreen := Button{}
-	forestGreen.rectangle = canvas.NewRectangle(colors.ForestGreen)
-	forestGreen.rectangle.SetMinSize(fyne.Size{Height: 5, Width: 5})
-	forestGreen.rectangle.StrokeColor = color.Black
-	forestGreen.rectangle.StrokeWidth = 1
-	forestGreen.rectangle.Hidden = true
-	forestGreen.container = container.NewStack(forestGreen.rectangle)
-
-	aqua := Button{}
-	aqua.rectangle = canvas.NewRectangle(colors.Aqua)
-	aqua.rectangle.SetMinSize(fyne.Size{Height: 5, Width: 5})
-	aqua.rectangle.StrokeColor = color.Black
-	aqua.rectangle.StrokeWidth = 1
-	aqua.rectangle.Hidden = true
-	aqua.container = container.NewStack(aqua.rectangle)
-
-	skyBlue := Button{}
-	skyBlue.rectangle = canvas.NewRectangle(colors.SkyBlue)
-	skyBlue.rectangle.SetMinSize(fyne.Size{Height: 5, Width: 5})
-	skyBlue.rectangle.StrokeColor = color.Black
-	skyBlue.rectangle.StrokeWidth = 1
-	skyBlue.rectangle.Hidden = true
-	skyBlue.container = container.NewStack(skyBlue.rectangle)
-
-	darkPurple := Button{}
-	darkPurple.rectangle = canvas.NewRectangle(colors.DarkPurple)
-	darkPurple.rectangle.SetMinSize(fyne.Size{Height: 5, Width: 5})
-	darkPurple.rectangle.StrokeColor = color.Black
-	darkPurple.rectangle.StrokeWidth = 1
-	darkPurple.rectangle.Hidden = true
-	darkPurple.container = container.NewStack(darkPurple.rectangle)
-
-	salmon := Button{}
-	salmon.rectangle = canvas.NewRectangle(colors.Salmon)
-	salmon.rectangle.SetMinSize(fyne.Size{Height: 5, Width: 5})
-	salmon.rectangle.StrokeColor = color.Black
-	salmon.rectangle.StrokeWidth = 1
-	salmon.rectangle.Hidden = true
-	salmon.container = container.NewStack(salmon.rectangle)
-
-	lightOrange := Button{}
-	lightOrange.rectangle = canvas.NewRectangle(colors.LightOrange)
-	lightOrange.rectangle.SetMinSize(fyne.Size{Height: 5, Width: 5})
-	lightOrange.rectangle.StrokeColor = color.Black
-	lightOrange.rectangle.StrokeWidth = 1
-	lightOrange.rectangle.Hidden = true
-	lightOrange.container = container.NewStack(lightOrange.rectangle)
-
-	olive := Button{}
-	olive.rectangle = canvas.NewRectangle(colors.Olive)
-	olive.rectangle.SetMinSize(fyne.Size{Height: 5, Width: 5})
-	olive.rectangle.StrokeColor = color.Black
-	olive.rectangle.StrokeWidth = 1
-	olive.rectangle.Hidden = true
-	olive.container = container.NewStack(olive.rectangle)
-
-	lawnGreen := Button{}
-	lawnGreen.rectangle = canvas.NewRectangle(colors.LawnGreen)
-	lawnGreen.rectangle.SetMinSize(fyne.Size{Height: 5, Width: 5})
-	lawnGreen.rectangle.StrokeColor = color.Black
-	lawnGreen.rectangle.StrokeWidth = 1
-	lawnGreen.rectangle.Hidden = true
-	lawnGreen.container = container.NewStack(lawnGreen.rectangle)
-
-	teal := Button{}
-	teal.rectangle = canvas.NewRectangle(colors.Teal)
-	teal.rectangle.SetMinSize(fyne.Size{Height: 5, Width: 5})
-	teal.rectangle.StrokeColor = color.Black
-	teal.rectangle.StrokeWidth = 1
-	teal.rectangle.Hidden = true
-	teal.container = container.NewStack(teal.rectangle)
-
-	lightBlue := Button{}
-	lightBlue.rectangle = canvas.NewRectangle(colors.LightBlue)
-	lightBlue.rectangle.SetMinSize(fyne.Size{Height: 5, Width: 5})
-	lightBlue.rectangle.StrokeColor = color.Black
-	lightBlue.rectangle.StrokeWidth = 1
-	lightBlue.rectangle.Hidden = true
-	lightBlue.container = container.NewStack(lightBlue.rectangle)
-
-	violet := Button{}
-	violet.rectangle = canvas.NewRectangle(colors.Violet)
-	violet.rectangle.SetMinSize(fyne.Size{Height: 5, Width: 5})
-	violet.rectangle.StrokeColor = color.Black
-	violet.rectangle.StrokeWidth = 1
-	violet.rectangle.Hidden = true
-	violet.container = container.NewStack(violet.rectangle)
-
-	white := Button{}
-	white.rectangle = canvas.NewRectangle(colors.White)
-	white.rectangle.SetMinSize(fyne.Size{Height: 5, Width: 5})
-	white.rectangle.StrokeColor = color.Black
-	white.rectangle.StrokeWidth = 1
-	white.rectangle.Hidden = true
-	white.container = container.NewStack(white.rectangle)
-
-	magenta := Button{}
-	magenta.rectangle = canvas.NewRectangle(colors.Magenta)
-	magenta.rectangle.SetMinSize(fyne.Size{Height: 5, Width: 5})
-	magenta.rectangle.StrokeColor = color.Black
-	magenta.rectangle.StrokeWidth = 1
-	magenta.rectangle.Hidden = true
-	magenta.container = container.NewStack(magenta.rectangle)
 
 	return container.New(
 		layout.NewAdaptiveGridLayout(8),
 
 		// Top row.
-		red.container,
-		orange.container,
-		yellow.container,
-		green.container,
-		cyan.container,
-		blue.container,
-		purple.container,
-		magenta.container,
+		makeBox(colors.Red),
+		makeBox(colors.Orange),
+		makeBox(colors.Yellow),
+		makeBox(colors.Green),
+		makeBox(colors.Cyan),
+		makeBox(colors.Blue),
+		makeBox(colors.Purple),
+		makeBox(colors.Magenta),
 
 		// Middle row.
-		crimsom.container,
-		darkOrange.container,
-		gold.container,
-		forestGreen.container,
-		aqua.container,
-		skyBlue.container,
-		darkPurple.container,
-		pink.container,
+		makeBox(colors.Crimson),
+		makeBox(colors.DarkOrange),
+		makeBox(colors.Gold),
+		makeBox(colors.ForestGreen),
+		makeBox(colors.Aqua),
+		makeBox(colors.SkyBlue),
+		makeBox(colors.DarkPurple),
+		makeBox(colors.Pink),
 
 		// Bottom row.
-		salmon.container,
-		lightOrange.container,
-		olive.container,
-		lawnGreen.container,
-		teal.container,
-		lightBlue.container,
-		violet.container,
-		white.container,
+		makeBox(colors.Salmon),
+		makeBox(colors.LightOrange),
+		makeBox(colors.Olive),
+		makeBox(colors.LawnGreen),
+		makeBox(colors.Teal),
+		makeBox(colors.LightBlue),
+		makeBox(colors.Violet),
+		makeBox(colors.White),
 	)
 }
