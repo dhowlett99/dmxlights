@@ -11,7 +11,7 @@ GOPATH := $(shell go env GOPATH)
 $(BUILD_FILE):
 	@echo 0 > $(BUILD_FILE)
 
-.PHONY: build bump
+.PHONY: bump
 
 bump: $(BUILD_FILE)
 	@expr $$(cat $(BUILD_FILE)) + 1 > $(BUILD_FILE)
@@ -24,14 +24,12 @@ ifeq ($(ARCH),arm64)
 	export GOARCH = arm64
 	export GOHOSTARCH = arm64
 	export MACOSX_DEPLOYMENT_TARGET = 26.0
-	export PKG_CONFIG_PATH = /opt/homebrew/lib/pkgconfig
 	export CGO_CFLAGS = -I/opt/homebrew/include
 	export CGO_LDFLAGS = -L/opt/homebrew/lib -mmacosx-version-min=26.0 -Wl,-no_warn_duplicate_libraries
 else ifeq ($(ARCH),x86_64)
 	export GOARCH = amd64
 	export GOHOSTARCH = amd64
 	export MACOSX_DEPLOYMENT_TARGET = 10.15
-	export PKG_CONFIG_PATH = /usr/local/lib/pkgconfig
 	export CGO_CFLAGS = -I/usr/local/include
 	export CGO_LDFLAGS = -L/usr/local/lib -mmacosx-version-min=10.15
 else
