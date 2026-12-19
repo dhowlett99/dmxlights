@@ -36,8 +36,8 @@ A DJ lighting controller built in Go for macOS.
 
 ### Core Dependencies
 
-* [https://github.com](https://github.com)
-* Apple CoreAudio / AudioToolbox (native macOS audio capture — no external PortAudio dependency)
+* Apple CoreMIDI & IOKit (native macOS Novation Launchpad Mini MK3 driver — zero external MIDI dependencies)
+* Apple CoreAudio / AudioToolbox (native macOS audio capture — zero external PortAudio dependency)
 * [fyne.io/fyne/v2](https://fyne.io)
 * FTDI USB-to-Serial DMX interface support (native serial port hot-plug)
 
