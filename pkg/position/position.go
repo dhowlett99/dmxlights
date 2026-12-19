@@ -13,7 +13,7 @@
 // GNU General Public License for more details.
 
 // You should have received a copy of the GNU General Public License
-// along with this program.  If not, see <http://www.gnu.org/licenses/>.
+// along with this program.  If not, see <http://gnu.org>.
 
 package position
 
@@ -43,6 +43,10 @@ func CalculatePositions(stepsIn []common.Step, sequence common.Sequence, scanner
 
 	if debug {
 		fmt.Printf("CalculatePositions Number Steps %d\n", len(stepsIn))
+	}
+
+	if len(stepsIn) == 0 {
+		return fadeColors, 0
 	}
 
 	// Apply any inverted selections from fixtureState to the RGB sequence.
@@ -78,7 +82,9 @@ func CalculatePositions(stepsIn []common.Step, sequence common.Sequence, scanner
 			for fixtureNumber := 0; fixtureNumber < sequence.NumberFixtures; fixtureNumber++ {
 				thisFixture := step.Fixtures[fixtureNumber]
 				thisFixture.Number = fixtureNumber
-				thisFixture.Enabled = sequence.FixtureState[fixtureNumber].Enabled
+				if fixtureNumber < len(sequence.FixtureState) {
+					thisFixture.Enabled = sequence.FixtureState[fixtureNumber].Enabled
+				}
 				lastFixture := lastStep.Fixtures[fixtureNumber]
 				nextFixture := nextStep.Fixtures[fixtureNumber]
 				if scanner {
@@ -88,13 +94,7 @@ func CalculatePositions(stepsIn []common.Step, sequence common.Sequence, scanner
 						sequence.Pattern.Name == "Flash" {
 						fadeColors = process.ProcessSimpleColor(stepNumber, start, end, sequence.Bounce, thisFixture.Inverted, fadeColors, &thisFixture, &lastFixture, &nextFixture, sequence, shift)
 					} else {
-						if scanner {
-							fadeColors = process.ProcessScannerColor(stepNumber, start, end, sequence.Bounce, thisFixture.Inverted, fadeColors, &thisFixture, &lastFixture, &nextFixture, sequence, shift)
-						} else {
-							fadeColors = process.ProcessRGBColor(stepNumber, start, end, sequence.Bounce, thisFixture.Inverted, fadeColors, &thisFixture, &lastFixture, &nextFixture, sequence, shift)
-							// Remember State of fixture.
-							step.Fixtures[fixtureNumber] = thisFixture
-						}
+						fadeColors = process.ProcessRGBColor(stepNumber, start, end, sequence.Bounce, thisFixture.Inverted, fadeColors, &thisFixture, &lastFixture, &nextFixture, sequence, shift)
 					}
 					// Remember State of fixture.
 					step.Fixtures[fixtureNumber] = thisFixture
@@ -103,10 +103,6 @@ func CalculatePositions(stepsIn []common.Step, sequence common.Sequence, scanner
 
 			// Done all fixtures, so not at the start any more.
 			start = false
-			// if numberFixturesInThisStep > sequence.NumberFixtures {
-			// 	sequence.NumberFixtures = numberFixturesInThisStep
-			// }
-
 			lastStep = step
 		}
 	}
@@ -142,7 +138,9 @@ func CalculatePositions(stepsIn []common.Step, sequence common.Sequence, scanner
 
 			for fixtureNumber := 0; fixtureNumber <= sequence.NumberFixtures-1; fixtureNumber++ {
 				thisFixture := step.Fixtures[fixtureNumber]
-				thisFixture.Enabled = sequence.FixtureState[fixtureNumber].Enabled
+				if fixtureNumber < len(sequence.FixtureState) {
+					thisFixture.Enabled = sequence.FixtureState[fixtureNumber].Enabled
+				}
 				thisFixture.Number = fixtureNumber
 				lastFixture := lastStep.Fixtures[fixtureNumber]
 				nextFixture := nextStep.Fixtures[fixtureNumber]
@@ -153,23 +151,13 @@ func CalculatePositions(stepsIn []common.Step, sequence common.Sequence, scanner
 						sequence.Pattern.Name == "Flash" {
 						fadeColors = process.ProcessSimpleColor(stepNumber, start, end, sequence.Bounce, thisFixture.Inverted, fadeColors, &thisFixture, &lastFixture, &nextFixture, sequence, shift)
 					} else {
-						if scanner {
-							fadeColors = process.ProcessScannerColor(stepNumber, start, end, sequence.Bounce, thisFixture.Inverted, fadeColors, &thisFixture, &lastFixture, &nextFixture, sequence, shift)
-						} else {
-							fadeColors = process.ProcessRGBColor(stepNumber, start, end, sequence.Bounce, thisFixture.Inverted, fadeColors, &thisFixture, &lastFixture, &nextFixture, sequence, shift)
-							// Remember State of fixture.
-							step.Fixtures[fixtureNumber] = thisFixture
-						}
+						fadeColors = process.ProcessRGBColor(stepNumber, start, end, sequence.Bounce, thisFixture.Inverted, fadeColors, &thisFixture, &lastFixture, &nextFixture, sequence, shift)
 					}
 					// Remember State of fixture.
 					step.Fixtures[fixtureNumber] = thisFixture
 				}
 			}
 			start = false
-			// if numberFixturesInThisStep > sequence.NumberFixtures {
-			// 	sequence.NumberFixtures = numberFixturesInThisStep
-			// }
-
 			lastStep = step
 		}
 	}
@@ -185,7 +173,9 @@ func CalculatePositions(stepsIn []common.Step, sequence common.Sequence, scanner
 			for fixtureNumber := 0; fixtureNumber < sequence.NumberFixtures; fixtureNumber++ {
 				thisFixture := step.Fixtures[fixtureNumber]
 				thisFixture.Number = fixtureNumber
-				thisFixture.Enabled = sequence.FixtureState[fixtureNumber].Enabled
+				if fixtureNumber < len(sequence.FixtureState) {
+					thisFixture.Enabled = sequence.FixtureState[fixtureNumber].Enabled
+				}
 				lastFixture := lastStep.Fixtures[fixtureNumber]
 				nextFixture := nextStep.Fixtures[fixtureNumber]
 				if scanner {
@@ -195,58 +185,28 @@ func CalculatePositions(stepsIn []common.Step, sequence common.Sequence, scanner
 						sequence.Pattern.Name == "Flash" {
 						fadeColors = process.ProcessSimpleColor(stepNumber, start, end, sequence.Bounce, thisFixture.Inverted, fadeColors, &thisFixture, &lastFixture, &nextFixture, sequence, shift)
 					} else {
-						if scanner {
-							fadeColors = process.ProcessScannerColor(stepNumber, start, end, sequence.Bounce, thisFixture.Inverted, fadeColors, &thisFixture, &lastFixture, &nextFixture, sequence, shift)
-						} else {
-							fadeColors = process.ProcessRGBColor(stepNumber, start, end, sequence.Bounce, thisFixture.Inverted, fadeColors, &thisFixture, &lastFixture, &nextFixture, sequence, shift)
-							// Remember State of fixture.
-							step.Fixtures[fixtureNumber] = thisFixture
-						}
+						fadeColors = process.ProcessRGBColor(stepNumber, start, end, sequence.Bounce, thisFixture.Inverted, fadeColors, &thisFixture, &lastFixture, &nextFixture, sequence, shift)
 					}
 					// Remember State of fixture.
 					step.Fixtures[fixtureNumber] = thisFixture
 				}
 			}
-
-			// if numberFixturesInThisStep > sequence.NumberFixtures {
-			// 	sequence.NumberFixtures = numberFixturesInThisStep
-			// }
 			lastStep = step
 		}
 	}
 
-	if debug {
-		fmt.Printf("FadeColors Fixture 0=%d ", len(fadeColors[0]))
-		fmt.Printf("FadeColors Fixture 1=%d ", len(fadeColors[1]))
-		fmt.Printf("FadeColors Fixture 2=%d ", len(fadeColors[2]))
-		fmt.Printf("FadeColors Fixture 3=%d ", len(fadeColors[3]))
-		fmt.Printf("FadeColors Fixture 4=%d ", len(fadeColors[4]))
-		fmt.Printf("FadeColors Fixture 5=%d ", len(fadeColors[5]))
-		fmt.Printf("FadeColors Fixture 6=%d ", len(fadeColors[6]))
-		fmt.Printf("FadeColors Fixture 7=%d\n", len(fadeColors[7]))
-	}
-
 	// Setup the counters for the lengths for each fixture.
 	// The number of steps is different for each fixture, depending on how
-	// many fades (tramsistions) take place in a pattern.
+	// many fades (transitions) take place in a pattern.
 	// Use the shortest for safety.
-	totalNumberOfSteps := 1000
+	totalNumberOfSteps := 0
+	found := false
 	for fixtureNumber := 0; fixtureNumber < sequence.NumberFixtures; fixtureNumber++ {
-		if sequence.FixtureState[fixtureNumber].Enabled {
-			if len(fadeColors[fixtureNumber]) != 0 && len(fadeColors[fixtureNumber]) < totalNumberOfSteps {
+		if fixtureNumber < len(sequence.FixtureState) && sequence.FixtureState[fixtureNumber].Enabled {
+			if len(fadeColors[fixtureNumber]) != 0 && (!found || len(fadeColors[fixtureNumber]) < totalNumberOfSteps) {
 				totalNumberOfSteps = len(fadeColors[fixtureNumber])
+				found = true
 			}
-		}
-	}
-
-	if debug {
-		// Print out the fixtures so far.
-		for fixture := 0; fixture < sequence.NumberFixtures; fixture++ {
-			fmt.Printf("Fixture %d\n", fixture)
-			for out := 0; out < totalNumberOfSteps; out++ {
-				fmt.Printf("%+v\n", fadeColors[fixture][out])
-			}
-			fmt.Printf("\n")
 		}
 	}
 
@@ -261,7 +221,7 @@ func AssemblePositions(fadeColors map[int][]common.FixtureBuffer, numberFixtures
 
 	positionsOut := make(map[int]common.Position)
 	lampOn := make(map[int]bool)
-	// Athough this looks odd, we need a seperate flag for lamp off
+	// Although this looks odd, we need a separate flag for lamp off
 	// to make sure we apply the off message exactly once and not optimise it away
 	// as this leaves a light on at the end of a sequence.
 	lampOff := make(map[int]bool)
@@ -281,14 +241,14 @@ func AssemblePositions(fadeColors map[int][]common.FixtureBuffer, numberFixtures
 
 		for fixtureNumber := 0; fixtureNumber < numberFixtures; fixtureNumber++ {
 
-			if !fixtureState[fixtureNumber].Enabled {
+			if fixtureNumber >= len(fixtureState) || !fixtureState[fixtureNumber].Enabled {
 				continue
 			}
 
 			newFixture := common.Fixture{}
 			newColor := color.RGBA{}
-			lenghtOfSteps := len(fadeColors[fixtureNumber])
-			if step < lenghtOfSteps {
+			lengthOfSteps := len(fadeColors[fixtureNumber])
+			if step < lengthOfSteps {
 
 				// We've found a color.
 				if fadeColors[fixtureNumber][step].Color.R > 0 || fadeColors[fixtureNumber][step].Color.G > 0 || fadeColors[fixtureNumber][step].Color.B > 0 {
@@ -335,14 +295,12 @@ func AssemblePositions(fadeColors map[int][]common.FixtureBuffer, numberFixtures
 				}
 			}
 		}
-
 		// Only add a position if there are some enabled scanners in the fixture list.
 		if len(newPosition.Fixtures) != 0 {
 			positionsOut[newStep] = newPosition
 			newStep++
 		}
 	}
-
 	if debug {
 		for positionNumber := 0; positionNumber < len(positionsOut); positionNumber++ {
 			position := positionsOut[positionNumber]
@@ -352,54 +310,46 @@ func AssemblePositions(fadeColors map[int][]common.FixtureBuffer, numberFixtures
 			}
 		}
 	}
-
 	return positionsOut, len(positionsOut)
 }
-
 func invertRGBColorsInSteps(steps []common.Step, numberFixtures int, colorsIn []color.RGBA, fixtureState []common.FixtureState) []common.Step {
-
 	var insertColor int
 	numberColors := len(colorsIn)
 	var stepsOut []common.Step
-
 	for _, step := range steps {
-
 		newStep := common.Step{}
-
 		newFixtures := make(map[int]common.Fixture)
-
 		newStep.Fixtures = newFixtures
 		newStep.KeyStep = step.KeyStep
 		newStep.StepNumber = step.StepNumber
-
 		insertColor = numberColors - 1
 		// Step through the map
 		for fixtureNumber := 0; fixtureNumber < numberFixtures; fixtureNumber++ {
-
 			fixture := step.Fixtures[fixtureNumber]
-
 			newFixture := common.Fixture{}
 			newFixture.MasterDimmer = fixture.MasterDimmer
 			newFixture.Enabled = true
-
-			if fixtureState[fixtureNumber].RGBInverted {
+			if fixtureNumber < len(fixtureState) && fixtureState[fixtureNumber].RGBInverted {
 				if hasColor(fixture.Color) {
 					// insert a black.
 					newFixture.Color = colors.Black
 					newFixture.BaseColor = colors.Black
 					newFixture.ScannerColor = colors.Black
-				} else {
+				} else if numberColors > 0 {
 					// its a blank space so insert first color.
 					newFixture.MasterDimmer = fixture.MasterDimmer
 					newFixture.Color = colorsIn[insertColor]
 					newFixture.Color.A = 255
 					newFixture.BaseColor = colors.Black
 					newFixture.ScannerColor = colors.Black
-
 					insertColor--
 					if insertColor < 0 {
 						insertColor = numberColors - 1
 					}
+				} else {
+					newFixture.Color = colors.Black
+					newFixture.BaseColor = colors.Black
+					newFixture.ScannerColor = colors.Black
 				}
 				newFixture.Inverted = true
 				newStep.Fixtures[fixtureNumber] = newFixture
@@ -409,20 +359,12 @@ func invertRGBColorsInSteps(steps []common.Step, numberFixtures int, colorsIn []
 				newStep.Fixtures[fixtureNumber] = fixture
 			}
 		}
-
 		stepsOut = append(stepsOut, newStep)
 	}
-
 	return stepsOut
 }
-
 func hasColor(color color.RGBA) bool {
-
-	if color.R > 0 || color.G > 0 || color.B > 0 {
-		return true
-	} else {
-		return false
-	}
+	return color.R > 0 || color.G > 0 || color.B > 0
 }
 
 // ApplyFixtureState - Apply the state of the fixtures to the pattern, fixture disabling works by disabling the
@@ -430,49 +372,41 @@ func hasColor(color color.RGBA) bool {
 // catch steps that have more than one fixture alight in any one step.
 // So make sure you also turn off the fixture in the fixture receiver.
 func ApplyFixtureState(patternIn common.Pattern, scannerState []common.FixtureState) common.Pattern {
-
 	generatedSteps := patternIn.Steps
-
 	var patternOut common.Pattern
-
 	patternOut.Name = patternIn.Name
 	patternOut.Label = patternIn.Label
 	patternOut.Steps = []common.Step{}
-
 	if debug {
 		for fixture := 0; fixture < len(scannerState); fixture++ {
 			fmt.Printf("ApplyFixtureState: Fixture:%d State %t\n", fixture, scannerState[fixture].Enabled)
 		}
 	}
-
 	for _, step := range generatedSteps {
-
 		newStep := step
 		newStep.Fixtures = make(map[int]common.Fixture)
 		hasColors := make(map[int]bool)
 		for fixtureNumber, fixture := range step.Fixtures {
 			newFixture := common.Fixture{}
-			newFixture.Enabled = scannerState[fixtureNumber].Enabled
+			if fixtureNumber < len(scannerState) {
+				newFixture.Enabled = scannerState[fixtureNumber].Enabled
+			}
 			newFixture.MasterDimmer = 255
 			newFixture.Shutter = fixture.Shutter
 			newFixture.Color = fixture.Color
-
 			if fixture.Color.R > 0 || fixture.Color.G > 0 || fixture.Color.B > 0 {
 				hasColors[fixtureNumber] = true
 			} else {
 				hasColors[fixtureNumber] = false
 			}
-
 			newStep.Fixtures[fixtureNumber] = newFixture
 		}
-
 		if debug {
 			fmt.Printf("Fixtures \n")
 			for fixture := 0; fixture < len(newStep.Fixtures); fixture++ {
 				fmt.Printf("Fixture %d Enabled %t Colors %+v\n", fixture, newStep.Fixtures[fixture].Enabled, newStep.Fixtures[fixture].Color)
 			}
 		}
-
 		for fixtureNumber, fixture := range newStep.Fixtures {
 			// Don't add steps with no enabled fixtures.
 			if hasColors[fixtureNumber] && fixture.Enabled {
@@ -485,7 +419,6 @@ func ApplyFixtureState(patternIn common.Pattern, scannerState []common.FixtureSt
 			patternOut.Steps = append(patternOut.Steps, newStep)
 		}
 	}
-
 	if debug {
 		for _, step := range patternOut.Steps {
 			fmt.Printf("Fixtures \n")
@@ -494,7 +427,5 @@ func ApplyFixtureState(patternIn common.Pattern, scannerState []common.FixtureSt
 			}
 		}
 	}
-
 	return patternOut
-
 }
