@@ -18,8 +18,7 @@ Built and tested on **macOS Tahoe 26.6.2 (build 25G83)** on **MacBook Air M5 (`a
 * **Native macOS Serial Multi-OpenDMX Driver (`pkg/dmx`):** Replaced `libusb` (`oliread/usbdmx`) with a native macOS `termios`/`ioctl` driver using Apple's FTDI Virtual COM Port driver (`/dev/cu.usbserial-*`) at `250,000` baud (8N2) with hardware `BREAK`/`MAB` timing, removing `kextunload` steps.
 * **Automatic Discovery & Hot-Plug Watcher:** Auto-binds FTDI interfaces to Universe 1 and Universe 2 on startup and reconnects adapters plugged in mid-show.
 * **Non-Blocking Disconnect Recovery:** Uses `O_NONBLOCK` and `TIOCFLUSH` so unplugging a DMX adapter never stalls the UI or audio trigger engine.
-* **Native macOS CoreMIDI Launchpad Driver New self-contained CoreMIDI/IOKit cgo bridge featuring single-frame SysEx transmission (`WriteSysEx`), 16-LED batch pacing to prevent USB-MIDI buffer overruns, `0xB0` Control Change button support, and instant `MIDINotification` hot-plug detection.
-* **Launchpad Hot-Plug & Throttle Protection:** Reconnects the Novation Launchpad Mini Mk3 automatically and prevents MIDI buffer overruns.
+* **Native macOS CoreMIDI Launchpad Driver Implemented a self-contained CoreMIDI/IOKit cgo bridge featuring serialized single-frame `MIDISendSysex` transmission (`WriteSysEx`), 16-LED batch pacing to prevent USB-MIDI buffer overruns, `0xB0` Control Change button support, and instant `MIDINotification` hot-plug detection.
 * **Native macOS CoreAudio Migration (`pkg/sound`):** Replaced PortAudio (`gordonklaus/portaudio`) with a self-contained Apple CoreAudio / AudioToolbox (`AudioQueue`) implementation, removing external Homebrew dependencies and adding Automatic Gain Control (AGC) peak-bucket fixes and unit/integration tests.
 
 ### Fixture Patching, UI & Playback Improvements
@@ -27,11 +26,12 @@ Built and tested on **macOS Tahoe 26.6.2 (build 25G83)** on **MacBook Air M5 (`a
 * **Per-Fixture Universe Addressing:** Fixtures support an optional `universe` field (`1` or `2`, defaulting to `1` for v3.x compatibility) alongside standard `1–512` channel addresses.
 * **Save & Recall Fixture Templates:** Save and load reusable fixture channel configurations by name.
 * **Fixture List Window & Scrollable Channel Editor:** Moved the Fixture List to a dedicated resizable window with a **Uni** (`1`/`2`) selector and pinned action buttons (`Load Fixture`, `Save Fixture`, `Cancel`, `OK`) in **Edit Channel Config**.
+* **GUI & Launchpad Long-Press Parity (`desktop.Mouseable`):** Implemented `MouseDown` and `MouseUp` on the top-left GUI button (`Clear` / `Tilt`) so a short click adjusts scanner Tilt and a 1-second hold triggers Clear—matching the physical Launchpad even when operating GUI-only.
 * **Dialog Focus & Keyboard Shortcuts:** Added `HighImportance` primary button highlighting, dropdown focus tracking, and **`Return`/`Enter`** (Save/OK) plus **`Escape`** (Cancel) shortcuts across editors and the Settings modal.
 * **Settings Dialog & Universe Management:** Added live connection status for Universe 1 and Universe 2, zero-flicker in-memory universe swapping, and clean audio device switching.
 * **Multi-Fixture & Sequence Stability:** Improved `MultiFixtureDevice` RGB cell detection (`Red1..Red8`) and dynamically sized per-fixture state buffers for groups with more than 8 fixtures.
 * **Playback & Control Bug Fixes:**
-  * Updated UI callbacks to Fyne `v2.8.2` (`fyne.Do`) and removed nested `fyne.Do` calls in button/color updates.
+  * Updated UI callbacks to Fyne `v2.8.2` (`fyne.Do`) and removed nested `fyne.Do` calls in button and color updates.
   * Fixed `stepClearFixture` defaulting `SequenceNumber` to `0`, preventing one sequence from clearing another sequence's static scene, GUI buttons, and Launchpad LEDs when starting or stopping.
   * Fixed `clearFixture`, `HandleSelect`, and `removeColorPicker` so the hidden chaser sequence (row 4) and switch sequence (row 3) never overwrite preset or switch labels and LEDs.
   * Hardened `pkg/pattern` (DMX `0..255` clamping, scan size stepping, and `CircleGenerator` precision) and `pkg/position` (slice bounds guards and all-disabled sequence step handling).

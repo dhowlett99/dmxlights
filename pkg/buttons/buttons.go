@@ -224,20 +224,9 @@ func ProcessButtons(X int, Y int,
 		return
 	}
 
-	// C L E A R  - clear all from the GUI.
-	if X == 0 && Y == -1 && this.GUI {
-
-		if debug {
-			fmt.Printf("GUI Clear Pressed X:%d Y:%d\n", X, Y)
-		}
-
-		Clear(this, sequences, fixturesConfig, commandChannels, eventsForLaunchpad, guiButtons, updateChannels)
-		return
-	}
-
 	// S E L E C T   C L E A R  - Start the timer, waiting for a long press to clear all.
 	// Because a short press in scanner mode shifts the scanners up.
-	if X == 0 && Y == -1 && !this.GUI && sequences[this.SelectedSequence].Type == "scanner" {
+	if X == 0 && Y == -1 && sequences[this.SelectedSequence].Type == "scanner" {
 
 		if debug {
 			fmt.Printf("Clear Pressed Start Timer X:%d Y:%d\n", X, Y)
@@ -249,7 +238,7 @@ func ProcessButtons(X int, Y int,
 	}
 
 	// S E L E C T   C L E A R -  Clear all if we're not in the scanner mode.
-	if X == 0 && Y == -1 && !this.GUI && sequences[this.SelectedSequence].Type != "scanner" {
+	if X == 0 && Y == -1 && sequences[this.SelectedSequence].Type != "scanner" {
 		if debug {
 			fmt.Printf("Clear All If We're Not in Scanner Mode X:%d Y:%d\n", X, Y)
 		}
@@ -259,7 +248,7 @@ func ProcessButtons(X int, Y int,
 	}
 
 	// S E L E C T   C L E A R  - We have a long press.
-	if X == 100 && Y == -1 && !this.GUI && sequences[this.SelectedSequence].Type == "scanner" {
+	if X == 100 && Y == -1 && sequences[this.SelectedSequence].Type == "scanner" {
 
 		if debug {
 			fmt.Printf("Clear Pressed Long Press X:%d Y:%d\n", X, Y)
@@ -267,10 +256,8 @@ func ProcessButtons(X int, Y int,
 
 		// Remove the off button offset.
 		X = X - 100
-		// Stop the timer for this preset.
-		elapsed := time.Since(*this.ButtonTimer)
 		// If the timer is longer than 1 seconds then we have a long press.
-		if elapsed > 1*time.Second {
+		if this.ButtonTimer != nil && time.Since(*this.ButtonTimer) > 1*time.Second {
 			Clear(this, sequences, fixturesConfig, commandChannels, eventsForLaunchpad, guiButtons, updateChannels)
 		} else {
 			// S E L E C T   S C A N N E R  P O S I T I O N  U P  A R R O W

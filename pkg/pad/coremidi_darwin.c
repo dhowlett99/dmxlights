@@ -29,7 +29,6 @@ static pthread_mutex_t gMidiLock = PTHREAD_MUTEX_INITIALIZER;
 typedef struct {
 	MIDISysexSendRequest req;
 	unsigned char *buf;
-	volatile int done;
 } SysexContext;
 
 static void sysexCompletionProc(MIDISysexSendRequest *request) {
@@ -189,33 +188,37 @@ void closeLaunchpadEndpoints(MIDIEndpointRef src) {
 	pthread_mutex_unlock(&gMidiLock);
 }
 
-// Sends a complete SysEx buffer synchronously through gOutPort via MIDISend.
-// Returns 0 on success.
 int sendCoreMIDISysex(MIDIEndpointRef dest, const unsigned char *data, int length) {
-	if (gOutPort == 0 || dest == 0 || data == NULL || length <= 0) {
+	if (dest == 0 || data == NULL || length <= 0) {
 		return -1;
 	}
 
-	// Allocate enough stack/heap space for MIDIPacketList header + SysEx payload.
-	size_t bufSize = sizeof(MIDIPacketList) + (size_t)length + 64;
-	MIDIPacketList *pktList = (MIDIPacketList *)malloc(bufSize);
-	if (pktList == NULL) {
+	SysexContext *ctx = (SysexContext *)calloc(1, sizeof(SysexContext));
+	if (ctx == NULL) {
 		return -1;
 	}
-
-	MIDIPacket *pkt = MIDIPacketListInit(pktList);
-	pkt = MIDIPacketListAdd(pktList, bufSize, pkt, 0, (ByteCount)length, data);
-	if (pkt == NULL) {
-		free(pktList);
+	ctx->buf = (unsigned char *)malloc((size_t)length);
+	if (ctx->buf == NULL) {
+		free(ctx);
 		return -1;
 	}
+	memcpy(ctx->buf, data, (size_t)length);
 
-	OSStatus status = MIDISend(gOutPort, dest, pktList);
-	free(pktList);
+	ctx->req.destination = dest;
+	ctx->req.data = ctx->buf;
+	ctx->req.bytesToSend = (UInt32)length;
+	ctx->req.complete = 0;
+	ctx->req.completionProc = sysexCompletionProc;
+	ctx->req.completionRefCon = ctx;
+
+	OSStatus status = MIDISendSysex(&ctx->req);
 	if (status != noErr) {
+		free(ctx->buf);
+		free(ctx);
 		return (int)status;
 	}
 
+	usleep(500);
 	return 0;
 }
 

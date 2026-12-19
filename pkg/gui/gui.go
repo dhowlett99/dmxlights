@@ -31,6 +31,7 @@ import (
 	"fyne.io/fyne/v2/canvas"
 	"fyne.io/fyne/v2/container"
 	"fyne.io/fyne/v2/dialog"
+	"fyne.io/fyne/v2/driver/desktop"
 	"fyne.io/fyne/v2/layout"
 	"fyne.io/fyne/v2/storage"
 	"fyne.io/fyne/v2/theme"
@@ -479,10 +480,24 @@ func (panel *MyPanel) PopupNotFoundMessage(myWindow fyne.Window, dmxInterface De
 // So we extend the button wiget to have a null MouseIn func.
 type noHoverButton struct {
 	widget.Button
+	onMouseDown func()
+	onMouseUp   func()
 }
 
 // A null MouseIn func.
 func (nhb *noHoverButton) MouseIn() {}
+
+func (nhb *noHoverButton) MouseDown(ev *desktop.MouseEvent) {
+	if ev.Button == desktop.MouseButtonPrimary && nhb.onMouseDown != nil {
+		nhb.onMouseDown()
+	}
+}
+
+func (nhb *noHoverButton) MouseUp(ev *desktop.MouseEvent) {
+	if ev.Button == desktop.MouseButtonPrimary && nhb.onMouseUp != nil {
+		nhb.onMouseUp()
+	}
+}
 
 // A exteneded button functon with no hover affect.
 func newNoHoverButton(label string, tapped func()) *noHoverButton {
@@ -594,6 +609,19 @@ func (panel *MyPanel) GenerateRow(myWindow fyne.Window, rowNumber int,
 
 			skipPopup = false
 		})
+
+		if X == 0 && Y == 0 {
+			button.button.OnTapped = nil
+			button.button.onMouseDown = func() {
+				this.GUI = true
+				buttons.ProcessButtons(0, -1, sequences, this, eventsForLaunchpad, guiButtons, dmxController, fixturesConfig, commandChannels, replyChannels, updateChannels)
+			}
+			button.button.onMouseUp = func() {
+				this.GUI = true
+				buttons.ProcessButtons(100, -1, sequences, this, eventsForLaunchpad, guiButtons, dmxController, fixturesConfig, commandChannels, replyChannels, updateChannels)
+			}
+		}
+
 		if X == 8 && Y == 0 {
 			button := widget.NewButton("DMXLIGI", func() {
 				fixturePanel, err := editor.NewFixturePanel(this, sequences, myWindow, groupConfig, fixturesConfig, eventsForLaunchpad, guiButtons, commandChannels, SwitchOverrides)
