@@ -223,6 +223,13 @@ func ShowRGBColorPicker(currentColors []color.RGBA, availableColors []common.Sta
 		fmt.Printf("Color Picker - Show Color Selection Buttons\n")
 	}
 
+	// Clear any sequence/function/switch icons across the 4x8 color picker grid.
+	for y := 0; y < 4; y++ {
+		for x := 0; x < 8; x++ {
+			common.SetButtonIcons(x, y, nil, guiButtons)
+		}
+	}
+
 	common.HideSequence(0, commandChannels)
 	common.HideSequence(1, commandChannels)
 	common.HideSequence(1, commandChannels)

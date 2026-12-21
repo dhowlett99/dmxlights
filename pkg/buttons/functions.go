@@ -41,6 +41,11 @@ func ShowFunctionButtons(this *CurrentState, eventsForLauchpad chan common.ALigh
 		if debug {
 			fmt.Printf("ShowFunctionButtons: function %s state %t state2 %t\n", function.Name, function.State, function.State2)
 		}
+
+		// Set function button icons.
+		seqType := this.SequenceType[this.TargetSequence]
+		common.SetButtonIcon(index, this.DisplaySequence, functionIconName(index, function, seqType), guiButtons)
+
 		name, _ := strconv.Atoi(function.Name)
 		if !function.State && !function.State2 && this.SelectedMode[this.DisplaySequence] != CHASER_FUNCTION { // Cyan
 			common.LightLamp(common.Button{X: index, Y: this.DisplaySequence}, colors.Cyan, common.MAX_DMX_BRIGHTNESS, eventsForLauchpad, guiButtons)
@@ -837,5 +842,40 @@ func processFunctions(sequences []*common.Sequence, X int, Y int, this *CurrentS
 
 		ShowFunctionButtons(this, eventsForLaunchpad, guiButtons)
 		return
+	}
+}
+
+func functionIconName(index int, function common.Function, seqType string) string {
+	switch index {
+	case common.Function1_Pattern:
+		return "Func Pattern"
+	case common.Function2_Auto_Color:
+		return "Func Auto Color"
+	case common.Function3_Auto_Pattern:
+		return "Func Auto Pattern"
+	case common.Function4_Bounce:
+		if function.State && !function.State2 {
+			return "Func Bounce"
+		}
+		if !function.State && function.State2 {
+			return "Func Reverse"
+		}
+		return "Func Forward"
+	case common.Function5_Color:
+		return "Func Color"
+	case common.Function6_Static_Gobo:
+		if seqType == "scanner" {
+			return "Func Gobo"
+		}
+		return "Func Static"
+	case common.Function7_Invert_Chase:
+		if seqType == "scanner" {
+			return "Func Shutter Chaser"
+		}
+		return "Func Invert"
+	case common.Function8_Music_Trigger:
+		return "Func Music"
+	default:
+		return ""
 	}
 }

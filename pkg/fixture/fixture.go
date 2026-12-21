@@ -349,7 +349,7 @@ func AllFixturesOff(sequences []*common.Sequence, eventsForLaunchpad chan common
 			for x := 0; x < 8; x++ {
 				common.LightLamp(common.Button{X: x, Y: y}, colors.Black, common.MAX_DMX_BRIGHTNESS, eventsForLaunchpad, guiButtons)
 				MapFixtures(false, false, false, y, x, colors.Black, colors.Black, 0, 0, 0, 0, 0, 0, 0, 0, fixturesConfig, true, 0, 0, 0, false, 0, dmxController, dmxInterfacePresent)
-				common.LabelButton(x, y, "", guiButtons)
+				//common.LabelButton(x, y, "", guiButtons)
 			}
 		}
 	}
@@ -637,20 +637,11 @@ func CountSubFixtures(f Fixture) int {
 	return 1
 }
 
-// RefreshSequenceIcons updates the GUI sequence and switch grid buttons with up to 4 fixture icons
-// and combined labels for all fixtures assigned to the same Group and Number (spreading MultiFixtureDevice cells across columns).
-func RefreshSequenceIcons(fixturesConfig *Fixtures, guiButtons chan common.ALight) {
-	if fixturesConfig == nil || guiButtons == nil {
+// RefreshSequenceRowIcons updates a single sequence row (0..2) or switch row (3)
+// with up to 4 fixture icons and combined labels for all fixtures in that row.
+func RefreshSequenceRowIcons(seqRow int, fixturesConfig *Fixtures, guiButtons chan common.ALight) {
+	if fixturesConfig == nil || guiButtons == nil || seqRow < 0 || seqRow >= 4 {
 		return
-	}
-	// Clear existing sequence (Y=0..2) and switch (Y=3) row icons, plus sequence labels (Y=0..2).
-	for y := 0; y < 4; y++ {
-		for x := 0; x < 8; x++ {
-			common.SetButtonIcons(x, y, nil, guiButtons)
-			if y < 3 {
-				common.LabelButton(x, y, "", guiButtons)
-			}
-		}
 	}
 
 	// Index icons by both Name and Label so switches using UseFixture inherit them cleanly.
@@ -666,17 +657,20 @@ func RefreshSequenceIcons(fixturesConfig *Fixtures, guiButtons chan common.ALigh
 		}
 	}
 
-	type cellKey struct{ row, col int }
-	cellIcons := make(map[cellKey][]string)
-	cellLabels := make(map[cellKey][]string)
+	colIcons := make([][]string, 8)
+	colLabels := make([][]string, 8)
 
 	for _, f := range fixturesConfig.Fixtures {
-		seqRow := f.Group - 1
+		row := f.Group - 1
 		if f.Type == "switch" {
-			seqRow = 3 // Switch row is always Launchpad Y=3 (GUI Y=4).
+			row = 3 // Switch row is always Launchpad Y=3 (GUI Y=4).
 		}
+		if row != seqRow {
+			continue
+		}
+
 		startCol := f.Number - 1
-		if seqRow < 0 || seqRow >= 4 || startCol < 0 || startCol >= 8 {
+		if startCol < 0 || startCol >= 8 {
 			continue
 		}
 
@@ -700,24 +694,34 @@ func RefreshSequenceIcons(fixturesConfig *Fixtures, guiButtons chan common.ALigh
 			if col >= 8 {
 				break
 			}
-			k := cellKey{seqRow, col}
-			if iconName != "" && iconName != "None" && len(cellIcons[k]) < 4 {
-				cellIcons[k] = append(cellIcons[k], iconName)
+			if iconName != "" && iconName != "None" && len(colIcons[col]) < 4 {
+				colIcons[col] = append(colIcons[col], iconName)
 			}
 			if seqRow < 3 && f.Type != "switch" && baseLbl != "" {
 				cellLbl := baseLbl
 				if subCount > 1 {
 					cellLbl = fmt.Sprintf("%s.%d", baseLbl, sub+1)
 				}
-				cellLabels[k] = append(cellLabels[k], cellLbl)
+				colLabels[col] = append(colLabels[col], cellLbl)
 			}
 		}
 	}
 
-	for k, iconList := range cellIcons {
-		common.SetButtonIcons(k.col, k.row, iconList, guiButtons)
+	for col := 0; col < 8; col++ {
+		common.SetButtonIcons(col, seqRow, colIcons[col], guiButtons)
+		if seqRow < 3 {
+			common.LabelButton(col, seqRow, strings.Join(colLabels[col], " "), guiButtons)
+		}
 	}
-	for k, labelList := range cellLabels {
-		common.LabelButton(k.col, k.row, strings.Join(labelList, " "), guiButtons)
+
+}
+
+// RefreshSequenceIcons updates the GUI sequence (0..2) and switch (3) grid buttons with fixture icons and labels.
+func RefreshSequenceIcons(fixturesConfig *Fixtures, guiButtons chan common.ALight) {
+	if fixturesConfig == nil || guiButtons == nil {
+		return
+	}
+	for y := 0; y < 4; y++ {
+		RefreshSequenceRowIcons(y, fixturesConfig, guiButtons)
 	}
 }

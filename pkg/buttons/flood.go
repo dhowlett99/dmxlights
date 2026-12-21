@@ -22,6 +22,7 @@ import (
 
 	"github.com/dhowlett99/dmxlights/pkg/colors"
 	"github.com/dhowlett99/dmxlights/pkg/common"
+	"github.com/dhowlett99/dmxlights/pkg/fixture"
 	"github.com/dhowlett99/dmxlights/pkg/labels"
 	"github.com/dhowlett99/dmxlights/pkg/presets"
 )
@@ -154,6 +155,15 @@ func toggleFlood(sequences []*common.Sequence, X int, Y int, this *CurrentState,
 			presets.RefreshPresets(eventsForLaunchpad, guiButtons, this.PresetsStore)
 		}
 		FloodOff(len(sequences), this, commandChannels, eventsForLaunchpad, guiButtons)
+
+		// Restore fixture icons and labels on sequence rows (preserving any row currently in Function or Status mode).
+		for seqRow := 0; seqRow < 3; seqRow++ {
+			mode := this.SelectedMode[seqRow]
+			if mode != FUNCTION && mode != CHASER_FUNCTION && mode != STATUS {
+				fixture.RefreshSequenceRowIcons(seqRow, this.FixturesConfig, guiButtons)
+			}
+		}
+
 		return
 	}
 }

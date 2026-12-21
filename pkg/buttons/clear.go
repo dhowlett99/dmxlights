@@ -159,6 +159,14 @@ func FullClear(this *CurrentState, sequences []*common.Sequence, fixturesConfig 
 	if this.Flood {
 		this.Flood = false
 		FloodOff(len(sequences), this, commandChannels, eventsForLaunchpad, guiButtons)
+
+		// Restore fixture icons and labels on sequence rows (preserving any row currently in Function or Status mode).
+		for seqRow := 0; seqRow < 3; seqRow++ {
+			mode := this.SelectedMode[seqRow]
+			if mode != FUNCTION && mode != CHASER_FUNCTION && mode != STATUS {
+				fixture.RefreshSequenceRowIcons(seqRow, this.FixturesConfig, guiButtons)
+			}
+		}
 	}
 
 	// Turn off the strobe light.
@@ -273,4 +281,6 @@ func FullClear(this *CurrentState, sequences []*common.Sequence, fixturesConfig 
 	this.LastSelectedSwitch = common.NOT_SELECTED
 	HandleSelect(sequences, this, eventsForLaunchpad, commandChannels, guiButtons)
 
+	// Restore fixture icons and labels across sequences and switches.
+	fixture.RefreshSequenceIcons(fixturesConfig, guiButtons)
 }

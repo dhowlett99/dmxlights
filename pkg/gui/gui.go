@@ -56,6 +56,8 @@ type Button struct {
 	iconRow   *fyne.Container
 	labelBox  *fyne.Container
 	container *fyne.Container
+	rawLabel  string
+	iconNames []string
 }
 
 type MyPanel struct {
@@ -73,11 +75,14 @@ type MyPanel struct {
 	BlueLabel        *widget.Button // Used for Pan as well.
 	SensitivityLabel *widget.Button
 	MasterLabel      *widget.Button
+	mu               *sync.Mutex
 }
 
 func NewPanel() MyPanel {
 
 	panel := MyPanel{}
+
+	panel.mu = &sync.Mutex{}
 
 	empty := Button{}
 
@@ -100,16 +105,29 @@ func NewPanel() MyPanel {
 }
 
 func (panel *MyPanel) LabelRightHandButtons() {
-	panel.UpdateButtonLabel(8, 1, ">")
-	panel.UpdateButtonLabel(8, 2, ">")
-	panel.UpdateButtonLabel(8, 3, ">")
-
-	panel.UpdateButtonLabel(8, 4, "FLOOD")
-	panel.UpdateButtonLabel(8, 5, "SAVE")
-	panel.UpdateButtonLabel(8, 6, "START STOP")
-	panel.UpdateButtonLabel(8, 7, "STROBE")
-
-	panel.UpdateButtonLabel(8, 8, "BLACK OUT")
+	labels := map[int]string{
+		1: ">",
+		2: ">",
+		3: ">",
+		4: "FLOOD",
+		5: "SAVE",
+		6: "START STOP",
+		7: "STROBE",
+		8: "BLACK OUT",
+	}
+	fyne.Do(func() {
+		for y, text := range labels {
+			if panel.Buttons[8][y].button != nil {
+				panel.Buttons[8][y].button.rawLabel = text
+			}
+			if panel.mu != nil {
+				panel.mu.Lock()
+				panel.Buttons[8][y].rawLabel = text
+				panel.mu.Unlock()
+			}
+			panel.renderButtonText(8, y, text)
+		}
+	})
 }
 
 func (panel *MyPanel) ListenAndSendToGUI(guiButtons chan common.ALight, GuiFlashButtons [][]common.ALight) {
@@ -307,7 +325,7 @@ func (panel *MyPanel) UpdateButtonColor(alight common.ALight, GuiFlashButtons []
 				panel.Buttons[x][y].rectangle.Refresh()
 			}
 			if panel.Buttons[x][y].button != nil {
-				panel.renderButtonText(x, y, panel.Buttons[x][y].button.rawLabel)
+				panel.renderButtonText(x, y, panel.Buttons[x][y].rawLabel)
 			}
 			if panel.Buttons[x][y].container != nil {
 				panel.Buttons[x][y].container.Refresh()
@@ -338,7 +356,7 @@ func (panel *MyPanel) UpdateButtonColor(alight common.ALight, GuiFlashButtons []
 						panel.Buttons[x][y].rectangle.Refresh()
 					}
 					if panel.Buttons[x][y].button != nil {
-						panel.renderButtonText(x, y, panel.Buttons[x][y].button.rawLabel)
+						panel.renderButtonText(x, y, panel.Buttons[x][y].rawLabel)
 					}
 					if panel.Buttons[x][y].container != nil {
 						panel.Buttons[x][y].container.Refresh()
@@ -360,7 +378,7 @@ func (panel *MyPanel) UpdateButtonColor(alight common.ALight, GuiFlashButtons []
 						panel.Buttons[x][y].rectangle.Refresh()
 					}
 					if panel.Buttons[x][y].button != nil {
-						panel.renderButtonText(x, y, panel.Buttons[x][y].button.rawLabel)
+						panel.renderButtonText(x, y, panel.Buttons[x][y].rawLabel)
 					}
 					if panel.Buttons[x][y].container != nil {
 						panel.Buttons[x][y].container.Refresh()
@@ -459,17 +477,13 @@ func (panel *MyPanel) renderButtonText(X, Y int, rawLabel string) {
 	box.Refresh()
 }
 
-func (panel *MyPanel) UpdateButtonLabel(X int, Y int, label string) {
-	fyne.Do(func() {
-		if panel.Buttons[X][Y].button != nil {
-			panel.Buttons[X][Y].button.rawLabel = label
-			panel.renderButtonText(X, Y, label)
-		}
-	})
-}
+func (panel *MyPanel) refreshButtonVisuals(X, Y int) {
+	panel.mu.Lock()
+	rawLabel := panel.Buttons[X][Y].rawLabel
+	iconNames := append([]string(nil), panel.Buttons[X][Y].iconNames...)
+	panel.mu.Unlock()
 
-func (panel *MyPanel) UpdateButtonIcons(X int, Y int, iconNames []string) {
-	// Filter to valid icon resources (up to 4).
+	// 1. Update icons.
 	var validResources []fyne.Resource
 	for _, name := range iconNames {
 		if res := icons.GetFixtureIcon(name); res != nil {
@@ -480,13 +494,8 @@ func (panel *MyPanel) UpdateButtonIcons(X int, Y int, iconNames []string) {
 		}
 	}
 
-	fyne.Do(func() {
-		row := panel.Buttons[X][Y].iconRow
-		if row == nil {
-			return
-		}
-
-		// Choose icon size based on exact slot count (1, 2, 3, or 4).
+	row := panel.Buttons[X][Y].iconRow
+	if row != nil {
 		var iconSize fyne.Size
 		switch len(validResources) {
 		case 1:
@@ -498,8 +507,6 @@ func (panel *MyPanel) UpdateButtonIcons(X int, Y int, iconNames []string) {
 		case 4:
 			iconSize = fyne.NewSize(16, 16)
 		}
-
-		// Build only the exact number of slots needed.
 		objs := make([]fyne.CanvasObject, 0, len(validResources))
 		for _, res := range validResources {
 			img := canvas.NewImageFromResource(res)
@@ -507,16 +514,35 @@ func (panel *MyPanel) UpdateButtonIcons(X int, Y int, iconNames []string) {
 			img.SetMinSize(iconSize)
 			objs = append(objs, img)
 		}
-
 		row.Objects = objs
 		row.Refresh()
+	}
 
-		if panel.Buttons[X][Y].button != nil {
-			panel.renderButtonText(X, Y, panel.Buttons[X][Y].button.rawLabel)
-		}
-		if panel.Buttons[X][Y].container != nil {
-			panel.Buttons[X][Y].container.Refresh()
-		}
+	// 2. Update text using the latest stored rawLabel & icon count.
+	panel.renderButtonText(X, Y, rawLabel)
+
+	if panel.Buttons[X][Y].container != nil {
+		panel.Buttons[X][Y].container.Refresh()
+	}
+}
+
+func (panel *MyPanel) UpdateButtonLabel(X int, Y int, label string) {
+	panel.mu.Lock()
+	panel.Buttons[X][Y].rawLabel = label
+	panel.mu.Unlock()
+
+	fyne.Do(func() {
+		panel.refreshButtonVisuals(X, Y)
+	})
+}
+
+func (panel *MyPanel) UpdateButtonIcons(X int, Y int, iconNames []string) {
+	panel.mu.Lock()
+	panel.Buttons[X][Y].iconNames = append([]string(nil), iconNames...)
+	panel.mu.Unlock()
+
+	fyne.Do(func() {
+		panel.refreshButtonVisuals(X, Y)
 	})
 }
 

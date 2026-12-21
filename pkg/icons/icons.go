@@ -24,6 +24,80 @@ var FixtureIconNames = []string{
 	"Smoke / Hazer",
 }
 
+var functionIconResources = map[string]fyne.Resource{
+	"Func Pattern": fyne.NewStaticResource("func_pattern.svg", []byte(`<svg xmlns="http://w3.org" viewBox="0 0 64 64">
+  <rect x="10" y="10" width="18" height="18" rx="3" fill="#FF5252" stroke="#111111" stroke-width="2"/>
+  <rect x="36" y="10" width="18" height="18" rx="3" fill="#FFD740" stroke="#111111" stroke-width="2"/>
+  <rect x="10" y="36" width="18" height="18" rx="3" fill="#69F0AE" stroke="#111111" stroke-width="2"/>
+  <rect x="36" y="36" width="18" height="18" rx="3" fill="#40C4FF" stroke="#111111" stroke-width="2"/>
+</svg>`)),
+
+	"Func Auto Color": fyne.NewStaticResource("func_auto_color.svg", []byte(`<svg xmlns="http://w3.org" viewBox="0 0 64 64">
+  <circle cx="32" cy="22" r="12" fill="#FF5252" stroke="#111111" stroke-width="2"/>
+  <circle cx="23" cy="39" r="12" fill="#69F0AE" stroke="#111111" stroke-width="2"/>
+  <circle cx="41" cy="39" r="12" fill="#40C4FF" stroke="#111111" stroke-width="2"/>
+</svg>`)),
+
+	"Func Auto Pattern": fyne.NewStaticResource("func_auto_pattern.svg", []byte(`<svg xmlns="http://w3.org" viewBox="0 0 64 64">
+  <path d="M16 24 A18 18 0 0 1 48 20" fill="none" stroke="#263238" stroke-width="4" stroke-linecap="round"/>
+  <polygon points="48,12 56,22 44,24" fill="#FF9100" stroke="#111111" stroke-width="1.5"/>
+  <path d="M48 40 A18 18 0 0 1 16 44" fill="none" stroke="#263238" stroke-width="4" stroke-linecap="round"/>
+  <polygon points="16,52 8,42 20,40" fill="#00E5FF" stroke="#111111" stroke-width="1.5"/>
+  <rect x="25" y="25" width="14" height="14" rx="3" fill="#FFD740" stroke="#111111" stroke-width="2"/>
+</svg>`)),
+
+	"Func Forward": fyne.NewStaticResource("func_forward.svg", []byte(`<svg xmlns="http://w3.org" viewBox="0 0 64 64">
+  <path d="M10 26 L36 26 L36 14 L56 32 L36 50 L36 38 L10 38 Z" fill="#69F0AE" stroke="#111111" stroke-width="2.5" stroke-linejoin="round"/>
+</svg>`)),
+
+	"Func Reverse": fyne.NewStaticResource("func_reverse.svg", []byte(`<svg xmlns="http://w3.org" viewBox="0 0 64 64">
+  <path d="M54 26 L28 26 L28 14 L8 32 L28 50 L28 38 L54 38 Z" fill="#FF4081" stroke="#111111" stroke-width="2.5" stroke-linejoin="round"/>
+</svg>`)),
+
+	"Func Bounce": fyne.NewStaticResource("func_bounce.svg", []byte(`<svg xmlns="http://w3.org" viewBox="0 0 64 64">
+  <path d="M22 16 L8 32 L22 48 L22 38 L42 38 L42 48 L56 32 L42 16 L42 26 L22 26 Z" fill="#E040FB" stroke="#111111" stroke-width="2.5" stroke-linejoin="round"/>
+</svg>`)),
+
+	"Func Color": fyne.NewStaticResource("func_color.svg", []byte(`<svg xmlns="http://w3.org" viewBox="0 0 64 64">
+  <circle cx="32" cy="32" r="22" fill="#FFFFFF" stroke="#111111" stroke-width="2.5"/>
+  <path d="M32 32 L32 10 A22 22 0 0 1 51 43 Z" fill="#FF5252"/>
+  <path d="M32 32 L51 43 A22 22 0 0 1 13 43 Z" fill="#69F0AE"/>
+  <path d="M32 32 L13 43 A22 22 0 0 1 32 10 Z" fill="#40C4FF"/>
+  <circle cx="32" cy="32" r="7" fill="#263238" stroke="#111111" stroke-width="2"/>
+</svg>`)),
+
+	"Func Static": fyne.NewStaticResource("func_static.svg", []byte(`<svg xmlns="http://w3.org" viewBox="0 0 64 64">
+  <rect x="12" y="12" width="40" height="40" rx="6" fill="#FF9100" stroke="#111111" stroke-width="2.5"/>
+  <circle cx="32" cy="32" r="10" fill="#FFF59D" stroke="#111111" stroke-width="2"/>
+</svg>`)),
+
+	"Func Gobo": fyne.NewStaticResource("func_gobo.svg", []byte(`<svg xmlns="http://w3.org" viewBox="0 0 64 64">
+  <circle cx="32" cy="32" r="22" fill="#37474F" stroke="#111111" stroke-width="2.5"/>
+  <circle cx="32" cy="18" r="4" fill="#00E5FF"/>
+  <circle cx="32" cy="46" r="4" fill="#00E5FF"/>
+  <circle cx="18" cy="32" r="4" fill="#00E5FF"/>
+  <circle cx="46" cy="32" r="4" fill="#00E5FF"/>
+  <circle cx="32" cy="32" r="5" fill="#FFD740"/>
+</svg>`)),
+
+	"Func Invert": fyne.NewStaticResource("func_invert.svg", []byte(`<svg xmlns="http://w3.org" viewBox="0 0 64 64">
+  <circle cx="32" cy="32" r="22" fill="#ECEFF1" stroke="#111111" stroke-width="2.5"/>
+  <path d="M32 10 A22 22 0 0 1 32 54 Z" fill="#263238"/>
+</svg>`)),
+
+	"Func Shutter Chaser": fyne.NewStaticResource("func_shutter_chaser.svg", []byte(`<svg xmlns="http://w3.org" viewBox="0 0 64 64">
+  <rect x="10" y="14" width="44" height="36" rx="5" fill="#263238" stroke="#111111" stroke-width="2"/>
+  <path d="M35 16 L23 34 L31 34 L27 50 L43 30 L34 30 Z" fill="#FFD600" stroke="#111111" stroke-width="1.5"/>
+</svg>`)),
+
+	"Func Music": fyne.NewStaticResource("func_music.svg", []byte(`<svg xmlns="http://w3.org" viewBox="0 0 64 64">
+  <path d="M24 44 L24 14 L50 10 L50 40" fill="none" stroke="#111111" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M24 22 L50 18" stroke="#FF4081" stroke-width="4"/>
+  <circle cx="18" cy="46" r="7" fill="#FF4081" stroke="#111111" stroke-width="2"/>
+  <circle cx="44" cy="42" r="7" fill="#00E5FF" stroke="#111111" stroke-width="2"/>
+</svg>`)),
+}
+
 var iconResources = map[string]fyne.Resource{
 	"Par Can": fyne.NewStaticResource("par_can.svg", []byte(`<svg xmlns="http://w3.org" viewBox="0 0 64 64">
   <path d="M18 36 L8 58 L56 58 L46 36 Z" fill="#FFD54F"/>
@@ -145,10 +219,13 @@ var iconResources = map[string]fyne.Resource{
 </svg>`)),
 }
 
-// GetFixtureIcon returns the Fyne resource for a fixture icon name, or nil for "None" / unknown.
+// GetFixtureIcon returns the Fyne resource for a fixture or function icon name, or nil for "None" / unknown.
 func GetFixtureIcon(name string) fyne.Resource {
 	if name == "" || name == "None" {
 		return nil
 	}
-	return iconResources[name]
+	if res, ok := iconResources[name]; ok {
+		return res
+	}
+	return functionIconResources[name]
 }

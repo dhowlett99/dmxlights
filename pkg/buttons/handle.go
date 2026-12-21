@@ -21,6 +21,7 @@ import (
 	"fmt"
 
 	"github.com/dhowlett99/dmxlights/pkg/common"
+	"github.com/dhowlett99/dmxlights/pkg/fixture"
 )
 
 //	+-------------------+
@@ -310,6 +311,7 @@ func removeColorPicker(this *CurrentState, sequences []*common.Sequence, eventsF
 			}
 		}
 	}
+	fixture.RefreshSequenceIcons(this.FixturesConfig, guiButtons)
 }
 
 func hideAllFunctionKeys(this *CurrentState, sequences []*common.Sequence, eventsForLaunchPad chan common.ALight, guiButtons chan common.ALight, commandChannels []chan common.Command) {

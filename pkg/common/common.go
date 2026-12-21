@@ -1309,7 +1309,7 @@ func ShowStaticButtons(sequence *Sequence, staticFlashing bool, eventsForLaunchp
 	}
 }
 
-func ClearSelectedRowOfButtons(selectedSequence int, eventsForLauchpad chan ALight, guiButtons chan ALight) {
+func ClearSelectedRowOfButtons(selectedSequence int, eventsForLaunchpad chan ALight, guiButtons chan ALight) {
 	if debug {
 		fmt.Printf("%d: ClearSelectedRowOfButtons\n", selectedSequence)
 	}
@@ -1318,8 +1318,9 @@ func ClearSelectedRowOfButtons(selectedSequence int, eventsForLauchpad chan ALig
 		return
 	}
 	for x := 0; x < 8; x++ {
-		LightLamp(Button{X: x, Y: selectedSequence}, colors.Black, MIN_DMX_BRIGHTNESS, eventsForLauchpad, guiButtons)
+		LightLamp(Button{X: x, Y: selectedSequence}, colors.Black, 0, eventsForLaunchpad, guiButtons)
 		LabelButton(x, selectedSequence, "", guiButtons)
+		SetButtonIcons(x, selectedSequence, nil, guiButtons)
 	}
 }
 
