@@ -242,28 +242,36 @@ fixtures:
   address: 100
   channels:
   - number: 1
-    name: Red2
+    name: Red1
   - number: 2
-    name: Green2
+    name: Green1
   - number: 3
-    name: Blue2
+    name: Blue1
   - number: 4
-    name: Static
-    comment: Color Macros
+    name: Red2
   - number: 5
-    name: Strobe
-    value: 16
-    comment: Strobe 016 to 25 / Auto Speed / Sound Sensitivity
+    name: Green2
   - number: 6
-    name: Static
-    comment: Automatic Programs/ Sound-Active Mode
+    name: Blue2
   - number: 7
-    name: Dimmer
+    name: Red3
+  - number: 8
+    name: Green3
+  - number: 9
+    name: Blue3
+  - number: 10
+    name: Red4
+  - number: 11
+    name: Green4
+  - number: 12
+    name: Blue4
+  - number: 13
+    name: Master
   icon: LED Bar (4 Dots)
 - id: 10
   name: FOH XBRICK 2
   label: XBRICK2
-  number: 1
+  number: 5
   description: Stairville Xbrick
   type: rgb
   group: 1
@@ -361,7 +369,7 @@ fixtures:
 - id: 12
   name: Uplighter4
   label: RAIL4
-  number: 4
+  number: 1
   description: Fluxia DLB100
   type: rgb
   group: 2
@@ -418,7 +426,7 @@ fixtures:
   icon: LED Bar (8 Dots)
 - id: 13
   name: Scanner 1
-  label: ADJ.Com.Scan1
+  label: ADJ ComScan1
   number: 1
   description: American DJ Comscan LED
   type: scanner
@@ -488,7 +496,7 @@ fixtures:
   icon: Scanner
 - id: 14
   name: Scanner 2
-  label: ADJ.Com.Scan2
+  label: ADJ ComScan2
   number: 2
   description: American DJ Comscan LED
   type: scanner
@@ -558,7 +566,7 @@ fixtures:
   icon: Scanner
 - id: 15
   name: Scanner 3
-  label: ADJ.Com.Scan3
+  label: ADJ ComScan3
   number: 3
   description: American DJ Comscan LED
   type: scanner
@@ -628,7 +636,7 @@ fixtures:
   icon: Scanner
 - id: 16
   name: Scanner 4
-  label: ADJ.Com.Scan4
+  label: ADJ ComScan4
   number: 4
   description: American DJ Comscan LED
   type: scanner
@@ -698,7 +706,7 @@ fixtures:
   icon: Scanner
 - id: 17
   name: Scanner 5
-  label: ADJ.Com.Scan5
+  label: ADJ ComScan5
   number: 5
   description: American DJ Comscan LED
   type: scanner
@@ -768,7 +776,7 @@ fixtures:
   icon: Scanner
 - id: 18
   name: Scanner 6
-  label: ADJ.Inno.Spot1
+  label: ADJ InnoSpot1
   number: 6
   description: American DJ Inno Pocket Spot
   type: scanner
@@ -908,7 +916,7 @@ fixtures:
   icon: Moving Head
 - id: 19
   name: Scanner 7
-  label: ADJ.Inno.Spot2
+  label: ADJ InnoSpot2
   number: 7
   description: American DJ Inno Pocket Spot
   type: scanner
@@ -2623,7 +2631,7 @@ fixtures:
   icon: Projector
 - id: 30
   name: switch1
-  label: SW1.DiscoBall
+  label: SW1 DiscoBall
   number: 1
   description: Mirror Ball
   type: switch
@@ -2779,7 +2787,7 @@ fixtures:
   icon: Mirror Ball
 - id: 31
   name: switch2
-  label: SW2.Booth
+  label: SW2 Booth
   number: 2
   description: Gibraltar Booth
   type: switch
@@ -2944,7 +2952,7 @@ fixtures:
   icon: DJ Booth
 - id: 32
   name: switch3
-  label: SW3.Deluge
+  label: SW3 Deluge
   number: 3
   description: ACME Deluge
   type: switch
@@ -3107,7 +3115,7 @@ fixtures:
   icon: Projector
 - id: 33
   name: switch4
-  label: SW4.Vue
+  label: SW4 Vue
   number: 4
   description: Chauvet Vue 1.1
   type: switch
@@ -3436,7 +3444,7 @@ fixtures:
   icon: Projector
 - id: 34
   name: switch5
-  label: SW5.QPar38
+  label: SW5 QPar38
   number: 5
   description: ADJ QA PAR38
   type: switch
@@ -3665,7 +3673,7 @@ fixtures:
   icon: Pinspot
 - id: 35
   name: switch6
-  label: SW6.Derbys
+  label: SW6 Derbys
   number: 6
   description: ADJ DEKKER 1
   type: switch
@@ -3859,7 +3867,7 @@ fixtures:
   icon: Derby
 - id: 36
   name: switch7
-  label: SW7.Graphix
+  label: SW7 Graphix
   number: 7
   description: Equinox Graphix
   type: switch
@@ -4261,7 +4269,7 @@ fixtures:
   icon: Projector
 - id: 37
   name: switch8
-  label: SW8.Helix
+  label: SW8 Helix
   number: 8
   description: Equinox Helix
   type: switch

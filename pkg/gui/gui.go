@@ -106,10 +106,10 @@ func (panel *MyPanel) LabelRightHandButtons() {
 
 	panel.UpdateButtonLabel(8, 4, "FLOOD")
 	panel.UpdateButtonLabel(8, 5, "SAVE")
-	panel.UpdateButtonLabel(8, 6, "START.STOP")
+	panel.UpdateButtonLabel(8, 6, "START STOP")
 	panel.UpdateButtonLabel(8, 7, "STROBE")
 
-	panel.UpdateButtonLabel(8, 8, "BLACK.OUT")
+	panel.UpdateButtonLabel(8, 8, "BLACK OUT")
 }
 
 func (panel *MyPanel) ListenAndSendToGUI(guiButtons chan common.ALight, GuiFlashButtons [][]common.ALight) {
@@ -383,46 +383,45 @@ func (panel *MyPanel) hasVisibleIcons(X, Y int) bool {
 	return row != nil && len(row.Objects) > 0
 }
 
-func splitLabelLines(label string, hasIcon bool) []string {
+func splitLabelLines(label string) []string {
 	label = strings.TrimSpace(label)
 	if label == "" {
 		return nil
 	}
-	label = strings.Replace(label, " ", "\n", 2)
-	label = strings.Replace(label, ".", "\n", 2)
-	lines := strings.Split(label, "\n")
+	label = strings.ReplaceAll(label, "/", " ")
+	lines := strings.Fields(label)
 
-	maxLines := 3
-	if hasIcon {
-		maxLines = 2
-	}
+	const maxLines = 3
 	if len(lines) > maxLines {
-		extra := strings.Join(lines[maxLines-1:], "/")
+		extra := strings.Join(lines[maxLines-1:], " ")
 		lines = append(lines[:maxLines-1], extra)
 	}
 	for idx, line := range lines {
 		runes := []rune(line)
-		if len(runes) > 10 {
-			lines[idx] = string(runes[:9]) + "…"
+		if len(runes) > 11 {
+			lines[idx] = string(runes[:10]) + "…"
 		}
 	}
 	return lines
 }
 
-func fontSizeForLines(lines []string) float32 {
+func fontSizeForLines(lines []string, hasIcon bool) float32 {
 	maxLen := 0
 	for _, l := range lines {
 		if n := len([]rune(l)); n > maxLen {
 			maxLen = n
 		}
 	}
+	if hasIcon && len(lines) >= 3 {
+		return 10.5
+	}
 	switch {
 	case maxLen <= 6:
-		return 12.5
+		return 13.0
 	case maxLen <= 8:
-		return 10.5
+		return 11.5
 	default:
-		return 9.0
+		return 10.0
 	}
 }
 
@@ -432,8 +431,8 @@ func (panel *MyPanel) renderButtonText(X, Y int, rawLabel string) {
 		return
 	}
 	hasIcon := panel.hasVisibleIcons(X, Y)
-	lines := splitLabelLines(rawLabel, hasIcon)
-	fontSize := fontSizeForLines(lines)
+	lines := splitLabelLines(rawLabel)
+	fontSize := fontSizeForLines(lines, hasIcon)
 
 	// Pick crisp contrast color (white text on dark/black pads, dark text on bright pads).
 	textColor := color.Color(color.NRGBA{R: 25, G: 25, B: 28, A: 255})
@@ -446,12 +445,13 @@ func (panel *MyPanel) renderButtonText(X, Y int, rawLabel string) {
 	objs := make([]fyne.CanvasObject, 0, len(lines)+1)
 	if hasIcon && len(lines) > 0 {
 		spacer := canvas.NewRectangle(color.Transparent)
-		spacer.SetMinSize(fyne.NewSize(1, 22))
+		spacer.SetMinSize(fyne.NewSize(1, 18))
 		objs = append(objs, spacer)
 	}
 	for _, line := range lines {
 		txt := canvas.NewText(line, textColor)
 		txt.TextSize = fontSize
+		txt.TextStyle.Bold = true
 		txt.Alignment = fyne.TextAlignCenter
 		objs = append(objs, container.NewCenter(txt))
 	}

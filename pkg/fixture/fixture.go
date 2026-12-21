@@ -623,8 +623,22 @@ func SendToAllFixtures(fixtureChannels []chan common.FixtureCommand, command com
 	}
 }
 
+// CountSubFixtures returns how many RedN RGB cells a fixture defines (e.g. 8 for an 8-segment LED bar, or 1 for a standard fixture).
+func CountSubFixtures(f Fixture) int {
+	count := 0
+	for _, ch := range f.Channels {
+		if strings.HasPrefix(ch.Name, "Red") && len(ch.Name) > 3 {
+			count++
+		}
+	}
+	if count > 1 {
+		return count
+	}
+	return 1
+}
+
 // RefreshSequenceIcons updates the GUI sequence and switch grid buttons with up to 4 fixture icons
-// and combined labels for all fixtures assigned to the same Group and Number.
+// and combined labels for all fixtures assigned to the same Group and Number (spreading MultiFixtureDevice cells across columns).
 func RefreshSequenceIcons(fixturesConfig *Fixtures, guiButtons chan common.ALight) {
 	if fixturesConfig == nil || guiButtons == nil {
 		return
@@ -661,8 +675,8 @@ func RefreshSequenceIcons(fixturesConfig *Fixtures, guiButtons chan common.ALigh
 		if f.Type == "switch" {
 			seqRow = 3 // Switch row is always Launchpad Y=3 (GUI Y=4).
 		}
-		col := f.Number - 1
-		if seqRow < 0 || seqRow >= 4 || col < 0 || col >= 8 {
+		startCol := f.Number - 1
+		if seqRow < 0 || seqRow >= 4 || startCol < 0 || startCol >= 8 {
 			continue
 		}
 
@@ -671,17 +685,31 @@ func RefreshSequenceIcons(fixturesConfig *Fixtures, guiButtons chan common.ALigh
 			iconName = iconByFixture[f.UseFixture]
 		}
 
-		k := cellKey{seqRow, col}
-		if iconName != "" && iconName != "None" && len(cellIcons[k]) < 4 {
-			cellIcons[k] = append(cellIcons[k], iconName)
+		baseLbl := f.Label
+		if baseLbl == "" {
+			baseLbl = f.Name
 		}
+
+		subCount := 1
 		if seqRow < 3 && f.Type != "switch" {
-			lbl := f.Label
-			if lbl == "" {
-				lbl = f.Name
+			subCount = CountSubFixtures(f)
+		}
+
+		for sub := 0; sub < subCount; sub++ {
+			col := startCol + sub
+			if col >= 8 {
+				break
 			}
-			if lbl != "" {
-				cellLabels[k] = append(cellLabels[k], lbl)
+			k := cellKey{seqRow, col}
+			if iconName != "" && iconName != "None" && len(cellIcons[k]) < 4 {
+				cellIcons[k] = append(cellIcons[k], iconName)
+			}
+			if seqRow < 3 && f.Type != "switch" && baseLbl != "" {
+				cellLbl := baseLbl
+				if subCount > 1 {
+					cellLbl = fmt.Sprintf("%s.%d", baseLbl, sub+1)
+				}
+				cellLabels[k] = append(cellLabels[k], cellLbl)
 			}
 		}
 	}

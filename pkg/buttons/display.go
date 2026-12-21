@@ -19,6 +19,7 @@ package buttons
 
 import (
 	"fmt"
+	"strings"
 
 	"github.com/dhowlett99/dmxlights/pkg/colors"
 	"github.com/dhowlett99/dmxlights/pkg/common"
@@ -42,14 +43,33 @@ func RestoreSequenceRowLabels(seqRow int, fixturesConfig *fixture.Fixtures, guiB
 	if fixturesConfig == nil || guiButtons == nil || seqRow < 0 || seqRow >= 3 {
 		return
 	}
+	colLabels := make([][]string, 8)
 	for _, f := range fixturesConfig.Fixtures {
-		if f.Type != "switch" && f.Group-1 == seqRow && f.Number >= 1 && f.Number <= 8 {
-			lbl := f.Label
-			if lbl == "" {
-				lbl = f.Name
-			}
-			common.LabelButton(f.Number-1, seqRow, lbl, guiButtons)
+		if f.Type == "switch" || f.Group-1 != seqRow || f.Number < 1 || f.Number > 8 {
+			continue
 		}
+		baseLbl := f.Label
+		if baseLbl == "" {
+			baseLbl = f.Name
+		}
+		if baseLbl == "" {
+			continue
+		}
+		subCount := fixture.CountSubFixtures(f)
+		for sub := 0; sub < subCount; sub++ {
+			col := (f.Number - 1) + sub
+			if col >= 8 {
+				break
+			}
+			lbl := baseLbl
+			if subCount > 1 {
+				lbl = fmt.Sprintf("%s.%d", baseLbl, sub+1)
+			}
+			colLabels[col] = append(colLabels[col], lbl)
+		}
+	}
+	for col := 0; col < 8; col++ {
+		common.LabelButton(col, seqRow, strings.Join(colLabels[col], " "), guiButtons)
 	}
 }
 
