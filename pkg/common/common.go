@@ -1370,6 +1370,9 @@ func SetButtonIcons(X int, Y int, iconNames []string, guiButtons chan ALight) {
 	if guiButtons == nil {
 		return
 	}
+	if Y == GlobalChaserSequenceNumber {
+		Y = GlobalScannerSequenceNumber
+	}
 	if len(iconNames) > 4 {
 		iconNames = iconNames[:4]
 	}
