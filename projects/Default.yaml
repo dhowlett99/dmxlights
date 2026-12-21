@@ -34,6 +34,7 @@ fixtures:
     comment: Automatic Programs/ Sound-Active Mode
   - number: 7
     name: Dimmer
+  icon: Par Can
 - id: 2
   name: FOH PAR 2
   label: PAR2
@@ -62,6 +63,7 @@ fixtures:
     comment: Automatic Programs/ Sound-Active Mode
   - number: 7
     name: Dimmer
+  icon: Par Can
 - id: 3
   name: FOH PAR 3
   label: PAR3
@@ -89,6 +91,7 @@ fixtures:
     comment: Automatic Programs/ Sound-Active Mode
   - number: 7
     name: Dimmer
+  icon: Par Can
 - id: 4
   name: FOH PAR 4
   label: PAR4
@@ -116,6 +119,7 @@ fixtures:
     comment: Automatic Programs/ Sound-Active Mode
   - number: 7
     name: Dimmer
+  icon: Par Can
 - id: 5
   name: FOH PAR 5
   label: PAR5
@@ -143,6 +147,7 @@ fixtures:
     comment: Automatic Programs/ Sound-Active Mode
   - number: 7
     name: Dimmer
+  icon: Par Can
 - id: 6
   name: FOH PAR 6
   label: PAR6
@@ -170,6 +175,7 @@ fixtures:
     comment: Automatic Programs/ Sound-Active Mode
   - number: 7
     name: Dimmer
+  icon: Par Can
 - id: 7
   name: FOH PAR 7
   label: PAR7
@@ -197,6 +203,7 @@ fixtures:
     comment: Automatic Programs/ Sound-Active Mode
   - number: 7
     name: Dimmer
+  icon: Par Can
 - id: 8
   name: FOH PAR 8
   label: PAR8
@@ -224,6 +231,7 @@ fixtures:
     comment: Automatic Programs/ Sound-Active Mode
   - number: 7
     name: Dimmer
+  icon: Par Can
 - id: 9
   name: FOH XBRICK 1
   label: XBRICK1
@@ -251,6 +259,7 @@ fixtures:
     comment: Automatic Programs/ Sound-Active Mode
   - number: 7
     name: Dimmer
+  icon: LED Bar (4 Dots)
 - id: 10
   name: FOH XBRICK 2
   label: XBRICK2
@@ -286,6 +295,7 @@ fixtures:
     name: Blue8
   - number: 13
     name: Master
+  icon: LED Bar (4 Dots)
 - id: 11
   name: Uplighter1
   label: RAIL1
@@ -347,6 +357,7 @@ fixtures:
     name: Blue8
   - number: 26
     name: Strobe
+  icon: LED Bar (8 Dots)
 - id: 12
   name: Uplighter4
   label: RAIL4
@@ -404,6 +415,7 @@ fixtures:
     name: Green8
   - number: 24
     name: Blue8
+  icon: LED Bar (8 Dots)
 - id: 13
   name: Scanner 1
   label: ADJ.Com.Scan1
@@ -473,6 +485,7 @@ fixtures:
       selectedvalue: ""
   - number: 5
     name: Master
+  icon: Scanner
 - id: 14
   name: Scanner 2
   label: ADJ.Com.Scan2
@@ -542,6 +555,7 @@ fixtures:
       selectedvalue: ""
   - number: 5
     name: Master
+  icon: Scanner
 - id: 15
   name: Scanner 3
   label: ADJ.Com.Scan3
@@ -611,6 +625,7 @@ fixtures:
       selectedvalue: ""
   - number: 5
     name: Master
+  icon: Scanner
 - id: 16
   name: Scanner 4
   label: ADJ.Com.Scan4
@@ -680,6 +695,7 @@ fixtures:
       selectedvalue: ""
   - number: 5
     name: Master
+  icon: Scanner
 - id: 17
   name: Scanner 5
   label: ADJ.Com.Scan5
@@ -749,6 +765,7 @@ fixtures:
       selectedvalue: ""
   - number: 5
     name: Master
+  icon: Scanner
 - id: 18
   name: Scanner 6
   label: ADJ.Inno.Spot1
@@ -888,6 +905,7 @@ fixtures:
       number: 1
       value: "255"
       selectedvalue: ""
+  icon: Moving Head
 - id: 19
   name: Scanner 7
   label: ADJ.Inno.Spot2
@@ -1027,6 +1045,7 @@ fixtures:
       number: 1
       value: "255"
       selectedvalue: ""
+  icon: Moving Head
 - id: 20
   name: ADJ QA PAR 38
   label: par38
@@ -1118,6 +1137,7 @@ fixtures:
       number: 5
       value: "48"
       selectedvalue: ""
+  icon: Pinspot
 - id: 21
   name: ADJ Dekker1
   label: dekker1
@@ -1244,6 +1264,7 @@ fixtures:
       number: 3
       value: "255"
       selectedvalue: ""
+  icon: Derby
 - id: 22
   name: ADJ Dekker2
   label: dekker2
@@ -1368,6 +1389,7 @@ fixtures:
       number: 3
       value: "255"
       selectedvalue: ""
+  icon: Derby
 - id: 23
   name: MirrorBall
   label: MirrorBall
@@ -1389,6 +1411,7 @@ fixtures:
   - number: 4
     name: White
     overridable: true
+  icon: Mirror Ball
 - id: 24
   name: Vue1.1
   label: vue
@@ -1461,6 +1484,7 @@ fixtures:
     overridable: true
   - number: 6
     name: Master Reverse
+  icon: Projector
 - id: 25
   name: ADJ MegaBar
   label: megabar
@@ -1533,6 +1557,7 @@ fixtures:
       selectedvalue: ""
   - number: 7
     name: Master
+  icon: LED Bar (4 Dots)
 - id: 26
   name: Deluge
   label: deluge
@@ -1634,6 +1659,7 @@ fixtures:
       value: "197"
       selectedvalue: ""
     overridable: true
+  icon: LED Bar (4 Dots)
 - id: 27
   name: 'Flames '
   label: flames
@@ -1656,6 +1682,7 @@ fixtures:
       number: 2
       value: "255"
       selectedvalue: ""
+  icon: Projector
 - id: 28
   name: Equinox Graphix
   label: graphix
@@ -1878,6 +1905,7 @@ fixtures:
       value: "200"
       selectedvalue: "200"
     overridable: true
+  icon: Projector
 - id: 29
   name: Equinox Helix
   label: helix
@@ -2592,6 +2620,7 @@ fixtures:
       gobo: Auto
       gobospeed: Fast
     flash: false
+  icon: Projector
 - id: 30
   name: switch1
   label: SW1.DiscoBall
@@ -2747,6 +2776,7 @@ fixtures:
       gobospeed: ""
     flash: false
   use_fixture: MirrorBall
+  icon: Mirror Ball
 - id: 31
   name: switch2
   label: SW2.Booth
@@ -2911,6 +2941,7 @@ fixtures:
       selectedvalue: ""
     flash: false
   use_fixture: megabar
+  icon: DJ Booth
 - id: 32
   name: switch3
   label: SW3.Deluge
@@ -3073,6 +3104,7 @@ fixtures:
       gobospeed: ""
     flash: false
   use_fixture: deluge
+  icon: Projector
 - id: 33
   name: switch4
   label: SW4.Vue
@@ -3401,6 +3433,7 @@ fixtures:
       gobospeed: ""
     flash: false
   use_fixture: vue
+  icon: Projector
 - id: 34
   name: switch5
   label: SW5.QPar38
@@ -3629,6 +3662,7 @@ fixtures:
       selectedvalue: ""
     flash: false
   use_fixture: par38
+  icon: Pinspot
 - id: 35
   name: switch6
   label: SW6.Derbys
@@ -3822,6 +3856,7 @@ fixtures:
       gobospeed: ""
     flash: false
   use_fixture: dekker1
+  icon: Derby
 - id: 36
   name: switch7
   label: SW7.Graphix
@@ -4223,6 +4258,7 @@ fixtures:
       gobospeed: Fast
     flash: false
   use_fixture: graphix
+  icon: Projector
 - id: 37
   name: switch8
   label: SW8.Helix
@@ -4676,3 +4712,4 @@ fixtures:
       gobospeed: Slow
     flash: false
   use_fixture: helix
+  icon: Projector

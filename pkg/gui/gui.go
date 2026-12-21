@@ -42,6 +42,7 @@ import (
 	"github.com/dhowlett99/dmxlights/pkg/dmx"
 	"github.com/dhowlett99/dmxlights/pkg/editor"
 	"github.com/dhowlett99/dmxlights/pkg/fixture"
+	"github.com/dhowlett99/dmxlights/pkg/icons"
 	"github.com/dhowlett99/dmxlights/pkg/override"
 	"github.com/dhowlett99/dmxlights/pkg/presets"
 	"github.com/dhowlett99/dmxlights/pkg/sound"
@@ -52,6 +53,7 @@ const ColumnWidth int = 9
 type Button struct {
 	button    *noHoverButton
 	rectangle *canvas.Rectangle
+	icon      *canvas.Image
 	container *fyne.Container
 }
 
@@ -268,6 +270,12 @@ func (panel *MyPanel) UpdateButtonColor(alight common.ALight, GuiFlashButtons []
 		return
 	}
 
+	// Shortcut to set a fixture icon on a grid button.
+	if alight.UpdateIcon {
+		panel.UpdateButtonIcon(alight.Button.X, alight.Button.Y, alight.Icon)
+		return
+	}
+
 	// We're not flashing. Reset this button so it's not flashing.
 	if !alight.Flash {
 
@@ -360,16 +368,54 @@ func (panel *MyPanel) UpdateButtonColor(alight common.ALight, GuiFlashButtons []
 	}
 }
 
-func (panel *MyPanel) UpdateButtonLabel(X int, Y int, label string) {
-
+func formatButtonLabel(label string, hasIcon bool) string {
 	// If the label contains a space, replace it with a new line.
 	label = strings.Replace(label, " ", "\n", 2)
 	// If the label contains a period, replace it with a new line.
 	label = strings.Replace(label, ".", "\n", 2)
+	if hasIcon && label != "" && !strings.HasPrefix(label, "\n") {
+		label = "\n" + label
+	}
+	return label
+}
+
+func (panel *MyPanel) UpdateButtonLabel(X int, Y int, label string) {
 	fyne.Do(func() {
 		if panel.Buttons[X][Y].button != nil {
-			panel.Buttons[X][Y].button.Text = label
+			hasIcon := panel.Buttons[X][Y].icon != nil && !panel.Buttons[X][Y].icon.Hidden
+			panel.Buttons[X][Y].button.Text = formatButtonLabel(label, hasIcon)
 			panel.Buttons[X][Y].button.Refresh()
+		}
+	})
+}
+
+func (panel *MyPanel) UpdateButtonIcon(X int, Y int, iconName string) {
+	res := icons.GetFixtureIcon(iconName)
+	fyne.Do(func() {
+		img := panel.Buttons[X][Y].icon
+		if img == nil {
+			return
+		}
+		wasHidden := img.Hidden
+		if res == nil {
+			img.Resource = nil
+			img.Hidden = true
+		} else {
+			img.Resource = res
+			img.Hidden = false
+		}
+		img.Refresh()
+
+		// Re-align existing label text below the icon if icon visibility changed.
+		btn := panel.Buttons[X][Y].button
+		if btn != nil && wasHidden != img.Hidden {
+			raw := strings.TrimPrefix(btn.Text, "\n")
+			btn.Text = formatButtonLabel(raw, !img.Hidden)
+			btn.Refresh()
+		}
+
+		if panel.Buttons[X][Y].container != nil {
+			panel.Buttons[X][Y].container.Refresh()
 		}
 	})
 }
@@ -640,18 +686,25 @@ func (panel *MyPanel) GenerateRow(myWindow fyne.Window, rowNumber int,
 			containers = append(containers, container1)
 		} else {
 			button.rectangle = canvas.NewRectangle(colors.White)
-			size := fyne.Size{}
-			size.Height = 80
-			size.Width = 80
+			size := fyne.Size{Height: 80, Width: 80}
 			button.rectangle.SetMinSize(size)
-			button.container = container.NewStack(button.rectangle, button.button)
+
+			button.icon = &canvas.Image{}
+			button.icon.FillMode = canvas.ImageFillContain
+			button.icon.SetMinSize(fyne.NewSize(26, 26))
+			button.icon.Hidden = true
+
+			iconTop := container.NewBorder(container.NewCenter(button.icon), nil, nil, nil, nil)
+			button.container = container.NewStack(button.rectangle, iconTop, button.button)
 			containers = append(containers, button.container)
 		}
 		button.button.Importance = widget.LowImportance
-		NewButton := Button{}
-		NewButton.button = button.button
-		NewButton.container = button.container
-		NewButton.rectangle = button.rectangle
+		NewButton := Button{
+			button:    button.button,
+			icon:      button.icon,
+			container: button.container,
+			rectangle: button.rectangle,
+		}
 		panel.Buttons[columnNumber][rowNumber] = NewButton
 
 	}
@@ -801,6 +854,7 @@ func FileOpen(myWindow fyne.Window, startConfig *fixture.Fixtures, this *buttons
 				}
 			}
 			buttons.Clear(this, sequences, fixturesConfig, commandChannels, eventsForLaunchpad, guiButtons, updateChannels)
+			fixture.RefreshSequenceIcons(fixturesConfig, guiButtons)
 		}
 	}, myWindow)
 	pwd, _ := os.Getwd()

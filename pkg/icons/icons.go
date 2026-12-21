@@ -1,0 +1,154 @@
+// Copyright (C) 2022,2025 dhowlett99.
+// Full-color embedded fixture icon library for sequence buttons and fixture configuration.
+
+package icons
+
+import (
+	"fyne.io/fyne/v2"
+)
+
+var FixtureIconNames = []string{
+	"None",
+	"Par Can",
+	"Derby",
+	"Mirror Ball",
+	"DJ Booth",
+	"Projector",
+	"Moving Head",
+	"Scanner",
+	"LED Bar (4 Dots)",
+	"LED Bar (8 Dots)",
+	"Strobe",
+	"Laser",
+	"Pinspot",
+	"Smoke / Hazer",
+}
+
+var iconResources = map[string]fyne.Resource{
+	"Par Can": fyne.NewStaticResource("par_can.svg", []byte(`<svg xmlns="http://w3.org" viewBox="0 0 64 64">
+  <path d="M18 36 L8 58 L56 58 L46 36 Z" fill="#FFD54F"/>
+  <rect x="20" y="10" width="24" height="25" rx="4" fill="#37474F" stroke="#111111" stroke-width="2"/>
+  <ellipse cx="32" cy="35" rx="13" ry="4" fill="#FF7043" stroke="#111111" stroke-width="1.5"/>
+  <path d="M13 15 L13 27 M51 15 L51 27 M13 21 L20 21 M44 21 L51 21" stroke="#CFD8DC" stroke-width="3" stroke-linecap="round"/>
+</svg>`)),
+
+	"Derby": fyne.NewStaticResource("derby.svg", []byte(`<svg xmlns="http://w3.org" viewBox="0 0 64 64">
+  <path d="M20 30 L8 56" stroke="#FF5252" stroke-width="3" stroke-linecap="round"/>
+  <path d="M20 30 L28 58" stroke="#69F0AE" stroke-width="3" stroke-linecap="round"/>
+  <path d="M32 32 L18 58" stroke="#40C4FF" stroke-width="3" stroke-linecap="round"/>
+  <path d="M32 32 L46 58" stroke="#FF5252" stroke-width="3" stroke-linecap="round"/>
+  <path d="M44 30 L36 58" stroke="#69F0AE" stroke-width="3" stroke-linecap="round"/>
+  <path d="M44 30 L56 56" stroke="#40C4FF" stroke-width="3" stroke-linecap="round"/>
+  <path d="M15 12 L49 12 L55 27 C42 36 22 36 9 27 Z" fill="#263238" stroke="#111111" stroke-width="2"/>
+  <circle cx="20" cy="27" r="3" fill="#FF5252"/>
+  <circle cx="32" cy="29" r="3" fill="#69F0AE"/>
+  <circle cx="44" cy="27" r="3" fill="#40C4FF"/>
+</svg>`)),
+
+	"Mirror Ball": fyne.NewStaticResource("mirror_ball.svg", []byte(`<svg xmlns="http://w3.org" viewBox="0 0 64 64">
+  <rect x="27" y="4" width="10" height="6" rx="2" fill="#455A64" stroke="#111111" stroke-width="1.5"/>
+  <line x1="32" y1="10" x2="32" y2="16" stroke="#CFD8DC" stroke-width="2.5"/>
+  <circle cx="32" cy="35" r="18" fill="#B0BEC5" stroke="#111111" stroke-width="2"/>
+  <path d="M14 35 L50 35 M16 27 L48 27 M16 43 L48 43 M32 17 L32 53 M24 19 C21 29, 21 41, 24 51 M40 19 C43 29, 43 41, 40 51" fill="none" stroke="#37474F" stroke-width="1.8"/>
+  <rect x="25" y="27" width="6" height="7" fill="#FFFFFF"/>
+  <rect x="33" y="36" width="6" height="6" fill="#E0F7FA"/>
+  <path d="M10 15 L12 19 L16 21 L12 23 L10 27 L8 23 L4 21 L8 19 Z" fill="#FFF59D" stroke="#111111" stroke-width="1"/>
+  <path d="M54 42 L55.5 45 L58.5 46.5 L55.5 48 L54 51 L52.5 48 L49.5 46.5 L52.5 45 Z" fill="#80DEEA" stroke="#111111" stroke-width="1"/>
+</svg>`)),
+
+	"DJ Booth": fyne.NewStaticResource("dj_booth.svg", []byte(`<svg xmlns="http://w3.org" viewBox="0 0 64 64">
+  <rect x="6" y="30" width="52" height="26" rx="3" fill="#263238" stroke="#111111" stroke-width="2"/>
+  <rect x="10" y="34" width="44" height="18" rx="2" fill="#00E5FF"/>
+  <path d="M12 36 L52 36" stroke="#FF4081" stroke-width="3" stroke-linecap="round"/>
+  <path d="M12 50 L52 50" stroke="#FFD740" stroke-width="3" stroke-linecap="round"/>
+  <rect x="10" y="22" width="16" height="8" rx="2" fill="#37474F" stroke="#111111" stroke-width="1.5"/>
+  <circle cx="18" cy="26" r="3" fill="#CFD8DC"/>
+  <rect x="27" y="21" width="10" height="9" rx="1.5" fill="#455A64" stroke="#111111" stroke-width="1.5"/>
+  <circle cx="30" cy="24" r="1" fill="#FF5252"/>
+  <circle cx="34" cy="24" r="1" fill="#69F0AE"/>
+  <line x1="30" y1="28" x2="34" y2="28" stroke="#FFFFFF" stroke-width="1.5"/>
+  <rect x="38" y="22" width="16" height="8" rx="2" fill="#37474F" stroke="#111111" stroke-width="1.5"/>
+  <circle cx="46" cy="26" r="3" fill="#CFD8DC"/>
+</svg>`)),
+
+	"Projector": fyne.NewStaticResource("projector.svg", []byte(`<svg xmlns="http://w3.org" viewBox="0 0 64 64">
+  <path d="M40 24 L60 12 L60 52 L40 40 Z" fill="#80DEEA"/>
+  <rect x="6" y="20" width="32" height="24" rx="4" fill="#37474F" stroke="#111111" stroke-width="2"/>
+  <rect x="36" y="25" width="7" height="14" rx="2" fill="#263238" stroke="#111111" stroke-width="1.5"/>
+  <ellipse cx="43" cy="32" rx="2.5" ry="6" fill="#00E5FF"/>
+  <line x1="12" y1="26" x2="24" y2="26" stroke="#90A4AE" stroke-width="2" stroke-linecap="round"/>
+  <line x1="12" y1="31" x2="24" y2="31" stroke="#90A4AE" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="14" cy="38" r="2" fill="#69F0AE"/>
+  <circle cx="20" cy="38" r="2" fill="#FFD740"/>
+</svg>`)),
+
+	"Moving Head": fyne.NewStaticResource("moving_head.svg", []byte(`<svg xmlns="http://w3.org" viewBox="0 0 64 64">
+  <path d="M24 16 L16 4 L48 4 L40 16 Z" fill="#4FC3F7"/>
+  <rect x="16" y="48" width="32" height="8" rx="3" fill="#263238" stroke="#111111" stroke-width="2"/>
+  <path d="M20 48 L20 26 C20 20 44 20 44 26 L44 48" fill="none" stroke="#546E7A" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="32" cy="24" r="10" fill="#37474F" stroke="#111111" stroke-width="2"/>
+  <circle cx="32" cy="24" r="5" fill="#29B6F6"/>
+</svg>`)),
+
+	"Scanner": fyne.NewStaticResource("scanner.svg", []byte(`<svg xmlns="http://w3.org" viewBox="0 0 64 64">
+  <path d="M44 24 L59 48 L33 54 Z" fill="#BA68C8"/>
+  <rect x="10" y="14" width="22" height="32" rx="4" fill="#263238" stroke="#111111" stroke-width="2"/>
+  <path d="M35 22 L48 11 L52 15 L39 27 Z" fill="#90A4AE" stroke="#111111" stroke-width="1.5"/>
+  <circle cx="21" cy="24" r="4.5" fill="#E040FB"/>
+</svg>`)),
+
+	"LED Bar (4 Dots)": fyne.NewStaticResource("led_bar_4.svg", []byte(`<svg xmlns="http://w3.org" viewBox="0 0 64 64">
+  <path d="M10 38 L6 56 L58 56 L54 38 Z" fill="#81D4FA"/>
+  <rect x="6" y="21" width="52" height="15" rx="4" fill="#263238" stroke="#111111" stroke-width="2"/>
+  <circle cx="14" cy="28.5" r="4" fill="#FF5252"/>
+  <circle cx="26" cy="28.5" r="4" fill="#FFD740"/>
+  <circle cx="38" cy="28.5" r="4" fill="#69F0AE"/>
+  <circle cx="50" cy="28.5" r="4" fill="#40C4FF"/>
+</svg>`)),
+
+	"LED Bar (8 Dots)": fyne.NewStaticResource("led_bar_8.svg", []byte(`<svg xmlns="http://w3.org" viewBox="0 0 64 64">
+  <path d="M8 38 L4 56 L60 56 L56 38 Z" fill="#81D4FA"/>
+  <rect x="4" y="22" width="56" height="14" rx="3.5" fill="#263238" stroke="#111111" stroke-width="2"/>
+  <circle cx="10.5" cy="29" r="2.3" fill="#FF5252"/>
+  <circle cx="16.6" cy="29" r="2.3" fill="#FF9100"/>
+  <circle cx="22.8" cy="29" r="2.3" fill="#FFD740"/>
+  <circle cx="28.9" cy="29" r="2.3" fill="#69F0AE"/>
+  <circle cx="35.1" cy="29" r="2.3" fill="#00E5FF"/>
+  <circle cx="41.2" cy="29" r="2.3" fill="#40C4FF"/>
+  <circle cx="47.4" cy="29" r="2.3" fill="#7C4DFF"/>
+  <circle cx="53.5" cy="29" r="2.3" fill="#FF4081"/>
+</svg>`)),
+
+	"Strobe": fyne.NewStaticResource("strobe.svg", []byte(`<svg xmlns="http://w3.org" viewBox="0 0 64 64">
+  <rect x="10" y="16" width="44" height="22" rx="4" fill="#263238" stroke="#111111" stroke-width="2"/>
+  <rect x="14" y="20" width="36" height="14" rx="2" fill="#E1F5FE"/>
+  <path d="M35 18 L24 35 L32 35 L27 54 L43 32 L34 32 Z" fill="#FFD600" stroke="#111111" stroke-width="1.5"/>
+  <path d="M8 10 L14 14 M56 10 L50 14 M32 6 L32 12" stroke="#FFD600" stroke-width="3" stroke-linecap="round"/>
+</svg>`)),
+
+	"Laser": fyne.NewStaticResource("laser.svg", []byte(`<svg xmlns="http://w3.org" viewBox="0 0 64 64">
+  <path d="M32 22 L8 56 M32 22 L20 58 M32 22 L32 58 M32 22 L44 58 M32 22 L56 56" stroke="#00E676" stroke-width="3" stroke-linecap="round"/>
+  <rect x="17" y="10" width="30" height="16" rx="3" fill="#263238" stroke="#111111" stroke-width="2"/>
+  <circle cx="32" cy="18" r="3.5" fill="#00E676"/>
+</svg>`)),
+
+	"Pinspot": fyne.NewStaticResource("pinspot.svg", []byte(`<svg xmlns="http://w3.org" viewBox="0 0 64 64">
+  <path d="M27 30 L21 56 L43 56 L37 30 Z" fill="#FFF176"/>
+  <ellipse cx="32" cy="56" rx="11" ry="3.5" fill="#FFEE58" stroke="#111111" stroke-width="1.2"/>
+  <rect x="23" y="8" width="18" height="22" rx="3" fill="#263238" stroke="#111111" stroke-width="2"/>
+</svg>`)),
+
+	"Smoke / Hazer": fyne.NewStaticResource("hazer.svg", []byte(`<svg xmlns="http://w3.org" viewBox="0 0 64 64">
+  <rect x="8" y="30" width="28" height="20" rx="4" fill="#37474F" stroke="#111111" stroke-width="2"/>
+  <rect x="36" y="36" width="6" height="8" rx="1" fill="#FF7043" stroke="#111111" stroke-width="1.5"/>
+  <path d="M45 36 C50 32, 54 38, 58 34 M45 42 C51 40, 53 46, 59 42 M46 28 C51 24, 55 28, 58 24" fill="none" stroke="#B3E5FC" stroke-width="3.5" stroke-linecap="round"/>
+</svg>`)),
+}
+
+// GetFixtureIcon returns the Fyne resource for a fixture icon name, or nil for "None" / unknown.
+func GetFixtureIcon(name string) fyne.Resource {
+	if name == "" || name == "None" {
+		return nil
+	}
+	return iconResources[name]
+}

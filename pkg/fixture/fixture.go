@@ -142,6 +142,7 @@ type Fixture struct {
 	States      []State     `yaml:"states,omitempty"`
 	FixtureInfo FixtureInfo `yaml:"-"` // Calulated internally.
 	UseFixture  string      `yaml:"use_fixture,omitempty"`
+	Icon        string      `yaml:"icon,omitempty"`
 }
 
 type Group struct {
@@ -619,5 +620,46 @@ func limitDmxValue(MaxDegrees *int, Value int) int {
 func SendToAllFixtures(fixtureChannels []chan common.FixtureCommand, command common.FixtureCommand) {
 	for _, fixture := range fixtureChannels {
 		fixture <- command
+	}
+}
+
+// RefreshSequenceIcons updates the GUI sequence and switch grid buttons with each fixture's configured icon.
+func RefreshSequenceIcons(fixturesConfig *Fixtures, guiButtons chan common.ALight) {
+	if fixturesConfig == nil || guiButtons == nil {
+		return
+	}
+	// Clear existing sequence (Y=0..2) and switch (Y=3) row icons.
+	for y := 0; y < 4; y++ {
+		for x := 0; x < 8; x++ {
+			common.SetButtonIcon(x, y, "", guiButtons)
+		}
+	}
+
+	// Index icons by both Name and Label so switches using UseFixture inherit them cleanly.
+	iconByFixture := make(map[string]string)
+	for _, f := range fixturesConfig.Fixtures {
+		if f.Icon != "" {
+			if f.Name != "" {
+				iconByFixture[f.Name] = f.Icon
+			}
+			if f.Label != "" {
+				iconByFixture[f.Label] = f.Icon
+			}
+		}
+	}
+
+	for _, f := range fixturesConfig.Fixtures {
+		seqRow := f.Group - 1
+		if f.Type == "switch" {
+			seqRow = 3 // Switch row is always Launchpad Y=3 (GUI Y=4).
+		}
+		col := f.Number - 1
+		iconName := f.Icon
+		if iconName == "" && f.Type == "switch" && f.UseFixture != "" {
+			iconName = iconByFixture[f.UseFixture]
+		}
+		if seqRow >= 0 && seqRow < 4 && col >= 0 && col < 8 {
+			common.SetButtonIcon(col, seqRow, iconName, guiButtons)
+		}
 	}
 }

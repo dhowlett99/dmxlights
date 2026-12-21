@@ -582,6 +582,7 @@ func main() {
 	this.SelectedSequence = 0
 	this.SelectedType = "rgb"
 	buttons.InitButtons(&this, sequences[0].SequenceColors, eventsForLaunchpad, guiButtons)
+	fixture.RefreshSequenceIcons(fixturesConfig, guiButtons)
 
 	// Label the right hand buttons.
 	panel.LabelRightHandButtons()

@@ -22,6 +22,7 @@ import (
 
 	"github.com/dhowlett99/dmxlights/pkg/colors"
 	"github.com/dhowlett99/dmxlights/pkg/common"
+	"github.com/dhowlett99/dmxlights/pkg/fixture"
 )
 
 // Select modes.
@@ -36,6 +37,21 @@ const (
 	CHASER_FUNCTION                   // Show the scammer shutter chaser functions.
 	STATUS                            // Show the fixture status states.
 )
+
+func RestoreSequenceRowLabels(seqRow int, fixturesConfig *fixture.Fixtures, guiButtons chan common.ALight) {
+	if fixturesConfig == nil || guiButtons == nil || seqRow < 0 || seqRow >= 3 {
+		return
+	}
+	for _, f := range fixturesConfig.Fixtures {
+		if f.Type != "switch" && f.Group-1 == seqRow && f.Number >= 1 && f.Number <= 8 {
+			lbl := f.Label
+			if lbl == "" {
+				lbl = f.Name
+			}
+			common.LabelButton(f.Number-1, seqRow, lbl, guiButtons)
+		}
+	}
+}
 
 func displayMode(sequenceNumber int, mode int, this *CurrentState, sequences []*common.Sequence, eventsForLaunchpad chan common.ALight, guiButtons chan common.ALight, commandChannels []chan common.Command) {
 
@@ -81,6 +97,7 @@ func displayMode(sequenceNumber int, mode int, this *CurrentState, sequences []*
 		}
 
 		common.RevealSequence(sequenceNumber, commandChannels)
+		RestoreSequenceRowLabels(sequenceNumber, this.FixturesConfig, guiButtons)
 
 		// Label the select button to let you know your in static mode.
 		if this.SelectedSequence < 3 {
@@ -109,6 +126,7 @@ func displayMode(sequenceNumber int, mode int, this *CurrentState, sequences []*
 		}
 
 		common.RevealSequence(sequenceNumber, commandChannels)
+		RestoreSequenceRowLabels(sequenceNumber, this.FixturesConfig, guiButtons)
 
 		// Label the select button to let you know your in edit individual static mode.
 		if this.SelectedSequence < 3 {
@@ -139,6 +157,7 @@ func displayMode(sequenceNumber int, mode int, this *CurrentState, sequences []*
 			// Reveal the selected sequence.
 			common.RevealSequence(sequenceNumber, commandChannels)
 		}
+		RestoreSequenceRowLabels(sequenceNumber, this.FixturesConfig, guiButtons)
 
 		// Label the select button to let you know your in edit all static mode.
 		if this.SelectedSequence < 3 {
@@ -163,6 +182,7 @@ func displayMode(sequenceNumber int, mode int, this *CurrentState, sequences []*
 
 		// Reveal the chaser sequence.
 		common.RevealSequence(common.GlobalChaserSequenceNumber, commandChannels)
+		RestoreSequenceRowLabels(sequenceNumber, this.FixturesConfig, guiButtons)
 
 		// Label the select button to let you know your in chaser mode.
 		if this.SelectedSequence < 3 {
@@ -187,6 +207,7 @@ func displayMode(sequenceNumber int, mode int, this *CurrentState, sequences []*
 
 		// Reveal the chaser sequence.
 		common.RevealSequence(common.GlobalChaserSequenceNumber, commandChannels)
+		RestoreSequenceRowLabels(sequenceNumber, this.FixturesConfig, guiButtons)
 
 		// Select individual fixtures.
 		this.SelectAllStaticFixtures = false
@@ -214,6 +235,7 @@ func displayMode(sequenceNumber int, mode int, this *CurrentState, sequences []*
 
 		// Reveal the chaser sequence.
 		common.RevealSequence(common.GlobalChaserSequenceNumber, commandChannels)
+		RestoreSequenceRowLabels(sequenceNumber, this.FixturesConfig, guiButtons)
 
 		// Select all fixtures.
 		this.SelectAllStaticFixtures = true
@@ -296,26 +318,20 @@ func displayMode(sequenceNumber int, mode int, this *CurrentState, sequences []*
 		if this.SelectedType == "scanner" {
 			common.HideSequence(common.GlobalChaserSequenceNumber, commandChannels)
 		}
-
 		// Hide the normal sequence.
 		common.HideSequence(sequenceNumber, commandChannels)
-
 		// Display the fixture status bar.
 		showFixtureStatus(this.TargetSequence, sequences[sequenceNumber], eventsForLaunchpad, guiButtons, commandChannels)
-
 		// Label the select button to let you know your in status mode.
 		if this.SelectedSequence < 3 {
 			common.LightLamp(common.Button{X: 8, Y: this.SelectedSequence}, colors.Green, common.MAX_DMX_BRIGHTNESS, eventsForLaunchpad, guiButtons)
 			common.LabelButton(8, this.SelectedSequence, "Status >", guiButtons)
 		}
-
 		return
 	}
-
 	if debug {
 		fmt.Printf("%d: No Mode Selected\n", sequenceNumber)
 	}
-
 }
 
 func printMode(mode int) string {
