@@ -582,7 +582,6 @@ func main() {
 	this.SelectedSequence = 0
 	this.SelectedType = "rgb"
 	buttons.InitButtons(&this, sequences[0].SequenceColors, eventsForLaunchpad, guiButtons)
-	fixture.RefreshSequenceIcons(fixturesConfig, guiButtons)
 
 	// Label the right hand buttons.
 	panel.LabelRightHandButtons()
@@ -590,6 +589,8 @@ func main() {
 	// Clear the pad. Strobe is set to 0.
 	fixture.AllFixturesOff(sequences, eventsForLaunchpad, guiButtons, this.DmxControllerConfig, fixturesConfig, this.DmxInterfacePresent)
 	buttons.Clear(&this, sequences, fixturesConfig, commandChannels, eventsForLaunchpad, guiButtons, updateChannels)
+
+	fixture.RefreshSequenceIcons(fixturesConfig, guiButtons)
 
 	// Callback to reinitialise the launchpad on reconnect.
 	if this.Pad != nil {

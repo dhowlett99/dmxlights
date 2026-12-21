@@ -54,6 +54,7 @@ type Button struct {
 	button    *noHoverButton
 	rectangle *canvas.Rectangle
 	iconRow   *fyne.Container
+	labelBox  *fyne.Container
 	container *fyne.Container
 }
 
@@ -305,6 +306,9 @@ func (panel *MyPanel) UpdateButtonColor(alight common.ALight, GuiFlashButtons []
 				panel.Buttons[x][y].rectangle.FillColor = c
 				panel.Buttons[x][y].rectangle.Refresh()
 			}
+			if panel.Buttons[x][y].button != nil {
+				panel.renderButtonText(x, y, panel.Buttons[x][y].button.rawLabel)
+			}
 			if panel.Buttons[x][y].container != nil {
 				panel.Buttons[x][y].container.Refresh()
 			}
@@ -333,6 +337,9 @@ func (panel *MyPanel) UpdateButtonColor(alight common.ALight, GuiFlashButtons []
 						panel.Buttons[x][y].rectangle.FillColor = common.ConvertRGBtoRGBA(msg.OnColor)
 						panel.Buttons[x][y].rectangle.Refresh()
 					}
+					if panel.Buttons[x][y].button != nil {
+						panel.renderButtonText(x, y, panel.Buttons[x][y].button.rawLabel)
+					}
 					if panel.Buttons[x][y].container != nil {
 						panel.Buttons[x][y].container.Refresh()
 					}
@@ -352,6 +359,9 @@ func (panel *MyPanel) UpdateButtonColor(alight common.ALight, GuiFlashButtons []
 						panel.Buttons[x][y].rectangle.FillColor = common.ConvertRGBtoRGBA(msg.OffColor)
 						panel.Buttons[x][y].rectangle.Refresh()
 					}
+					if panel.Buttons[x][y].button != nil {
+						panel.renderButtonText(x, y, panel.Buttons[x][y].button.rawLabel)
+					}
 					if panel.Buttons[x][y].container != nil {
 						panel.Buttons[x][y].container.Refresh()
 					}
@@ -368,27 +378,92 @@ func (panel *MyPanel) UpdateButtonColor(alight common.ALight, GuiFlashButtons []
 	}
 }
 
-func formatButtonLabel(label string, hasIcon bool) string {
-	// If the label contains a space, replace it with a new line.
-	label = strings.Replace(label, " ", "\n", 2)
-	// If the label contains a period, replace it with a new line.
-	label = strings.Replace(label, ".", "\n", 2)
-	if hasIcon && label != "" && !strings.HasPrefix(label, "\n") {
-		label = "\n" + label
-	}
-	return label
-}
-
 func (panel *MyPanel) hasVisibleIcons(X, Y int) bool {
 	row := panel.Buttons[X][Y].iconRow
 	return row != nil && len(row.Objects) > 0
 }
 
+func splitLabelLines(label string, hasIcon bool) []string {
+	label = strings.TrimSpace(label)
+	if label == "" {
+		return nil
+	}
+	label = strings.Replace(label, " ", "\n", 2)
+	label = strings.Replace(label, ".", "\n", 2)
+	lines := strings.Split(label, "\n")
+
+	maxLines := 3
+	if hasIcon {
+		maxLines = 2
+	}
+	if len(lines) > maxLines {
+		extra := strings.Join(lines[maxLines-1:], "/")
+		lines = append(lines[:maxLines-1], extra)
+	}
+	for idx, line := range lines {
+		runes := []rune(line)
+		if len(runes) > 10 {
+			lines[idx] = string(runes[:9]) + "…"
+		}
+	}
+	return lines
+}
+
+func fontSizeForLines(lines []string) float32 {
+	maxLen := 0
+	for _, l := range lines {
+		if n := len([]rune(l)); n > maxLen {
+			maxLen = n
+		}
+	}
+	switch {
+	case maxLen <= 6:
+		return 12.5
+	case maxLen <= 8:
+		return 10.5
+	default:
+		return 9.0
+	}
+}
+
+func (panel *MyPanel) renderButtonText(X, Y int, rawLabel string) {
+	box := panel.Buttons[X][Y].labelBox
+	if box == nil {
+		return
+	}
+	hasIcon := panel.hasVisibleIcons(X, Y)
+	lines := splitLabelLines(rawLabel, hasIcon)
+	fontSize := fontSizeForLines(lines)
+
+	// Pick crisp contrast color (white text on dark/black pads, dark text on bright pads).
+	textColor := color.Color(color.NRGBA{R: 25, G: 25, B: 28, A: 255})
+	if rect := panel.Buttons[X][Y].rectangle; rect != nil {
+		if r, g, b, _ := rect.FillColor.RGBA(); (uint32(r)+uint32(g)+uint32(b))/3 < 0x6000 {
+			textColor = color.NRGBA{R: 235, G: 235, B: 240, A: 255}
+		}
+	}
+
+	objs := make([]fyne.CanvasObject, 0, len(lines)+1)
+	if hasIcon && len(lines) > 0 {
+		spacer := canvas.NewRectangle(color.Transparent)
+		spacer.SetMinSize(fyne.NewSize(1, 22))
+		objs = append(objs, spacer)
+	}
+	for _, line := range lines {
+		txt := canvas.NewText(line, textColor)
+		txt.TextSize = fontSize
+		txt.Alignment = fyne.TextAlignCenter
+		objs = append(objs, container.NewCenter(txt))
+	}
+	box.Objects = objs
+	box.Refresh()
+}
+
 func (panel *MyPanel) UpdateButtonLabel(X int, Y int, label string) {
 	fyne.Do(func() {
 		if panel.Buttons[X][Y].button != nil {
-			panel.Buttons[X][Y].button.Text = formatButtonLabel(label, panel.hasVisibleIcons(X, Y))
-			panel.Buttons[X][Y].button.Refresh()
+			panel.Buttons[X][Y].button.rawLabel = label
+			panel.renderButtonText(X, Y, label)
 		}
 	})
 }
@@ -410,7 +485,6 @@ func (panel *MyPanel) UpdateButtonIcons(X int, Y int, iconNames []string) {
 		if row == nil {
 			return
 		}
-		wasVisible := len(row.Objects) > 0
 
 		// Choose icon size based on exact slot count (1, 2, 3, or 4).
 		var iconSize fyne.Size
@@ -437,12 +511,8 @@ func (panel *MyPanel) UpdateButtonIcons(X int, Y int, iconNames []string) {
 		row.Objects = objs
 		row.Refresh()
 
-		nowVisible := len(objs) > 0
-		btn := panel.Buttons[X][Y].button
-		if btn != nil && wasVisible != nowVisible {
-			raw := strings.TrimPrefix(btn.Text, "\n")
-			btn.Text = formatButtonLabel(raw, nowVisible)
-			btn.Refresh()
+		if panel.Buttons[X][Y].button != nil {
+			panel.renderButtonText(X, Y, panel.Buttons[X][Y].button.rawLabel)
 		}
 		if panel.Buttons[X][Y].container != nil {
 			panel.Buttons[X][Y].container.Refresh()
@@ -556,6 +626,7 @@ func (panel *MyPanel) PopupNotFoundMessage(myWindow fyne.Window, dmxInterface De
 // So we extend the button wiget to have a null MouseIn func.
 type noHoverButton struct {
 	widget.Button
+	rawLabel    string
 	onMouseDown func()
 	onMouseUp   func()
 }
@@ -607,7 +678,7 @@ func (panel *MyPanel) GenerateRow(myWindow fyne.Window, rowNumber int,
 		X := columnNumber
 
 		var skipPopup bool
-		button.button = newNoHoverButton("     ", func() {
+		button.button = newNoHoverButton("", func() {
 			// Preset 24 is now the freeze button.
 			if Y == 7 && X == 7 {
 				skipPopup = true
@@ -722,21 +793,24 @@ func (panel *MyPanel) GenerateRow(myWindow fyne.Window, rowNumber int,
 			button.rectangle.SetMinSize(size)
 
 			button.iconRow = container.NewHBox()
+			button.labelBox = container.NewVBox()
 			iconTop := container.NewBorder(container.NewCenter(button.iconRow), nil, nil, nil, nil)
-			button.container = container.NewStack(button.rectangle, iconTop, button.button)
+			labelCenter := container.NewCenter(button.labelBox)
+			button.container = container.NewStack(button.rectangle, iconTop, labelCenter, button.button)
 			containers = append(containers, button.container)
 		}
 		button.button.Importance = widget.LowImportance
 		NewButton := Button{}
 		NewButton.button = button.button
 		NewButton.iconRow = button.iconRow
+		NewButton.labelBox = button.labelBox
 		NewButton.container = button.container
 		NewButton.rectangle = button.rectangle
 		panel.Buttons[columnNumber][rowNumber] = NewButton
 
 	}
 
-	row0 := container.New(layout.NewHBoxLayout(), containers[0], containers[1], containers[2], containers[3], containers[4], containers[5], containers[6], containers[7], containers[8])
+	row0 := container.New(layout.NewGridLayout(9), containers[0], containers[1], containers[2], containers[3], containers[4], containers[5], containers[6], containers[7], containers[8])
 
 	return row0
 }
