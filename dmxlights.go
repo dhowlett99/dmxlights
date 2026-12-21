@@ -638,6 +638,13 @@ func main() {
 
 	myWindow.SetContent(content)
 
+	// Attach keyboard handler to main window: Escape triggers Clear.
+	myWindow.Canvas().SetOnTypedKey(func(key *fyne.KeyEvent) {
+		if key.Name == fyne.KeyEscape {
+			go buttons.Clear(&this, sequences, fixturesConfig, commandChannels, eventsForLaunchpad, guiButtons, updateChannels)
+		}
+	})
+
 	// Main menu.
 	openProject := fyne.NewMenuItem("Open", func() {
 		gui.FileOpen(myWindow, startConfig, &this, sequences, this.DmxControllerConfig, fixturesConfig,
