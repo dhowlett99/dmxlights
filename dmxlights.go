@@ -273,7 +273,7 @@ func main() {
 	})
 
 	// Create a channel to send events to the launchpad.
-	eventsForLaunchpad := make(chan common.ALight)
+	eventsForLaunchpad := make(chan common.ALight, 256)
 
 	// We need to be in programmers mode to use the launchpad.
 	if this.LaunchPadConnected {
@@ -281,7 +281,7 @@ func main() {
 	}
 
 	// Create a channel to send events to the GUI.
-	guiButtons := make(chan common.ALight)
+	guiButtons := make(chan common.ALight, 256)
 
 	// Make space for info on which GUI button is flashing.
 	GuiFlashButtons := make([][]common.ALight, 10)
@@ -320,7 +320,15 @@ func main() {
 				model.Show()
 			})
 		} else {
-			dmxManager.CloseAll()
+			done := make(chan struct{})
+			go func() {
+				dmxManager.CloseAll()
+				close(done)
+			}()
+			select {
+			case <-done:
+			case <-time.After(500 * time.Millisecond):
+			}
 			os.Exit(0)
 		}
 	})
