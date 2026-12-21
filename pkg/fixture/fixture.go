@@ -623,22 +623,26 @@ func SendToAllFixtures(fixtureChannels []chan common.FixtureCommand, command com
 	}
 }
 
-// RefreshSequenceIcons updates the GUI sequence and switch grid buttons with each fixture's configured icon.
+// RefreshSequenceIcons updates the GUI sequence and switch grid buttons with up to 4 fixture icons
+// and combined labels for all fixtures assigned to the same Group and Number.
 func RefreshSequenceIcons(fixturesConfig *Fixtures, guiButtons chan common.ALight) {
 	if fixturesConfig == nil || guiButtons == nil {
 		return
 	}
-	// Clear existing sequence (Y=0..2) and switch (Y=3) row icons.
+	// Clear existing sequence (Y=0..2) and switch (Y=3) row icons, plus sequence labels (Y=0..2).
 	for y := 0; y < 4; y++ {
 		for x := 0; x < 8; x++ {
-			common.SetButtonIcon(x, y, "", guiButtons)
+			common.SetButtonIcons(x, y, nil, guiButtons)
+			if y < 3 {
+				common.LabelButton(x, y, "", guiButtons)
+			}
 		}
 	}
 
 	// Index icons by both Name and Label so switches using UseFixture inherit them cleanly.
 	iconByFixture := make(map[string]string)
 	for _, f := range fixturesConfig.Fixtures {
-		if f.Icon != "" {
+		if f.Icon != "" && f.Icon != "None" {
 			if f.Name != "" {
 				iconByFixture[f.Name] = f.Icon
 			}
@@ -648,18 +652,44 @@ func RefreshSequenceIcons(fixturesConfig *Fixtures, guiButtons chan common.ALigh
 		}
 	}
 
+	type cellKey struct{ row, col int }
+	cellIcons := make(map[cellKey][]string)
+	cellLabels := make(map[cellKey][]string)
+
 	for _, f := range fixturesConfig.Fixtures {
 		seqRow := f.Group - 1
 		if f.Type == "switch" {
 			seqRow = 3 // Switch row is always Launchpad Y=3 (GUI Y=4).
 		}
 		col := f.Number - 1
+		if seqRow < 0 || seqRow >= 4 || col < 0 || col >= 8 {
+			continue
+		}
+
 		iconName := f.Icon
-		if iconName == "" && f.Type == "switch" && f.UseFixture != "" {
+		if (iconName == "" || iconName == "None") && f.Type == "switch" && f.UseFixture != "" {
 			iconName = iconByFixture[f.UseFixture]
 		}
-		if seqRow >= 0 && seqRow < 4 && col >= 0 && col < 8 {
-			common.SetButtonIcon(col, seqRow, iconName, guiButtons)
+
+		k := cellKey{seqRow, col}
+		if iconName != "" && iconName != "None" && len(cellIcons[k]) < 4 {
+			cellIcons[k] = append(cellIcons[k], iconName)
 		}
+		if seqRow < 3 && f.Type != "switch" {
+			lbl := f.Label
+			if lbl == "" {
+				lbl = f.Name
+			}
+			if lbl != "" {
+				cellLabels[k] = append(cellLabels[k], lbl)
+			}
+		}
+	}
+
+	for k, iconList := range cellIcons {
+		common.SetButtonIcons(k.col, k.row, iconList, guiButtons)
+	}
+	for k, labelList := range cellLabels {
+		common.LabelButton(k.col, k.row, strings.Join(labelList, " "), guiButtons)
 	}
 }

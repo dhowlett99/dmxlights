@@ -53,7 +53,7 @@ const ColumnWidth int = 9
 type Button struct {
 	button    *noHoverButton
 	rectangle *canvas.Rectangle
-	icon      *canvas.Image
+	iconRow   *fyne.Container
 	container *fyne.Container
 }
 
@@ -270,9 +270,9 @@ func (panel *MyPanel) UpdateButtonColor(alight common.ALight, GuiFlashButtons []
 		return
 	}
 
-	// Shortcut to set a fixture icon on a grid button.
+	// Shortcut to set fixture icons on a grid button.
 	if alight.UpdateIcon {
-		panel.UpdateButtonIcon(alight.Button.X, alight.Button.Y, alight.Icon)
+		panel.UpdateButtonIcons(alight.Button.X, alight.Button.Y, alight.Icons)
 		return
 	}
 
@@ -379,41 +379,71 @@ func formatButtonLabel(label string, hasIcon bool) string {
 	return label
 }
 
+func (panel *MyPanel) hasVisibleIcons(X, Y int) bool {
+	row := panel.Buttons[X][Y].iconRow
+	return row != nil && len(row.Objects) > 0
+}
+
 func (panel *MyPanel) UpdateButtonLabel(X int, Y int, label string) {
 	fyne.Do(func() {
 		if panel.Buttons[X][Y].button != nil {
-			hasIcon := panel.Buttons[X][Y].icon != nil && !panel.Buttons[X][Y].icon.Hidden
-			panel.Buttons[X][Y].button.Text = formatButtonLabel(label, hasIcon)
+			panel.Buttons[X][Y].button.Text = formatButtonLabel(label, panel.hasVisibleIcons(X, Y))
 			panel.Buttons[X][Y].button.Refresh()
 		}
 	})
 }
 
-func (panel *MyPanel) UpdateButtonIcon(X int, Y int, iconName string) {
-	res := icons.GetFixtureIcon(iconName)
+func (panel *MyPanel) UpdateButtonIcons(X int, Y int, iconNames []string) {
+	// Filter to valid icon resources (up to 4).
+	var validResources []fyne.Resource
+	for _, name := range iconNames {
+		if res := icons.GetFixtureIcon(name); res != nil {
+			validResources = append(validResources, res)
+			if len(validResources) == 4 {
+				break
+			}
+		}
+	}
+
 	fyne.Do(func() {
-		img := panel.Buttons[X][Y].icon
-		if img == nil {
+		row := panel.Buttons[X][Y].iconRow
+		if row == nil {
 			return
 		}
-		wasHidden := img.Hidden
-		if res == nil {
-			img.Resource = nil
-			img.Hidden = true
-		} else {
-			img.Resource = res
-			img.Hidden = false
-		}
-		img.Refresh()
+		wasVisible := len(row.Objects) > 0
 
-		// Re-align existing label text below the icon if icon visibility changed.
+		// Choose icon size based on exact slot count (1, 2, 3, or 4).
+		var iconSize fyne.Size
+		switch len(validResources) {
+		case 1:
+			iconSize = fyne.NewSize(26, 26)
+		case 2:
+			iconSize = fyne.NewSize(24, 24)
+		case 3:
+			iconSize = fyne.NewSize(20, 20)
+		case 4:
+			iconSize = fyne.NewSize(16, 16)
+		}
+
+		// Build only the exact number of slots needed.
+		objs := make([]fyne.CanvasObject, 0, len(validResources))
+		for _, res := range validResources {
+			img := canvas.NewImageFromResource(res)
+			img.FillMode = canvas.ImageFillContain
+			img.SetMinSize(iconSize)
+			objs = append(objs, img)
+		}
+
+		row.Objects = objs
+		row.Refresh()
+
+		nowVisible := len(objs) > 0
 		btn := panel.Buttons[X][Y].button
-		if btn != nil && wasHidden != img.Hidden {
+		if btn != nil && wasVisible != nowVisible {
 			raw := strings.TrimPrefix(btn.Text, "\n")
-			btn.Text = formatButtonLabel(raw, !img.Hidden)
+			btn.Text = formatButtonLabel(raw, nowVisible)
 			btn.Refresh()
 		}
-
 		if panel.Buttons[X][Y].container != nil {
 			panel.Buttons[X][Y].container.Refresh()
 		}
@@ -686,25 +716,22 @@ func (panel *MyPanel) GenerateRow(myWindow fyne.Window, rowNumber int,
 			containers = append(containers, container1)
 		} else {
 			button.rectangle = canvas.NewRectangle(colors.White)
-			size := fyne.Size{Height: 80, Width: 80}
+			size := fyne.Size{}
+			size.Height = 80
+			size.Width = 80
 			button.rectangle.SetMinSize(size)
 
-			button.icon = &canvas.Image{}
-			button.icon.FillMode = canvas.ImageFillContain
-			button.icon.SetMinSize(fyne.NewSize(26, 26))
-			button.icon.Hidden = true
-
-			iconTop := container.NewBorder(container.NewCenter(button.icon), nil, nil, nil, nil)
+			button.iconRow = container.NewHBox()
+			iconTop := container.NewBorder(container.NewCenter(button.iconRow), nil, nil, nil, nil)
 			button.container = container.NewStack(button.rectangle, iconTop, button.button)
 			containers = append(containers, button.container)
 		}
 		button.button.Importance = widget.LowImportance
-		NewButton := Button{
-			button:    button.button,
-			icon:      button.icon,
-			container: button.container,
-			rectangle: button.rectangle,
-		}
+		NewButton := Button{}
+		NewButton.button = button.button
+		NewButton.iconRow = button.iconRow
+		NewButton.container = button.container
+		NewButton.rectangle = button.rectangle
 		panel.Buttons[columnNumber][rowNumber] = NewButton
 
 	}

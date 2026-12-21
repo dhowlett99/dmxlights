@@ -154,7 +154,7 @@ type ALight struct {
 	ColorDisplay        bool
 	ColorDisplayControl ColorDisplayControl
 	UpdateIcon          bool
-	Icon                string
+	Icons               []string
 }
 
 // Used for static fades, remember the last color.
@@ -1364,16 +1364,28 @@ func LabelButton(X int, Y int, label string, guiButtons chan ALight) {
 	guiButtons <- event
 }
 
-// SetButtonIcon sends an icon update for a GUI grid button (Launchpad coordinates X: 0..7, Y: 0..2).
-func SetButtonIcon(X int, Y int, iconName string, guiButtons chan ALight) {
+// SetButtonIcons sends up to 4 fixture icons for a GUI grid button (Launchpad X: 0..7, Y: 0..3).
+func SetButtonIcons(X int, Y int, iconNames []string, guiButtons chan ALight) {
 	if guiButtons == nil {
 		return
+	}
+	if len(iconNames) > 4 {
+		iconNames = iconNames[:4]
 	}
 	guiButtons <- ALight{
 		Button:     Button{X: X, Y: Y + 1},
 		UpdateIcon: true,
-		Icon:       iconName,
+		Icons:      iconNames,
 	}
+}
+
+// SetButtonIcon sets a single fixture icon (or clears all icons when iconName == "").
+func SetButtonIcon(X int, Y int, iconName string, guiButtons chan ALight) {
+	if iconName == "" {
+		SetButtonIcons(X, Y, nil, guiButtons)
+		return
+	}
+	SetButtonIcons(X, Y, []string{iconName}, guiButtons)
 }
 
 // LightOn Turn on a Light.
