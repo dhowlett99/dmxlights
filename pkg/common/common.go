@@ -155,6 +155,9 @@ type ALight struct {
 	ColorDisplayControl ColorDisplayControl
 	UpdateIcon          bool
 	Icons               []string
+	UpdatePanTilt       bool
+	Pan                 uint8
+	Tilt                uint8
 }
 
 // Used for static fades, remember the last color.
@@ -2135,4 +2138,21 @@ func ClearOverrides(override Override) Override {
 	override.Gobo = override.StartingGobo
 
 	return override
+}
+
+// Helper in pkg/common/common.go:
+func UpdateButtonPanTilt(X int, Y int, pan uint8, tilt uint8, guiButtons chan ALight) {
+	if guiButtons == nil || X < 0 || X > 7 || Y < 0 || Y > 7 {
+		return
+	}
+	select {
+	case guiButtons <- ALight{
+		Button:        Button{X: X, Y: Y + 1},
+		UpdatePanTilt: true,
+		Pan:           pan,
+		Tilt:          tilt,
+	}:
+	default:
+		// Non-blocking drop if UI queue is saturated during rapid sweeps
+	}
 }

@@ -53,6 +53,8 @@ func playScanner(fixtureNumber int, cmd common.FixtureCommand, fixtures *Fixture
 
 		// Scannner is rotating, work out what to do with the launchpad lamps.
 		if !cmd.Hidden {
+			common.UpdateButtonPanTilt(fixtureNumber, cmd.SequenceNumber, uint8(fixture.Pan), uint8(fixture.Tilt), guiButtons)
+
 			// Every quater turn, display a color to represent a position in the rotation.
 			howOftern := cmd.NumberSteps / 4
 			if howOftern != 0 {
@@ -62,6 +64,7 @@ func playScanner(fixtureNumber int, cmd common.FixtureCommand, fixtures *Fixture
 					//common.LabelButton(fixtureNumber, cmd.SequenceNumber, "", guiButtons)
 				}
 			}
+
 		}
 	} else {
 		// This scanner is disabled, shut it off.

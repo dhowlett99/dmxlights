@@ -60,13 +60,17 @@ var padlightsTileResource = fyne.NewStaticResource("padlights_icon.png", padligh
 const ColumnWidth int = 9
 
 type Button struct {
-	button    *noHoverButton
-	rectangle *canvas.Rectangle
-	iconRow   *fyne.Container
-	labelBox  *fyne.Container
-	container *fyne.Container
-	rawLabel  string
-	iconNames []string
+	button     *noHoverButton
+	rectangle  *canvas.Rectangle
+	iconRow    *fyne.Container
+	labelBox   *fyne.Container
+	container  *fyne.Container
+	rawLabel   string
+	iconNames  []string
+	panTiltBox *fyne.Container
+	panTiltH   *canvas.Line
+	panTiltV   *canvas.Line
+	panTiltDot *canvas.Circle
 }
 
 type MyPanel struct {
@@ -301,6 +305,23 @@ func (panel *MyPanel) UpdateButtonColor(alight common.ALight, GuiFlashButtons []
 	// Shortcut to set fixture icons on a grid button.
 	if alight.UpdateIcon {
 		panel.UpdateButtonIcons(alight.Button.X, alight.Button.Y, alight.Icons)
+		return
+	}
+
+	if alight.UpdatePanTilt {
+		x, y := alight.Button.X, alight.Button.Y
+		px := 10 + (float32(alight.Pan)/255.0)*60.0 - 5
+		py := 10 + (float32(alight.Tilt)/255.0)*60.0 - 5
+		fyne.Do(func() {
+			btn := panel.Buttons[x][y]
+			if btn.panTiltBox != nil && btn.panTiltDot != nil {
+				if !btn.panTiltBox.Visible() {
+					btn.panTiltBox.Show()
+				}
+				btn.panTiltDot.Move(fyne.NewPos(px, py))
+				btn.panTiltDot.Refresh()
+			}
+		})
 		return
 	}
 
@@ -835,7 +856,29 @@ func (panel *MyPanel) GenerateRow(myWindow fyne.Window, rowNumber int,
 			button.labelBox = container.NewVBox()
 			iconTop := container.NewBorder(container.NewCenter(button.iconRow), nil, nil, nil, nil)
 			labelCenter := container.NewCenter(button.labelBox)
-			button.container = container.NewStack(button.rectangle, iconTop, labelCenter, button.button)
+
+			// Subtle 80x80 Pan/Tilt radar overlay (hidden until a scanner updates Pan/Tilt)
+			hLine := canvas.NewLine(color.RGBA{255, 255, 255, 45})
+			hLine.Position1 = fyne.NewPos(10, 40)
+			hLine.Position2 = fyne.NewPos(70, 40)
+
+			vLine := canvas.NewLine(color.RGBA{255, 255, 255, 45})
+			vLine.Position1 = fyne.NewPos(40, 10)
+			vLine.Position2 = fyne.NewPos(40, 70)
+
+			dot := canvas.NewCircle(color.RGBA{0, 229, 255, 230})
+			dot.Resize(fyne.NewSize(10, 10))
+			dot.Move(fyne.NewPos(35, 35)) // Center (127, 127)
+
+			ptBox := container.NewWithoutLayout(hLine, vLine, dot)
+			ptBox.Hide()
+
+			button.panTiltBox = ptBox
+			button.panTiltH = hLine
+			button.panTiltV = vLine
+			button.panTiltDot = dot
+
+			button.container = container.NewStack(button.rectangle, ptBox, iconTop, labelCenter, button.button)
 			containers = append(containers, button.container)
 		}
 		button.button.Importance = widget.LowImportance
@@ -845,6 +888,10 @@ func (panel *MyPanel) GenerateRow(myWindow fyne.Window, rowNumber int,
 		NewButton.labelBox = button.labelBox
 		NewButton.container = button.container
 		NewButton.rectangle = button.rectangle
+		NewButton.panTiltBox = button.panTiltBox
+		NewButton.panTiltH = button.panTiltH
+		NewButton.panTiltV = button.panTiltV
+		NewButton.panTiltDot = button.panTiltDot
 		panel.Buttons[columnNumber][rowNumber] = NewButton
 
 	}
