@@ -805,7 +805,7 @@ func (panel *MyPanel) GenerateRow(myWindow fyne.Window, rowNumber int,
 				fixturePanel.Show()
 
 			}) // button widget
-			myLogo := canvas.NewImageFromFile("dmxlights.png")
+			myLogo := canvas.NewImageFromFile("padlights.png")
 			container1 := container.NewStack(
 				button,
 				myLogo,

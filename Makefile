@@ -79,10 +79,10 @@ build: bump
 
 legacy-deploy:
 	rm -rf dmxlights.app/
-	$(GOPATH)/bin/fyne package --appVersion 2.0 --id $(APP_ID) -os darwin -icon dmxlights.png --tags legacy
+	$(GOPATH)/bin/fyne package --appVersion 2.0 --id $(APP_ID) -os darwin -icon padlights.png --tags legacy
 	cp Default_Project.yaml dmxlights.app/Contents/Resources/
 	cp sequences.yaml dmxlights.app/Contents/Resources/
-	cp dmxlights.png dmxlights.app/Contents/Resources/
+	cp padlights.png dmxlights.app/Contents/Resources/
 	cp *.json dmxlights.app/Contents/Resources/
 
 installer:
@@ -110,7 +110,7 @@ deploy: installer
 	$(eval BUILD := $(shell cat $(BUILD_FILE)))
 	echo "Version ${VERSION} Build ${BUILD}"	
 	rm -rf dmxlights.app/
-	$(GOPATH)/bin/fyne package --appVersion $(VERSION) -appBuild $(BUILD) --id $(APP_ID) -os darwin -icon dmxlights.png -use-raw-icon
+	$(GOPATH)/bin/fyne package --appVersion $(VERSION) -appBuild $(BUILD) --id $(APP_ID) -os darwin -icon padlights.png -use-raw-icon
 	# fix the Info.plist
 	./fix.sh dmxlights.app/Contents/Info.plist > /tmp/file
 	mv /tmp/file dmxlights.app/Contents/Info.plist
@@ -119,7 +119,7 @@ deploy: installer
 	- ./deploy_presets.sh
 	cp groups.yaml dmxlights.app/Contents/Resources/
 	cp sequences.yaml dmxlights.app/Contents/Resources/
-	cp dmxlights.png dmxlights.app/Contents/Resources/
+	cp padlights.png dmxlights.app/Contents/Resources/
 	cp labels.yaml dmxlights.app/Contents/Resources/
 	cp Credits.html dmxlights.app/Contents/Resources/
 	# sign the app after all resources are copied:

@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 280" width="960" height="280">
+  <defs>
+    <linearGradient id="bannerBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#171A21"/>
+      <stop offset="55%" stop-color="#11141B"/>
+      <stop offset="100%" stop-color="#0B0D12"/>
+    </linearGradient>
+    <linearGradient id="leftBeam" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#00E5FF" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#00E5FF" stop-opacity="0.0"/>
+    </linearGradient>
+    <linearGradient id="accentGlow" x1="0%" y1="50%" x2="100%" y2="50%">
+      <stop offset="0%" stop-color="#00E5FF" stop-opacity="0.22"/>
+      <stop offset="50%" stop-color="#D500F9" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#FF4081" stop-opacity="0.0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Outer Dark Chassis -->
+  <rect x="4" y="4" width="952" height="272" rx="28" fill="url(#bannerBg)" stroke="#2A303C" stroke-width="3"/>
+
+  <!-- Subtle Horizontal Stage Glow -->
+  <rect x="6" y="6" width="948" height="268" rx="26" fill="url(#accentGlow)"/>
+
+  <!-- Left Icon Badge Container -->
+  <rect x="40" y="34" width="212" height="212" rx="34" fill="#141820" stroke="#2E3543" stroke-width="3"/>
+  <polygon points="146,44 62,226 230,226" fill="url(#leftBeam)"/>
+
+  <!-- 3x3 Glowing RGB Pad Grid -->
+  <!-- Row 1 -->
+  <rect x="74" y="68" width="38" height="38" rx="8" fill="#FF1744" stroke="#FF8A80" stroke-width="2"/>
+  <rect x="127" y="68" width="38" height="38" rx="8" fill="#FFEA00" stroke="#FFFF8D" stroke-width="2"/>
+  <rect x="180" y="68" width="38" height="38" rx="8" fill="#00E676" stroke="#B9F6CA" stroke-width="2"/>
+
+  <!-- Row 2 -->
+  <rect x="74" y="121" width="38" height="38" rx="8" fill="#D500F9" stroke="#EA80FC" stroke-width="2"/>
+  <rect x="127" y="121" width="38" height="38" rx="8" fill="#FFFFFF" stroke="#00E5FF" stroke-width="2.5"/>
+  <rect x="180" y="121" width="38" height="38" rx="8" fill="#00E5FF" stroke="#84FFFF" stroke-width="2"/>
+
+  <!-- Row 3 -->
+  <rect x="74" y="174" width="38" height="38" rx="8" fill="#FF9100" stroke="#FFD180" stroke-width="2"/>
+  <rect x="127" y="174" width="38" height="38" rx="8" fill="#2979FF" stroke="#82B1FF" stroke-width="2"/>
+  <rect x="180" y="174" width="38" height="38" rx="8" fill="#FF4081" stroke="#FF80AB" stroke-width="2"/>
+
+  <!-- Right Side Typography -->
+  <text x="296" y="146" font-family="Helvetica Neue, Arial, sans-serif" font-weight="800" font-size="84" letter-spacing="1.5" fill="#FFFFFF">
+    Pad<tspan fill="#00E5FF">Lights</tspan>
+  </text>
+
+  <!-- Accent Divider Bar -->
+  <rect x="300" y="170" width="96" height="5" rx="2.5" fill="#00E5FF"/>
+  <rect x="404" y="170" width="44" height="5" rx="2.5" fill="#FF4081"/>
+  <rect x="456" y="170" width="24" height="5" rx="2.5" fill="#FFEA00"/>
+
+  <!-- Subtitle -->
+  <text x="300" y="212" font-family="Helvetica Neue, Arial, sans-serif" font-weight="600" font-size="20" letter-spacing="2.5" fill="#90A4AE">
+    LIVE DMX LIGHTING CONTROLLER
+  </text>
+</svg>

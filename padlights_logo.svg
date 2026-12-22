@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1A1D24"/>
+      <stop offset="100%" stop-color="#0E1015"/>
+    </linearGradient>
+    <linearGradient id="beam" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#00E5FF" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#FF4081" stop-opacity="0.0"/>
+    </linearGradient>
+  </defs>
+
+  <rect x="8" y="8" width="240" height="240" rx="44" fill="url(#bg)" stroke="#2E3440" stroke-width="4"/>
+  <polygon points="128,18 34,178 222,178" fill="url(#beam)"/>
+
+  <rect x="52" y="34" width="42" height="42" rx="9" fill="#FF1744" stroke="#FF8A80" stroke-width="2"/>
+  <rect x="107" y="34" width="42" height="42" rx="9" fill="#FFEA00" stroke="#FFFF8D" stroke-width="2"/>
+  <rect x="162" y="34" width="42" height="42" rx="9" fill="#00E676" stroke="#B9F6CA" stroke-width="2"/>
+
+  <rect x="52" y="89" width="42" height="42" rx="9" fill="#D500F9" stroke="#EA80FC" stroke-width="2"/>
+  <rect x="107" y="89" width="42" height="42" rx="9" fill="#FFFFFF" stroke="#00E5FF" stroke-width="3"/>
+  <rect x="162" y="89" width="42" height="42" rx="9" fill="#00E5FF" stroke="#84FFFF" stroke-width="2"/>
+
+  <rect x="52" y="144" width="42" height="42" rx="9" fill="#FF9100" stroke="#FFD180" stroke-width="2"/>
+  <rect x="107" y="144" width="42" height="42" rx="9" fill="#2979FF" stroke="#82B1FF" stroke-width="2"/>
+  <rect x="162" y="144" width="42" height="42" rx="9" fill="#FF4081" stroke="#FF80AB" stroke-width="2"/>
+
+  <text x="128" y="218" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-weight="800" font-size="30" letter-spacing="1" fill="#FFFFFF">
+    Pad<tspan fill="#00E5FF">Lights</tspan>
+  </text>
+  <text x="128" y="236" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-weight="600" font-size="11" letter-spacing="2.5" fill="#90A4AE">
+    DMX CONTROLLER
+  </text>
+</svg>

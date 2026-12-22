@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" width="80" height="80">
+  <defs>
+    <linearGradient id="tileBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1A1D24"/>
+      <stop offset="100%" stop-color="#0E1015"/>
+    </linearGradient>
+    <linearGradient id="tileBeam" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#00E5FF" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#FF4081" stop-opacity="0.0"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="80" height="80" rx="10" fill="url(#tileBg)"/>
+  <polygon points="40,6 8,70 72,70" fill="url(#tileBeam)"/>
+  <rect x="14" y="14" width="14" height="14" rx="3" fill="#FFEA00" stroke="#111111" stroke-width="1"/>
+  <rect x="33" y="14" width="14" height="14" rx="3" fill="#00E676" stroke="#111111" stroke-width="1"/>
+  <rect x="52" y="14" width="14" height="14" rx="3" fill="#00E5FF" stroke="#111111" stroke-width="1"/>
+  <rect x="14" y="33" width="14" height="14" rx="3" fill="#D500F9" stroke="#111111" stroke-width="1"/>
+  <rect x="33" y="33" width="14" height="14" rx="3" fill="#FFFFFF" stroke="#00E5FF" stroke-width="1.5"/>
+  <rect x="52" y="33" width="14" height="14" rx="3" fill="#2979FF" stroke="#111111" stroke-width="1"/>
+  <rect x="14" y="52" width="14" height="14" rx="3" fill="#FF9100" stroke="#111111" stroke-width="1"/>
+  <rect x="33" y="52" width="14" height="14" rx="3" fill="#FF4081" stroke="#111111" stroke-width="1"/>
+  <rect x="52" y="52" width="14" height="14" rx="3" fill="#69F0AE" stroke="#111111" stroke-width="1"/>
+</svg>

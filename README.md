@@ -1,8 +1,10 @@
-# dmxlights
+# padLights
+
+![padLighys](padlights_banner.png)
 
 A DJ lighting controller built in Go for macOS.
 
-**DMX Lights** (`dmxlights`) pairs a **Novation Launchpad Mini Mk3** control surface with affordable **FTDI USB-to-RS485 DMX interfaces** to drive multi-sequence RGB chases, multi-segment LED bars, moving-head scanners, and sound-reactive lighting scenes.
+**Pad Lights** (`padlights`) pairs a **Novation Launchpad Mini Mk3** control surface with affordable **FTDI USB-to-RS485 DMX interfaces** to drive multi-sequence RGB chases, multi-segment LED bars, moving-head scanners, and sound-reactive lighting scenes.
 
 ![Main Screen](mainScreen.png)
 
