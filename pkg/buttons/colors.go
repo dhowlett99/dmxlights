@@ -52,6 +52,8 @@ func redButton(this *CurrentState, X int, Y int, eventsForLaunchpad chan common.
 		common.LightLamp(common.RED_BUTTON, redColor, common.MAX_DMX_BRIGHTNESS, eventsForLaunchpad, guiButtons)
 		updateStaticLamp(this.SelectedSequence, this.StaticButtons[this.SelectedSequence], commandChannels)
 
+		common.LabelButton(common.RED_BUTTON.X, common.RED_BUTTON.Y, fmt.Sprintf("RED %03d", this.StaticButtons[this.SelectedSequence].Color.R), guiButtons)
+
 		// Update the status bar
 		common.UpdateStatusBar(fmt.Sprintf("Red %02d", this.StaticButtons[this.SelectedSequence].Color.R), "red", false, guiButtons)
 		return
@@ -81,6 +83,8 @@ func greenButton(this *CurrentState, X int, Y int, eventsForLaunchpad chan commo
 		common.LightLamp(common.Button{X: X, Y: Y}, greenColor, common.MAX_DMX_BRIGHTNESS, eventsForLaunchpad, guiButtons)
 		updateStaticLamp(this.SelectedSequence, this.StaticButtons[this.SelectedSequence], commandChannels)
 
+		common.LabelButton(common.GREEN_BUTTON.X, common.GREEN_BUTTON.Y, fmt.Sprintf("GREEN %03d", this.StaticButtons[this.SelectedSequence].Color.G), guiButtons)
+
 		// Update the status bar
 		common.UpdateStatusBar(fmt.Sprintf("Green %02d", this.StaticButtons[this.SelectedSequence].Color.G), "green", false, guiButtons)
 		return
@@ -108,6 +112,8 @@ func blueButton(this *CurrentState, X int, Y int, eventsForLaunchpad chan common
 		blueColor := color.RGBA{R: 0, G: 0, B: this.StaticButtons[this.SelectedSequence].Color.B}
 		common.LightLamp(common.Button{X: X, Y: Y}, blueColor, common.MAX_DMX_BRIGHTNESS, eventsForLaunchpad, guiButtons)
 		updateStaticLamp(this.SelectedSequence, this.StaticButtons[this.SelectedSequence], commandChannels)
+
+		common.LabelButton(common.BLUE_BUTTON.X, common.BLUE_BUTTON.Y, fmt.Sprintf("BLUE %03d", this.StaticButtons[this.SelectedSequence].Color.B), guiButtons)
 
 		// Update the status bar
 		common.UpdateStatusBar(fmt.Sprintf("Blue %02d", this.StaticButtons[this.SelectedSequence].Color.B), "blue", false, guiButtons)

@@ -82,7 +82,6 @@ func main() {
 	})
 
 	myWindow := myApp.NewWindow("DMX Lights")
-	myWindow.Resize(fyne.NewSize(400, 50))
 
 	if desk, ok := myApp.(desktop.App); ok {
 		menu := fyne.NewMenu("MyApp",
@@ -546,22 +545,18 @@ func main() {
 	squares := container.New(layout.NewGridLayoutWithRows(gui.ColumnWidth), row0, row1, row2, row3, row4, row5, row6, row7, row8)
 
 	// Create top status bar.
+	// Keep original HBoxLayout with 1 spacer per visible group so MinSize stays < 733px.
+	// Create top status bar with equal spacing between Tilt, Pan, Sensitivity, and Master.
 	topStatusBar := container.New(layout.NewHBoxLayout(),
 		panel.ColorDisplay,
+		layout.NewSpacer(),
 		upLabel,
-		redLabel,
-		greenLabel,
+		layout.NewSpacer(),
 		blueLabel,
-		layout.NewSpacer(),
-		layout.NewSpacer(),
-		layout.NewSpacer(),
 		layout.NewSpacer(),
 		sensitivityLabel,
 		layout.NewSpacer(),
-		layout.NewSpacer(),
 		masterLabel,
-		layout.NewSpacer(),
-		layout.NewSpacer(),
 		layout.NewSpacer(),
 		toolbar,
 	)
@@ -637,6 +632,8 @@ func main() {
 	common.ShowStrobeButtonStatus(this.Strobe[this.SelectedSequence], eventsForLaunchpad, guiButtons)
 
 	myWindow.SetContent(content)
+	myWindow.Resize(content.MinSize())
+	myWindow.CenterOnScreen()
 
 	// Attach keyboard handler to main window: Escape triggers Clear.
 	myWindow.Canvas().SetOnTypedKey(func(key *fyne.KeyEvent) {
