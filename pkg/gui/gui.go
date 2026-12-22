@@ -46,7 +46,16 @@ import (
 	"github.com/dhowlett99/dmxlights/pkg/override"
 	"github.com/dhowlett99/dmxlights/pkg/presets"
 	"github.com/dhowlett99/dmxlights/pkg/sound"
+
+	_ "embed"
 )
+
+// ... your existing imports ...
+
+//go:embed padlights_icon.png
+var padlightsIconBytes []byte
+
+var padlightsTileResource = fyne.NewStaticResource("padlights_icon.png", padlightsIconBytes)
 
 const ColumnWidth int = 9
 
@@ -796,22 +805,26 @@ func (panel *MyPanel) GenerateRow(myWindow fyne.Window, rowNumber int,
 		}
 
 		if X == 8 && Y == 0 {
-			button := widget.NewButton("DMXLIGI", func() {
+			logoBtn := widget.NewButton("", func() {
 				fixturePanel, err := editor.NewFixturePanel(this, sequences, myWindow, groupConfig, fixturesConfig, eventsForLaunchpad, guiButtons, commandChannels, SwitchOverrides)
 				if err != nil {
 					fmt.Printf("config not found for Group %d and Fixture %d  - %s\n", Y, X, err)
 					return
 				}
 				fixturePanel.Show()
+			})
+			logoBtn.Importance = widget.LowImportance
 
-			}) // button widget
-			myLogo := canvas.NewImageFromFile("padlights.png")
+			myLogo := canvas.NewImageFromResource(padlightsTileResource)
+			myLogo.FillMode = canvas.ImageFillContain
+
 			container1 := container.NewStack(
-				button,
+				logoBtn,
 				myLogo,
 			)
 			containers = append(containers, container1)
 		} else {
+
 			button.rectangle = canvas.NewRectangle(colors.White)
 			size := fyne.Size{}
 			size.Height = 80
