@@ -580,7 +580,6 @@ func main() {
 	// Now configure the panel content to contain the top toolbar and the squares.
 	main := container.NewBorder(topStatusBar, nil, nil, nil, squares)
 	content := container.NewBorder(main, nil, nil, nil, bottonStatusBar)
-	fmt.Printf("top=%v squares=%v bottom=%v\n", topStatusBar.MinSize(), squares.MinSize(), bottonStatusBar.MinSize())
 
 	// Start threads for each sequence.
 	for sequenceNumber := 0; sequenceNumber < numberOfSequences; sequenceNumber++ {
