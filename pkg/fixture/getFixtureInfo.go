@@ -1108,9 +1108,7 @@ func GetNumberOfFixturesInGroup(sequenceNumber int, fixturesConfig *Fixtures) in
 		return 0
 	}
 
-	// Deduplicate by fixture.Number (1..8), which represents the sequencer channel slot.
-	// Multiple physical fixtures sharing the same Number in a group (e.g., PARs + XBricks on Universe 1,
-	// or fixtures split across Universe 1 and Universe 2) all map onto the 8 sequencer channels.
+	// Deduplicate by sequencer channel slot (1..N).
 	seen := make(map[int]bool)
 
 	if debug {
@@ -1123,26 +1121,31 @@ func GetNumberOfFixturesInGroup(sequenceNumber int, fixturesConfig *Fixtures) in
 			continue
 		}
 
+		cellSlots := multiFixtureCellIndices(f.Channels)
+		if len(cellSlots) > 1 {
+			for _, slot := range cellSlots {
+				if !seen[slot] {
+					seen[slot] = true
+					count++
+				}
+			}
+			continue
+		}
+
+		if f.FixtureInfo.MultiFixtureDevice && f.FixtureInfo.NumberSubFixtures > 1 {
+			for slot := 1; slot <= f.FixtureInfo.NumberSubFixtures; slot++ {
+				if !seen[slot] {
+					seen[slot] = true
+					count++
+				}
+			}
+			continue
+		}
+
 		if seen[f.Number] {
 			continue
 		}
 		seen[f.Number] = true
-
-		subCount := countMultiFixtureCells(f.Channels)
-		if f.FixtureInfo.MultiFixtureDevice || subCount > 1 {
-			if subCount == 0 && f.FixtureInfo.NumberSubFixtures > 0 {
-				subCount = f.FixtureInfo.NumberSubFixtures
-			}
-			if debug {
-				fmt.Printf("\t%d: Found MultiFixtureDevice %d -> %d sub-fixtures\n", sequenceNumber, f.Number, subCount)
-			}
-			count += subCount
-			break
-		}
-
-		if debug {
-			fmt.Printf("\t%d: Found fixture %d\n", sequenceNumber, f.Number)
-		}
 		count++
 	}
 
@@ -1152,27 +1155,20 @@ func GetNumberOfFixturesInGroup(sequenceNumber int, fixturesConfig *Fixtures) in
 	return count
 }
 
-// countMultiFixtureCells counts distinct RGB cells (Red1, Red2, Red3, ...) in a MultiFixtureDevice.
-func countMultiFixtureCells(channels []Channel) int {
-	cells := make(map[string]bool)
+// multiFixtureCellIndices returns the distinct numeric suffixes (e.g. 1..4 or 5..8) from Red<N> channels.
+func multiFixtureCellIndices(channels []Channel) []int {
+	seen := make(map[int]bool)
+	var slots []int
 
 	for _, ch := range channels {
 		name := strings.TrimSpace(ch.Name)
 		if strings.HasPrefix(name, "Red") {
 			suffix := strings.TrimSpace(strings.TrimPrefix(name, "Red"))
-			if len(suffix) > 0 && suffix[0] >= '0' && suffix[0] <= '9' {
-				cells[suffix] = true
+			if n, err := strconv.Atoi(suffix); err == nil && n > 0 && !seen[n] {
+				seen[n] = true
+				slots = append(slots, n)
 			}
 		}
 	}
-
-	if len(cells) > 0 {
-		return len(cells)
-	}
-	for _, ch := range channels {
-		if strings.Contains(ch.Name, "Red") {
-			return 1
-		}
-	}
-	return 0
+	return slots
 }

@@ -641,6 +641,7 @@ func TestSetChannel_RoutesUniverseCorrectly(t *testing.T) {
 	// Explicit Universe 2 should route cleanly without error
 	SetChannel("TestU2", "Red", 2, 12, 255, cfg, true)
 }
+
 func TestGetNumberOfFixturesInGroup_MultiFixtureRGBCells(t *testing.T) {
 	// Realistic 4-segment RGB LED bar with a Master Dimmer and Red Macro control channel
 	fourCellBarChannels := []Channel{
@@ -680,5 +681,66 @@ func TestGetNumberOfFixturesInGroup_MultiFixtureRGBCells(t *testing.T) {
 	got := GetNumberOfFixturesInGroup(0, fixtures)
 	if got != 4 {
 		t.Errorf("GetNumberOfFixturesInGroup for 4-cell RGB bar = %d, want 4", got)
+	}
+}
+func TestGetNumberOfFixturesInGroup_TwoFourChannelXbricks(t *testing.T) {
+	fixturesConfig := &Fixtures{
+		Fixtures: []Fixture{
+			{
+				ID:          9,
+				Name:        "FOH XBRICK 1",
+				Label:       "XBRICK1",
+				Number:      1,
+				Description: "Stairville Xbrick",
+				Type:        "rgb",
+				Group:       1,
+				Address:     100,
+				Channels: []Channel{
+					{Number: 1, Name: "Red1"},
+					{Number: 2, Name: "Green1"},
+					{Number: 3, Name: "Blue1"},
+					{Number: 4, Name: "Red2"},
+					{Number: 5, Name: "Green2"},
+					{Number: 6, Name: "Blue2"},
+					{Number: 7, Name: "Red3"},
+					{Number: 8, Name: "Green3"},
+					{Number: 9, Name: "Blue3"},
+					{Number: 10, Name: "Red4"},
+					{Number: 11, Name: "Green4"},
+					{Number: 12, Name: "Blue4"},
+					{Number: 13, Name: "Master"},
+				},
+			},
+			{
+				ID:          10,
+				Name:        "FOH XBRICK 2",
+				Label:       "XBRICK2",
+				Number:      5,
+				Description: "Stairville Xbrick",
+				Type:        "rgb",
+				Group:       1,
+				Address:     114,
+				Channels: []Channel{
+					{Number: 1, Name: "Red5"},
+					{Number: 2, Name: "Green5"},
+					{Number: 3, Name: "Blue5"},
+					{Number: 4, Name: "Red6"},
+					{Number: 5, Name: "Green6"},
+					{Number: 6, Name: "Blue6"},
+					{Number: 7, Name: "Red7"},
+					{Number: 8, Name: "Green7"},
+					{Number: 9, Name: "Blue7"},
+					{Number: 10, Name: "Red8"},
+					{Number: 11, Name: "Green8"},
+					{Number: 12, Name: "Blue8"},
+					{Number: 13, Name: "Master"},
+				},
+			},
+		},
+	}
+
+	got := GetNumberOfFixturesInGroup(0, fixturesConfig)
+	if got != 8 {
+		t.Errorf("GetNumberOfFixturesInGroup(0) with 2x 4-channel Xbricks = %d, want 8", got)
 	}
 }
