@@ -665,10 +665,13 @@ func processFunctions(sequences []*common.Sequence, X int, Y int, this *CurrentS
 		// Update the running flag.
 		this.Running[common.GlobalChaserSequenceNumber] = true
 
-		// Update the labels.
-		showStatusBars(this, sequences, eventsForLaunchpad, guiButtons)
+		// Switch directly into CHASER_DISPLAY mode so the select button turns yellow ("Chaser >"),
+		// fixture labels/icons are restored, BeamRadar appears, and bottom controls switch to Chaser.
+		this.SelectedMode[this.SelectedSequence] = CHASER_DISPLAY
+		common.ClearSelectedRowOfButtons(this.SelectedSequence, eventsForLaunchpad, guiButtons)
+		displayMode(this.SelectedSequence, CHASER_DISPLAY, this, sequences, eventsForLaunchpad, guiButtons, commandChannels)
+		common.UpdateStatusBar(printMode(CHASER_DISPLAY), "displaymode", false, guiButtons)
 
-		ShowFunctionButtons(this, eventsForLaunchpad, guiButtons)
 		return
 	}
 
@@ -714,10 +717,13 @@ func processFunctions(sequences []*common.Sequence, X int, Y int, this *CurrentS
 		// Update the running flag.
 		this.Running[common.GlobalChaserSequenceNumber] = false
 
-		// Update the labels.
-		showStatusBars(this, sequences, eventsForLaunchpad, guiButtons)
-
-		ShowFunctionButtons(this, eventsForLaunchpad, guiButtons)
+		// Switch back to NORMAL scanner display mode so the select button returns to Magenta (">"),
+		// fixture labels/icons are restored, BeamRadar shows the scanner's own colors, and bottom controls switch back to Scanner.
+		this.ScannerChaser[this.TargetSequence] = false
+		this.SelectedMode[this.SelectedSequence] = NORMAL
+		common.ClearSelectedRowOfButtons(this.SelectedSequence, eventsForLaunchpad, guiButtons)
+		displayMode(this.SelectedSequence, NORMAL, this, sequences, eventsForLaunchpad, guiButtons, commandChannels)
+		common.UpdateStatusBar(printMode(NORMAL), "displaymode", false, guiButtons)
 		return
 	}
 
