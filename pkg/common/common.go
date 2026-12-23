@@ -1423,7 +1423,9 @@ func LightLamp(button Button, color color.RGBA, brightness int, eventsForLauchpa
 		Blue:       color.B,
 		Flash:      false,
 	}
-	guiButtons <- event // Event will be received by dmxlights.go by pkg/gui/gui.go ListenAndSendToGUI()
+	if guiButtons != nil {
+		guiButtons <- event // Event will be received by dmxlights.go by pkg/gui/gui.go ListenAndSendToGUI()
+	}
 }
 
 func UpdateColorDisplay(control ColorDisplayControl, guiButtons chan ALight) {

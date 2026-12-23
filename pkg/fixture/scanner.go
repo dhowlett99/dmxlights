@@ -64,7 +64,7 @@ func playScanner(fixtureNumber int, cmd common.FixtureCommand, fixtures *Fixture
 			if howOftern != 0 {
 				if cmd.Step%howOftern == 0 {
 					// We're not in chase mode so use the color generated in the pattern generator.common.
-					common.LightLamp(common.Button{X: fixtureNumber, Y: cmd.SequenceNumber}, fixture.Color, cmd.Master, eventsForLaunchpad, guiButtons)
+					common.LightLamp(common.Button{X: fixtureNumber, Y: cmd.SequenceNumber}, fixture.Color, cmd.Master, eventsForLaunchpad, nil)
 				}
 			}
 
