@@ -722,7 +722,7 @@ func NewFixturePanel(this *buttons.CurrentState, sequences []*common.Sequence, w
 			if i.Col == FIXTURE_CHANNELS {
 				showField(FIXTURE_CHANNELS, o)
 				o.(*fyne.Container).Objects[FIXTURE_CHANNELS].(*widget.Button).OnTapped = nil
-				o.(*fyne.Container).Objects[FIXTURE_CHANNELS].(*widget.Button).SetText("->")
+				o.(*fyne.Container).Objects[FIXTURE_CHANNELS].(*widget.Button).SetText("Channels ->")
 				o.(*fyne.Container).Objects[FIXTURE_CHANNELS].(*widget.Button).OnTapped = func() {
 					fixturesConfig.Fixtures = fp.FixtureList
 					var modal *widget.PopUp
@@ -753,19 +753,19 @@ func NewFixturePanel(this *buttons.CurrentState, sequences []*common.Sequence, w
 	fp.FixturePanel.CreateHeader = headerCreate
 	fp.FixturePanel.UpdateHeader = headerUpdate
 
-	fp.FixturePanel.SetColumnWidth(0, 40)  // Id
-	fp.FixturePanel.SetColumnWidth(1, 100) // Type
-	fp.FixturePanel.SetColumnWidth(2, 100) // Sequence Number
-	fp.FixturePanel.SetColumnWidth(3, 59)  // Fixture Number
-	fp.FixturePanel.SetColumnWidth(4, 150) // Name
-	fp.FixturePanel.SetColumnWidth(5, 150) // Label
-	fp.FixturePanel.SetColumnWidth(6, 80)  // Universe
-	fp.FixturePanel.SetColumnWidth(7, 50)  // DMX Address
-	fp.FixturePanel.SetColumnWidth(8, 220) // Description
-	fp.FixturePanel.SetColumnWidth(9, 175) // Fixture Icon
-	fp.FixturePanel.SetColumnWidth(10, 20) // Delete Button
-	fp.FixturePanel.SetColumnWidth(11, 20) // Add Button
-	fp.FixturePanel.SetColumnWidth(12, 40) // Channels Button
+	fp.FixturePanel.SetColumnWidth(0, 40)   // Id
+	fp.FixturePanel.SetColumnWidth(1, 100)  // Type
+	fp.FixturePanel.SetColumnWidth(2, 100)  // Sequence Number
+	fp.FixturePanel.SetColumnWidth(3, 59)   // Fixture Number
+	fp.FixturePanel.SetColumnWidth(4, 150)  // Name
+	fp.FixturePanel.SetColumnWidth(5, 150)  // Label
+	fp.FixturePanel.SetColumnWidth(6, 80)   // Universe
+	fp.FixturePanel.SetColumnWidth(7, 50)   // DMX Address
+	fp.FixturePanel.SetColumnWidth(8, 220)  // Description
+	fp.FixturePanel.SetColumnWidth(9, 175)  // Fixture Icon
+	fp.FixturePanel.SetColumnWidth(10, 20)  // Delete Button
+	fp.FixturePanel.SetColumnWidth(11, 20)  // Add Button
+	fp.FixturePanel.SetColumnWidth(12, 130) // Channels Button
 
 	// Save button.
 	doSave := func() {
