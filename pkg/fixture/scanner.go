@@ -53,12 +53,12 @@ func playScanner(fixtureNumber int, cmd common.FixtureCommand, fixtures *Fixture
 		lastColor = MapFixtures(false, cmd.ScannerChaser, cmd.RotateRunning, cmd.SequenceNumber, fixtureNumber, fixture.ScannerColor, fixture.ScannerColor, fixture.Pan, fixture.Tilt,
 			fixture.Shutter, cmd.Rotate, cmd.Program, cmd.ProgramSpeed, cmd.ScannerGobo, cmd.ScannerColor, fixtures, cmd.Blackout, cmd.Master, scannerBrightness, cmd.Music, cmd.Strobe, cmd.StrobeSpeed, dmxController, dmxInterfacePresent)
 
+		// Update the scanner visualiser.
+		beamColor := getScannerBeamColor(cmd.SequenceNumber, fixtureNumber, cmd.ScannerColor, fixtures)
+		common.UpdateScannerRadarPositionAndPush(fixtureNumber, cmd.SequenceNumber, uint8(fixture.Pan), uint8(fixture.Tilt), beamColor, scannerBrightness, guiButtons)
+
 		// Scanner is rotating, work out what to do with the launchpad lamps and GUI Pan/Tilt radar dot.
 		if !cmd.Hidden {
-			beamColor := getScannerBeamColor(cmd.SequenceNumber, fixtureNumber, cmd.ScannerColor, fixtures)
-
-			// Update the scanner.
-			common.UpdateScannerPositionAndPush(fixtureNumber, cmd.SequenceNumber, uint8(fixture.Pan), uint8(fixture.Tilt), beamColor, scannerBrightness, guiButtons)
 
 			// Every quarter turn, display a color on the Launchpad hardware (GUI uses the Pan/Tilt dot instead).
 			howOftern := cmd.NumberSteps / 4

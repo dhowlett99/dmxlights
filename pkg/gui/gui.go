@@ -308,6 +308,28 @@ func (panel *MyPanel) UpdateButtonColor(alight common.ALight, GuiFlashButtons []
 		return
 	}
 
+	if alight.HidePanTilt {
+		x, y := alight.Button.X, alight.Button.Y
+		fyne.Do(func() {
+			btn := panel.Buttons[x][y]
+			if btn.panTiltBox != nil && btn.panTiltBox.Visible() {
+				btn.panTiltBox.Hide()
+			}
+		})
+		return
+	}
+
+	if alight.ShowPanTilt {
+		x, y := alight.Button.X, alight.Button.Y
+		fyne.Do(func() {
+			btn := panel.Buttons[x][y]
+			if btn.panTiltBox != nil && !btn.panTiltBox.Visible() {
+				btn.panTiltBox.Show()
+			}
+		})
+		return
+	}
+
 	if alight.UpdatePanTilt {
 		x, y := alight.Button.X, alight.Button.Y
 		b := float32(alight.Brightness)

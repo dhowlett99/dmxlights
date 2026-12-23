@@ -158,6 +158,8 @@ type ALight struct {
 	UpdatePanTilt       bool
 	Pan                 uint8
 	Tilt                uint8
+	HidePanTilt         bool
+	ShowPanTilt         bool
 }
 
 // Used for static fades, remember the last color.
@@ -2218,7 +2220,7 @@ var (
 	radarState [8]ScannerRadarState
 )
 
-func UpdateScannerPositionAndPush(fixtureNumber int, seqNumber int, pan, tilt uint8, col color.RGBA, bright int, guiButtons chan ALight) {
+func UpdateScannerRadarPositionAndPush(fixtureNumber int, seqNumber int, pan, tilt uint8, col color.RGBA, bright int, guiButtons chan ALight) {
 	if fixtureNumber < 0 || fixtureNumber >= 8 {
 		return
 	}
@@ -2233,7 +2235,7 @@ func UpdateScannerPositionAndPush(fixtureNumber int, seqNumber int, pan, tilt ui
 	pushRadarDot(fixtureNumber, seqNumber, st, guiButtons)
 }
 
-func UpdateChaserBeamAndPush(fixtureNumber int, scannerSeqNumber int, active bool, col color.RGBA, bright int, guiButtons chan ALight) {
+func UpdateChaserBeamRadarAndPush(fixtureNumber int, scannerSeqNumber int, active bool, col color.RGBA, bright int, guiButtons chan ALight) {
 	if fixtureNumber < 0 || fixtureNumber >= 8 {
 		return
 	}
@@ -2248,7 +2250,7 @@ func UpdateChaserBeamAndPush(fixtureNumber int, scannerSeqNumber int, active boo
 }
 
 func pushRadarDot(fixtureNumber int, seqNumber int, st ScannerRadarState, guiButtons chan ALight) {
-	if guiButtons == nil {
+	if guiButtons == nil || IsRowPanTiltHidden(seqNumber) {
 		return
 	}
 	col, bright := st.ScannerColor, st.ScannerBright
@@ -2265,4 +2267,43 @@ func pushRadarDot(fixtureNumber int, seqNumber int, st ScannerRadarState, guiBut
 		Blue:          uint8(col.B),
 		Brightness:    bright,
 	}
+}
+
+var (
+	panTiltHiddenMu sync.RWMutex
+	panTiltHidden   [8]bool
+)
+
+func IsRowPanTiltHidden(sequenceNumber int) bool {
+	if sequenceNumber < 0 || sequenceNumber >= len(panTiltHidden) {
+		return false
+	}
+	panTiltHiddenMu.RLock()
+	defer panTiltHiddenMu.RUnlock()
+	return panTiltHidden[sequenceNumber]
+}
+
+func HideBeamRadar(sequenceNumber int, guiButtons chan ALight) {
+	if guiButtons == nil || sequenceNumber < 0 || sequenceNumber > 7 {
+		return
+	}
+	panTiltHiddenMu.Lock()
+	panTiltHidden[sequenceNumber] = true
+	panTiltHiddenMu.Unlock()
+
+	for x := 0; x < 8; x++ {
+		guiButtons <- ALight{
+			Button:      Button{X: x, Y: sequenceNumber + 1},
+			HidePanTilt: true,
+		}
+	}
+}
+
+func ShowBeamRadar(sequenceNumber int, guiButtons chan ALight) {
+	if sequenceNumber < 0 || sequenceNumber >= len(panTiltHidden) {
+		return
+	}
+	panTiltHiddenMu.Lock()
+	panTiltHidden[sequenceNumber] = false
+	panTiltHiddenMu.Unlock()
 }

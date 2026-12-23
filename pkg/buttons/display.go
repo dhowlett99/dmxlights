@@ -53,6 +53,8 @@ func displayMode(sequenceNumber int, mode int, this *CurrentState, sequences []*
 		fmt.Printf("displayMode %s\n", printMode(mode))
 	}
 
+	common.HideBeamRadar(sequenceNumber, guiButtons)
+
 	// Show this sequence running status in the start/stop button.
 	common.ShowRunningStatus(this.Running[sequenceNumber], eventsForLaunchpad, guiButtons)
 	common.ShowStrobeButtonStatus(this.Strobe[this.SelectedSequence], eventsForLaunchpad, guiButtons)
@@ -70,6 +72,8 @@ func displayMode(sequenceNumber int, mode int, this *CurrentState, sequences []*
 		if debug {
 			fmt.Printf("%d: DisplayMode: NORMAL\n", sequenceNumber)
 		}
+
+		common.ShowBeamRadar(sequenceNumber, guiButtons)
 
 		// Stop any static scene in this sequence.
 		if this.WasStatic[sequenceNumber] {
@@ -168,6 +172,8 @@ func displayMode(sequenceNumber int, mode int, this *CurrentState, sequences []*
 		if debug {
 			fmt.Printf("%d: DisplayMode: CHASER_DISPLAY \n", sequenceNumber)
 		}
+
+		common.ShowBeamRadar(common.GlobalScannerSequenceNumber, guiButtons)
 
 		// Hide the selected sequence.
 		common.HideSequence(sequenceNumber, commandChannels)

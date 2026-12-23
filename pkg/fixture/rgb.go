@@ -47,7 +47,7 @@ func playRGB(fixtureNumber int, cmd common.FixtureCommand, fixtures *Fixtures, e
 			scannerFixturesSequenceNumber := common.GlobalScannerSequenceNumber // Scanner sequence number from config.
 			if !cmd.Hidden {
 				fade := applyMasterToFade(fixture.Brightness, cmd.Master)
-				common.LightLamp(common.Button{X: fixtureNumber, Y: scannerFixturesSequenceNumber}, fixture.Color, fade, eventsForLaunchpad, guiButtons)
+				common.LightLamp(common.Button{X: fixtureNumber, Y: scannerFixturesSequenceNumber}, fixture.Color, fade, eventsForLaunchpad, nil)
 			}
 
 			color := common.GetColorNameByRGB(fixture.BaseColor)
@@ -62,7 +62,7 @@ func playRGB(fixtureNumber int, cmd common.FixtureCommand, fixtures *Fixtures, e
 			// Look up the scanner's actual color wheel RGB (falls back to White if the scanner has no color wheel).
 			beamColor := getScannerBeamColor(scannerFixturesSequenceNumber, fixtureNumber, scannerColor, fixtures)
 
-			common.UpdateChaserBeamAndPush(fixtureNumber, scannerFixturesSequenceNumber, true, beamColor, fixture.Brightness, guiButtons)
+			common.UpdateChaserBeamRadarAndPush(fixtureNumber, scannerFixturesSequenceNumber, true, beamColor, fixture.Brightness, guiButtons)
 			// common.SetChaserBeamState(fixtureNumber, true, beamColor, fixture.Brightness)
 		} else {
 			if !cmd.Hidden {
