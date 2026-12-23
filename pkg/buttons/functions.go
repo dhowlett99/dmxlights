@@ -85,19 +85,6 @@ func ShowFunctionButtons(this *CurrentState, eventsForLauchpad chan common.ALigh
 
 func processFunctions(sequences []*common.Sequence, X int, Y int, this *CurrentState, eventsForLaunchpad chan common.ALight, guiButtons chan common.ALight, commandChannels []chan common.Command, updateChannels []chan common.Sequence) {
 
-	debug := false
-
-	if this.SelectedMode[this.SelectedSequence] == CHASER_DISPLAY ||
-		this.SelectedMode[this.SelectedSequence] == CHASER_EDIT_STATIC ||
-		this.SelectedMode[this.SelectedSequence] == CHASER_EDIT_ALL_STATIC ||
-		this.SelectedMode[this.SelectedSequence] == CHASER_FUNCTION {
-
-		this.TargetSequence = common.GlobalChaserSequenceNumber
-		this.DisplaySequence = this.SelectedSequence
-	} else {
-		this.TargetSequence = this.SelectedSequence
-		this.DisplaySequence = this.SelectedSequence
-	}
 	if debug {
 		fmt.Printf("Function Key X:%d Y:%d\n", X, Y)
 		fmt.Printf("this.TargetSequence %d\n", this.TargetSequence)
@@ -122,6 +109,8 @@ func processFunctions(sequences []*common.Sequence, X int, Y int, this *CurrentS
 		fmt.Printf("FUNCS: this.EditPatternMode[%d] = %t \n", this.DisplaySequence, this.EditPatternMode)
 		fmt.Printf("===============================================\n")
 	}
+
+	SetTarget(this)
 
 	// Map Function 1 - Go straight into pattern select mode, don't wait for a another select press.
 	if X == common.Function1_Pattern {

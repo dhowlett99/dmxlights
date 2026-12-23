@@ -30,7 +30,7 @@ func decreaseFadeRGB(this *CurrentState, commandChannels []chan common.Command) 
 	}
 
 	// If we're a scanner and we're in shutter chase mode.
-	this.TargetSequence = CheckType(this.SequenceType[this.SelectedSequence], this)
+	SetTarget(this)
 
 	// Decrement the RGB Fade size.
 	this.RGBFade[this.TargetSequence]--

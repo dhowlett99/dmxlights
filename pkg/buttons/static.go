@@ -66,8 +66,7 @@ func selectStaticFixture(sequences []*common.Sequence, X int, Y int, this *Curre
 
 func selectStaticColor(sequences []*common.Sequence, X int, Y int, this *CurrentState, eventsForLaunchpad chan common.ALight, guiButtons chan common.ALight, commandChannels []chan common.Command) {
 
-	this.TargetSequence = this.EditWhichStaticSequence
-	this.DisplaySequence = this.SelectedSequence
+	SetTarget(this)
 
 	if debug {
 		fmt.Printf("Selected Mode is %s\n", printMode(this.SelectedMode[this.TargetSequence]))

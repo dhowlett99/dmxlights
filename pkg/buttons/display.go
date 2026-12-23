@@ -53,6 +53,8 @@ func displayMode(sequenceNumber int, mode int, this *CurrentState, sequences []*
 		fmt.Printf("displayMode %s\n", printMode(mode))
 	}
 
+	SetTarget(this)
+
 	common.HideBeamRadar(sequenceNumber, guiButtons)
 
 	// Show this sequence running status in the start/stop button.
@@ -295,7 +297,7 @@ func displayMode(sequenceNumber int, mode int, this *CurrentState, sequences []*
 		common.HideSequence(sequenceNumber, commandChannels)
 
 		// Show the chaser function buttons.
-		this.TargetSequence = common.GlobalChaserSequenceNumber
+		SetTarget(this)
 		ShowFunctionButtons(this, eventsForLaunchpad, guiButtons)
 
 		// Label the select button to let you know your in chaser mode.
@@ -382,18 +384,16 @@ func clearAllModes(sequences []*common.Sequence, this *CurrentState) {
 	}
 }
 
-// SetTarget - If we're a scanner and we're in shutter chase mode and if we're in either CHASER_DISPLAY or CHASER_FUNCTION mode then
-// set the target sequence to the chaser sequence number.
-// Else the target is just this sequence number.
-// Returns the target sequence number.
 func SetTarget(this *CurrentState) {
+	mode := this.SelectedMode[this.SelectedSequence]
 	if this.SelectedType == "scanner" &&
-		this.ScannerChaser[this.SelectedSequence] &&
-		(this.SelectedMode[this.SelectedSequence] == CHASER_FUNCTION || this.SelectedMode[this.SelectedSequence] == CHASER_DISPLAY) {
+		(mode == CHASER_DISPLAY || mode == CHASER_FUNCTION || mode == CHASER_EDIT_STATIC || mode == CHASER_EDIT_ALL_STATIC) {
 		this.TargetSequence = common.GlobalChaserSequenceNumber
 		this.DisplaySequence = this.SelectedSequence
+		this.EditWhichStaticSequence = common.GlobalChaserSequenceNumber
 	} else {
 		this.TargetSequence = this.SelectedSequence
 		this.DisplaySequence = this.SelectedSequence
+		this.EditWhichStaticSequence = this.SelectedSequence
 	}
 }

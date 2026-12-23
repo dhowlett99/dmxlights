@@ -62,14 +62,8 @@ func HandleSelect(sequences []*common.Sequence, this *CurrentState, eventsForLau
 
 	debug := false
 
-	// Setup sequence numbers.
-	if this.ScannerChaser[this.SelectedSequence] {
-		this.TargetSequence = common.GlobalChaserSequenceNumber
-		this.DisplaySequence = this.SelectedSequence
-	} else {
-		this.TargetSequence = this.SelectedSequence
-		this.DisplaySequence = this.SelectedSequence
-	}
+	// Make sure modes and TargetSequence are up to date.
+	SetTarget(this)
 
 	if debug {
 		printHandleDebug(this)

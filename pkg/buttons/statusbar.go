@@ -51,19 +51,22 @@ func getAction(this *CurrentState) int {
 			fmt.Printf("Action RGB\n")
 		}
 	}
+
 	if this.SelectedType == "scanner" {
-		action = common.ActionScanner
-		if debug {
-			fmt.Printf("Action Scanner\n")
+		SetTarget(this)
+		if this.TargetSequence == common.GlobalChaserSequenceNumber {
+			action = common.ActionChaser
+			if debug {
+				fmt.Printf("Action Chaser\n")
+			}
+		} else {
+			action = common.ActionScanner
+			if debug {
+				fmt.Printf("Action Scanner\n")
+			}
 		}
 	}
 
-	if this.SelectedType == "scanner" && this.ScannerChaser[this.SelectedSequence] {
-		action = common.ActionChaser
-		if debug {
-			fmt.Printf("Action Chaser\n")
-		}
-	}
 	if this.SelectedType == "switch" {
 		if debug {
 			fmt.Printf("Action Switch ")
@@ -138,7 +141,7 @@ func updateBottomStatusBar(X int, Y int, sub int, direction int, sequences []*co
 	fixtureType := getType(this.SelectedFixtureType)
 
 	// If we're in shutter chase mode.
-	this.TargetSequence = CheckType(this.SequenceType[this.SelectedSequence], this)
+	SetTarget(this)
 
 	if !(X == 0 && Y == 0) {
 		buttonTouched(common.Button{X: X, Y: Y}, colors.White, colors.Cyan, eventsForLaunchpad, guiButtons)

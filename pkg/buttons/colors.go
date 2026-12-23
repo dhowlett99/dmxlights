@@ -127,13 +127,8 @@ func selectRGBChaseColor(sequences []*common.Sequence, X int, Y int, this *Curre
 		fmt.Printf("Set Sequence Color X:%d Y:%d\n", X, Y)
 	}
 
-	if this.SelectedMode[this.SelectedSequence] == CHASER_FUNCTION {
-		this.TargetSequence = common.GlobalChaserSequenceNumber
-		this.DisplaySequence = this.SelectedSequence
-	} else {
-		this.TargetSequence = this.SelectedSequence
-		this.DisplaySequence = this.SelectedSequence
-	}
+	// Make sure modes and TargetSequence are up to date.
+	SetTarget(this)
 
 	// Reset the clear button so you can clear this selection if required.
 	this.ClearPressed[this.TargetSequence] = false

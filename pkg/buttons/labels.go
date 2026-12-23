@@ -40,14 +40,7 @@ func showStatusBars(this *CurrentState, sequences []*common.Sequence, eventsForL
 	common.UpdateStatusBar(fmt.Sprintf("Sensitivity %02d", sensitivity), "sensitivity", false, guiButtons)
 
 	// Make sure modes are setup.
-	if this.SelectedType == "scanner" && this.ScannerChaser[this.SelectedSequence] &&
-		(this.SelectedMode[this.SelectedSequence] == CHASER_FUNCTION || this.SelectedMode[this.SelectedSequence] == CHASER_DISPLAY) {
-		this.TargetSequence = common.GlobalChaserSequenceNumber
-		this.DisplaySequence = this.SelectedSequence
-	} else {
-		this.TargetSequence = this.SelectedSequence
-		this.DisplaySequence = this.SelectedSequence
-	}
+	SetTarget(this)
 
 	sequence := getSelectedSequenceNumber(this.TargetSequence, this.SelectedType, this.SelectedSwitch)
 	common.UpdateStatusBar(fmt.Sprintf("Master %02d", this.MasterBrightness[sequence]), "master", false, guiButtons)

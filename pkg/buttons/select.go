@@ -29,22 +29,14 @@ func selectSequence(sequences []*common.Sequence, this *CurrentState, eventsForL
 
 	this.SelectedType = sequences[this.SelectedSequence].Type
 
-	if this.ScannerChaser[this.SelectedSequence] {
-		this.EditWhichStaticSequence = common.GlobalChaserSequenceNumber
-	} else {
-		this.EditWhichStaticSequence = this.SelectedSequence
-	}
+	SetTarget(this)
 
 	if debug {
 		fmt.Printf("Select Sequence %d Type %s\n", this.SelectedSequence, this.SelectedType)
 	}
 
 	// If we're in shutter chase mode
-	if this.SelectedMode[this.SelectedSequence] == CHASER_FUNCTION || this.SelectedMode[this.SelectedSequence] == CHASER_DISPLAY {
-		this.TargetSequence = common.GlobalChaserSequenceNumber
-	} else {
-		this.TargetSequence = this.SelectedSequence
-	}
+	SetTarget(this)
 
 	deFocusAllSwitches(this, sequences, commandChannels)
 	HandleSelect(sequences, this, eventsForLaunchpad, commandChannels, guiButtons)
