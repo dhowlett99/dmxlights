@@ -53,13 +53,14 @@ func playScanner(fixtureNumber int, cmd common.FixtureCommand, fixtures *Fixture
 		lastColor = MapFixtures(false, cmd.ScannerChaser, cmd.RotateRunning, cmd.SequenceNumber, fixtureNumber, fixture.ScannerColor, fixture.ScannerColor, fixture.Pan, fixture.Tilt,
 			fixture.Shutter, cmd.Rotate, cmd.Program, cmd.ProgramSpeed, cmd.ScannerGobo, cmd.ScannerColor, fixtures, cmd.Blackout, cmd.Master, scannerBrightness, cmd.Music, cmd.Strobe, cmd.StrobeSpeed, dmxController, dmxInterfacePresent)
 
-		// Scannner is rotating, work out what to do with the launchpad lamps.
+		// Scanner is rotating, work out what to do with the launchpad lamps and GUI Pan/Tilt radar dot.
 		if !cmd.Hidden {
-			// Find the scanner color from its channel color index in settings.
-			fixture.ScannerColor = getScannerBeamColor(cmd.SequenceNumber, fixtureNumber, cmd.ScannerColor, fixtures)
-			common.UpdateButtonPanTilt(fixtureNumber, cmd.SequenceNumber, uint8(fixture.Pan), uint8(fixture.Tilt), fixture.ScannerColor, guiButtons)
+			beamColor := getScannerBeamColor(cmd.SequenceNumber, fixtureNumber, cmd.ScannerColor, fixtures)
 
-			// Every quater turn, display a color to represent a position in the rotation.
+			// Update the scanner.
+			common.UpdateScannerPositionAndPush(fixtureNumber, cmd.SequenceNumber, uint8(fixture.Pan), uint8(fixture.Tilt), beamColor, scannerBrightness, guiButtons)
+
+			// Every quarter turn, display a color on the Launchpad hardware (GUI uses the Pan/Tilt dot instead).
 			howOftern := cmd.NumberSteps / 4
 			if howOftern != 0 {
 				if cmd.Step%howOftern == 0 {

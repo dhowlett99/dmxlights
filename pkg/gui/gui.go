@@ -310,12 +310,31 @@ func (panel *MyPanel) UpdateButtonColor(alight common.ALight, GuiFlashButtons []
 
 	if alight.UpdatePanTilt {
 		x, y := alight.Button.X, alight.Button.Y
-		px := 10 + (float32(alight.Pan)/255.0)*60.0 - 5
-		py := 10 + (float32(alight.Tilt)/255.0)*60.0 - 5
-		dotColor := color.RGBA{R: uint8(alight.Red), G: uint8(alight.Green), B: uint8(alight.Blue), A: 245}
-		if dotColor.R == 0 && dotColor.G == 0 && dotColor.B == 0 {
-			dotColor = color.RGBA{R: 255, G: 255, B: 255, A: 255}
+		b := float32(alight.Brightness)
+		if b < 0 {
+			b = 0
 		}
+		if b > 255 {
+			b = 255
+		}
+		norm := b / 255.0
+
+		// 1. Scale diameter together with brightness: 5px (dim) -> 22px (full).
+		dotSize := 5.0 + norm*17.0
+		half := dotSize / 2.0
+
+		// 2. Scale RGB intensity together with brightness: 15% dim floor -> 100% full.
+		colorScale := 0.15 + norm*0.85
+		dotColor := color.RGBA{
+			R: uint8(float32(alight.Red) * colorScale),
+			G: uint8(float32(alight.Green) * colorScale),
+			B: uint8(float32(alight.Blue) * colorScale),
+			A: 255,
+		}
+
+		cx := 10 + (float32(alight.Pan)/255.0)*60.0
+		cy := 10 + (float32(alight.Tilt)/255.0)*60.0
+
 		fyne.Do(func() {
 			btn := panel.Buttons[x][y]
 			if btn.panTiltBox != nil && btn.panTiltDot != nil {
@@ -323,7 +342,8 @@ func (panel *MyPanel) UpdateButtonColor(alight common.ALight, GuiFlashButtons []
 					btn.panTiltBox.Show()
 				}
 				btn.panTiltDot.FillColor = dotColor
-				btn.panTiltDot.Move(fyne.NewPos(px, py))
+				btn.panTiltDot.Resize(fyne.NewSize(dotSize, dotSize))
+				btn.panTiltDot.Move(fyne.NewPos(cx-half, cy-half))
 				btn.panTiltDot.Refresh()
 			}
 		})

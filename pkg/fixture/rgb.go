@@ -50,13 +50,6 @@ func playRGB(fixtureNumber int, cmd common.FixtureCommand, fixtures *Fixtures, e
 				common.LightLamp(common.Button{X: fixtureNumber, Y: scannerFixturesSequenceNumber}, fixture.Color, fade, eventsForLaunchpad, guiButtons)
 			}
 
-			// Fixture brightness is sent as master in this case because a shutter chaser is controlling a scanner lamp.
-			// and these generally don't have any RGB color channels that can be controlled with brightness.
-			// So the only way to make the lamp in the scanner change intensity is to vary the master brightness channel.
-
-			// Lookup chaser lamp color based on the requested fixture base color.
-			// We can't use the faded color as its impossibe to lookup the base color from a faded color.
-			// GetColorNameByRGB will return white if the color is not found.
 			color := common.GetColorNameByRGB(fixture.BaseColor)
 
 			// Find a suitable gobo based on the requested chaser lamp color.
@@ -65,6 +58,12 @@ func playRGB(fixtureNumber int, cmd common.FixtureCommand, fixtures *Fixtures, e
 			scannerColor := GetColor(fixtureNumber, scannerFixturesSequenceNumber, color, fixtures)
 
 			lastColor = MapFixtures(true, cmd.ScannerChaser, cmd.RotateRunning, scannerFixturesSequenceNumber, fixtureNumber, fixture.Color, fixture.Color, cmd.ScannerOffsetPan, cmd.ScannerOffsetTilt, 0, 0, 0, 0, scannerGobo, scannerColor, fixtures, cmd.Blackout, cmd.Master, fixture.Brightness, cmd.Music, cmd.Strobe, cmd.StrobeSpeed, dmxController, dmxInterfacePresent)
+
+			// Look up the scanner's actual color wheel RGB (falls back to White if the scanner has no color wheel).
+			beamColor := getScannerBeamColor(scannerFixturesSequenceNumber, fixtureNumber, scannerColor, fixtures)
+
+			common.UpdateChaserBeamAndPush(fixtureNumber, scannerFixturesSequenceNumber, true, beamColor, fixture.Brightness, guiButtons)
+			// common.SetChaserBeamState(fixtureNumber, true, beamColor, fixture.Brightness)
 		} else {
 			if !cmd.Hidden {
 				if fixtureNumber > 7 {

@@ -390,6 +390,10 @@ func clearFixture(fixtureNumber int, cmd common.FixtureCommand, stopFadeDown cha
 	} else if cmd.SequenceNumber != common.GlobalSwitchSequenceNumber && cmd.Type != "switch" && !cmd.Hidden {
 		common.LightLamp(common.Button{X: fixtureNumber, Y: cmd.SequenceNumber}, colors.Black, common.MAX_DMX_BRIGHTNESS, eventsForLaunchpad, guiButtons)
 	}
+
+	if cmd.SequenceNumber == common.GlobalChaserSequenceNumber {
+		common.UpdateChaserBeamAndPush(fixtureNumber, common.GlobalScannerSequenceNumber, false, color.RGBA{}, 0, guiButtons)
+	}
 	return MapFixtures(false, false, false, targetSeq, fixtureNumber, colors.Black, colors.Black, 0, 0, 0, 0, 0, 0, 0, cmd.ScannerColor, fixtures, cmd.Blackout, common.MIN_DMX_BRIGHTNESS, common.MIN_DMX_BRIGHTNESS, cmd.Music, cmd.Strobe, cmd.StrobeSpeed, dmxController, dmxInterfacePresent)
 }
 

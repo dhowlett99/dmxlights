@@ -2143,7 +2143,7 @@ func ClearOverrides(override Override) Override {
 }
 
 // Helper in pkg/common/common.go:
-func UpdateButtonPanTilt(X int, Y int, pan uint8, tilt uint8, col color.RGBA, guiButtons chan ALight) {
+func UpdateButtonPanTilt(X int, Y int, pan uint8, tilt uint8, col color.RGBA, brightness int, guiButtons chan ALight) {
 	if guiButtons == nil || X < 0 || X > 7 || Y < 0 || Y > 7 {
 		return
 	}
@@ -2156,8 +2156,113 @@ func UpdateButtonPanTilt(X int, Y int, pan uint8, tilt uint8, col color.RGBA, gu
 		Red:           col.R,
 		Green:         col.G,
 		Blue:          col.B,
+		Brightness:    brightness,
 	}:
 	default:
 		// Non-blocking drop if UI queue is saturated during rapid sweeps
+	}
+}
+
+type ChaserBeamState struct {
+	Active     bool
+	Color      FixtureColor
+	Brightness int // 0..255
+}
+
+var (
+	chaserBeamMu    sync.RWMutex
+	chaserBeamState [8]ChaserBeamState
+)
+
+func SetChaserBeamState(fixtureNumber int, active bool, col color.RGBA, brightness int) {
+	if fixtureNumber < 0 || fixtureNumber >= len(chaserBeamState) {
+		return
+	}
+	chaserBeamMu.Lock()
+	chaserBeamState[fixtureNumber] = ChaserBeamState{
+		Active: active,
+		Color: FixtureColor{
+			RGBColor: color.RGBA{R: col.R, G: col.G, B: col.B, A: col.A},
+		},
+		Brightness: brightness,
+	}
+	chaserBeamMu.Unlock()
+}
+
+func GetChaserBeamState(fixtureNumber int) ChaserBeamState {
+	if fixtureNumber < 0 || fixtureNumber >= len(chaserBeamState) {
+		return ChaserBeamState{}
+	}
+	chaserBeamMu.RLock()
+	defer chaserBeamMu.RUnlock()
+	return chaserBeamState[fixtureNumber]
+}
+
+func ClearChaserBeamState() {
+	chaserBeamMu.Lock()
+	chaserBeamState = [8]ChaserBeamState{}
+	chaserBeamMu.Unlock()
+}
+
+type ScannerRadarState struct {
+	Pan, Tilt     uint8
+	ScannerColor  color.RGBA
+	ScannerBright int
+	ChaserActive  bool
+	ChaserColor   color.RGBA
+	ChaserBright  int
+}
+
+var (
+	radarMu    sync.Mutex
+	radarState [8]ScannerRadarState
+)
+
+func UpdateScannerPositionAndPush(fixtureNumber int, seqNumber int, pan, tilt uint8, col color.RGBA, bright int, guiButtons chan ALight) {
+	if fixtureNumber < 0 || fixtureNumber >= 8 {
+		return
+	}
+	radarMu.Lock()
+	radarState[fixtureNumber].Pan = pan
+	radarState[fixtureNumber].Tilt = tilt
+	radarState[fixtureNumber].ScannerColor = col
+	radarState[fixtureNumber].ScannerBright = bright
+	st := radarState[fixtureNumber]
+	radarMu.Unlock()
+
+	pushRadarDot(fixtureNumber, seqNumber, st, guiButtons)
+}
+
+func UpdateChaserBeamAndPush(fixtureNumber int, scannerSeqNumber int, active bool, col color.RGBA, bright int, guiButtons chan ALight) {
+	if fixtureNumber < 0 || fixtureNumber >= 8 {
+		return
+	}
+	radarMu.Lock()
+	radarState[fixtureNumber].ChaserActive = active
+	radarState[fixtureNumber].ChaserColor = col
+	radarState[fixtureNumber].ChaserBright = bright
+	st := radarState[fixtureNumber]
+	radarMu.Unlock()
+
+	pushRadarDot(fixtureNumber, scannerSeqNumber, st, guiButtons)
+}
+
+func pushRadarDot(fixtureNumber int, seqNumber int, st ScannerRadarState, guiButtons chan ALight) {
+	if guiButtons == nil {
+		return
+	}
+	col, bright := st.ScannerColor, st.ScannerBright
+	if st.ChaserActive {
+		col, bright = st.ChaserColor, st.ChaserBright
+	}
+	guiButtons <- ALight{
+		Button:        Button{X: fixtureNumber, Y: seqNumber + 1},
+		UpdatePanTilt: true,
+		Pan:           st.Pan,
+		Tilt:          st.Tilt,
+		Red:           uint8(col.R),
+		Green:         uint8(col.G),
+		Blue:          uint8(col.B),
+		Brightness:    bright,
 	}
 }
