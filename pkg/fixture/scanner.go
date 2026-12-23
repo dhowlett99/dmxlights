@@ -18,7 +18,9 @@ package fixture
 
 import (
 	"fmt"
+	"image/color"
 	"math"
+	"strings"
 
 	"github.com/dhowlett99/dmxlights/pkg/colors"
 	"github.com/dhowlett99/dmxlights/pkg/common"
@@ -53,7 +55,9 @@ func playScanner(fixtureNumber int, cmd common.FixtureCommand, fixtures *Fixture
 
 		// Scannner is rotating, work out what to do with the launchpad lamps.
 		if !cmd.Hidden {
-			common.UpdateButtonPanTilt(fixtureNumber, cmd.SequenceNumber, uint8(fixture.Pan), uint8(fixture.Tilt), guiButtons)
+			// Find the scanner color from its channel color index in settings.
+			fixture.ScannerColor = getScannerBeamColor(cmd.SequenceNumber, fixtureNumber, cmd.ScannerColor, fixtures)
+			common.UpdateButtonPanTilt(fixtureNumber, cmd.SequenceNumber, uint8(fixture.Pan), uint8(fixture.Tilt), fixture.ScannerColor, guiButtons)
 
 			// Every quater turn, display a color to represent a position in the rotation.
 			howOftern := cmd.NumberSteps / 4
@@ -61,7 +65,6 @@ func playScanner(fixtureNumber int, cmd common.FixtureCommand, fixtures *Fixture
 				if cmd.Step%howOftern == 0 {
 					// We're not in chase mode so use the color generated in the pattern generator.common.
 					common.LightLamp(common.Button{X: fixtureNumber, Y: cmd.SequenceNumber}, fixture.Color, cmd.Master, eventsForLaunchpad, guiButtons)
-					//common.LabelButton(fixtureNumber, cmd.SequenceNumber, "", guiButtons)
 				}
 			}
 
@@ -72,4 +75,29 @@ func playScanner(fixtureNumber int, cmd common.FixtureCommand, fixtures *Fixture
 	}
 
 	return lastColor
+}
+
+// getScannerBeamColor returns the RGB beam color for a scanner fixture in a given sequence.
+// Scanners without a Color channel or at color index 0 default to White.
+func getScannerBeamColor(sequenceNumber int, fixtureNumber int, scannerColor int, fixturesConfig *Fixtures) color.RGBA {
+	if fixturesConfig == nil || scannerColor <= 0 {
+		return colors.White
+	}
+
+	for _, f := range fixturesConfig.Fixtures {
+		if f.Group != sequenceNumber+1 || f.Number != fixtureNumber+1 {
+			continue
+		}
+
+		for _, ch := range f.Channels {
+			if strings.EqualFold(strings.TrimSpace(ch.Name), "Color") {
+				if scannerColor < len(ch.Settings) {
+					return common.GetRGBColorByName(ch.Settings[scannerColor].Name)
+				}
+				return colors.White
+			}
+		}
+	}
+
+	return colors.White
 }

@@ -2141,7 +2141,7 @@ func ClearOverrides(override Override) Override {
 }
 
 // Helper in pkg/common/common.go:
-func UpdateButtonPanTilt(X int, Y int, pan uint8, tilt uint8, guiButtons chan ALight) {
+func UpdateButtonPanTilt(X int, Y int, pan uint8, tilt uint8, col color.RGBA, guiButtons chan ALight) {
 	if guiButtons == nil || X < 0 || X > 7 || Y < 0 || Y > 7 {
 		return
 	}
@@ -2151,6 +2151,9 @@ func UpdateButtonPanTilt(X int, Y int, pan uint8, tilt uint8, guiButtons chan AL
 		UpdatePanTilt: true,
 		Pan:           pan,
 		Tilt:          tilt,
+		Red:           col.R,
+		Green:         col.G,
+		Blue:          col.B,
 	}:
 	default:
 		// Non-blocking drop if UI queue is saturated during rapid sweeps
