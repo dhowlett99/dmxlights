@@ -364,7 +364,11 @@ func ProcessButtons(X int, Y int,
 	if X == 8 && Y == 5 {
 		SavePresetOff(this, eventsForLaunchpad, guiButtons)
 		if this.SelectedType != "switch" {
-			toggleSequence(sequences, X, Y, this, eventsForLaunchpad, guiButtons, commandChannels)
+			sequences[this.SelectedSequence] = common.RefreshSequence(this.SelectedSequence, commandChannels, updateChannels)
+			// If the number of fixtures is empty don't start.
+			if sequences[this.SelectedSequence].NumberFixtures != 0 {
+				toggleSequence(sequences, X, Y, this, eventsForLaunchpad, guiButtons, commandChannels)
+			}
 		}
 		return
 	}

@@ -96,6 +96,11 @@ func StartSequence(sequence common.Sequence,
 		// Process any commands.
 		processCommands(&sequence, channels, fixtureStepChannels, eventsForLaunchpad, guiButtons)
 
+		// If this sequence has no fixtures, don't spin in an empty chase loop.
+		if sequence.NumberFixtures == 0 {
+			sequence.Run = false
+		}
+
 		// Sequence in normal running chase mode.
 		if sequence.Chase && sequence.Run && !sequence.Static && !sequence.StartFlood {
 
