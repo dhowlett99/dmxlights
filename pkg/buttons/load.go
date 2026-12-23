@@ -22,6 +22,7 @@ import (
 	"github.com/dhowlett99/dmxlights/pkg/colors"
 	"github.com/dhowlett99/dmxlights/pkg/common"
 	"github.com/dhowlett99/dmxlights/pkg/config"
+	"github.com/dhowlett99/dmxlights/pkg/fixture"
 	"github.com/dhowlett99/dmxlights/pkg/labels"
 	"github.com/dhowlett99/dmxlights/pkg/presets"
 )
@@ -81,9 +82,6 @@ func loadPreset(sequences []*common.Sequence, this *CurrentState,
 			!this.Static[common.GlobalChaserSequenceNumber] {
 			common.ClearSelectedRowOfButtons(sequenceNumber, eventsForLaunchpad, guiButtons)
 		}
-
-		// Clear any left over labels.
-		common.ClearLabelsSelectedRowOfButtons(this.SelectedSequence, guiButtons)
 
 		// Restore the speed, shift, size, fade, coordinates label data.
 		this.Speed[sequenceNumber] = sequences[sequenceNumber].Speed
@@ -219,6 +217,16 @@ func loadPreset(sequences []*common.Sequence, this *CurrentState,
 	this.AllPaused = false
 	common.LightLamp(common.FREEZE_BUTTON, colors.White, common.MAX_DMX_BRIGHTNESS, eventsForLaunchpad, guiButtons)
 	common.LabelButton(common.FREEZE_BUTTON.X, common.FREEZE_BUTTON.Y, labels.GetLabel(this.Labels, "Freeze", "Off"), guiButtons)
+
+	// Restore fixture icons and labels on sequence rows in normal/chaser mode.
+	if this.FixturesConfig != nil {
+		for seqRow := 0; seqRow < 3; seqRow++ {
+			mode := this.SelectedMode[seqRow]
+			if mode != FUNCTION && mode != CHASER_FUNCTION && mode != STATUS {
+				fixture.RefreshSequenceRowIcons(seqRow, this.FixturesConfig, guiButtons)
+			}
+		}
+	}
 
 }
 
