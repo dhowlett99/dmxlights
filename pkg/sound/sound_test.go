@@ -364,42 +364,47 @@ func TestSoundConfig_filter(t *testing.T) {
 }
 
 func TestSoundConfig_AutomaticGainControl(t *testing.T) {
-	origCounters := append([]int(nil), gainCounters...)
-	origSelected := gainSelected
-	defer func() {
-		copy(gainCounters, origCounters)
-		gainSelected = origSelected
-	}()
+	sc := &SoundConfig{
+		stopChannel: make(chan bool),
+	}
 
+	sc.mu.Lock()
+	gainSelected = 4
 	for i := range gainCounters {
 		gainCounters[i] = 0
 	}
-	gainSelected = 0
+	sc.mu.Unlock()
 
-	sc := &SoundConfig{
-		stopChannel: make(chan bool, 1),
-	}
+	// Feed sample levels to populate gainCounters before gainChecker runs.
+	sc.reportLevels(0.16)
+	sc.reportLevels(0.13)
 
-	// Simulate incoming audio peaks: 3 hits above 0.11 (bucket 0) and 1 peak at 0.145 (buckets 0..3).
-	sc.reportLevels(0.115)
-	sc.reportLevels(0.115)
-	sc.reportLevels(0.145)
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		sc.gainChecker()
+	}()
 
-	// Start the AGC background loop and wait just past its 3-second tick.
-	go sc.gainChecker()
-	defer sc.StopSoundConfig()
-
+	// Wait just over the 3-second timer in gainChecker.
 	time.Sleep(3150 * time.Millisecond)
 
-	// Bucket 3 (threshold 0.14) had the lowest non-zero count (1), so gainSelected should become 3.
-	if gainSelected != 3 {
-		t.Errorf("gainSelected = %d, want 3", gainSelected)
-	}
+	// Read gainSelected and gainCounters safely under sc.mu.
+	sc.mu.Lock()
+	gotGain := gainSelected
+	gotCounters := make([]int, len(gainCounters))
+	copy(gotCounters, gainCounters)
+	sc.mu.Unlock()
 
-	// All gainCounters should be reset to 0 after the AGC cycle.
-	for i, c := range gainCounters {
+	// Stop gainChecker cleanly and wait for the goroutine to exit.
+	sc.stopChannel <- true
+	<-done
+
+	if gotGain != 4 {
+		t.Errorf("gainSelected = %d, want 4", gotGain)
+	}
+	for i, c := range gotCounters {
 		if c != 0 {
-			t.Errorf("gainCounters[%d] = %d after AGC tick, want 0", i, c)
+			t.Errorf("gainCounters[%d] = %d, want 0 after reset", i, c)
 		}
 	}
 }

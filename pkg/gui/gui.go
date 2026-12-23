@@ -355,7 +355,9 @@ func (panel *MyPanel) UpdateButtonColor(alight common.ALight, GuiFlashButtons []
 				panel.Buttons[x][y].rectangle.Refresh()
 			}
 			if panel.Buttons[x][y].button != nil {
+				panel.mu.Lock()
 				panel.renderButtonText(x, y, panel.Buttons[x][y].rawLabel)
+				panel.mu.Unlock()
 			}
 			if panel.Buttons[x][y].container != nil {
 				panel.Buttons[x][y].container.Refresh()
@@ -386,7 +388,9 @@ func (panel *MyPanel) UpdateButtonColor(alight common.ALight, GuiFlashButtons []
 						panel.Buttons[x][y].rectangle.Refresh()
 					}
 					if panel.Buttons[x][y].button != nil {
+						panel.mu.Lock()
 						panel.renderButtonText(x, y, panel.Buttons[x][y].rawLabel)
+						panel.mu.Unlock()
 					}
 					if panel.Buttons[x][y].container != nil {
 						panel.Buttons[x][y].container.Refresh()
@@ -408,7 +412,9 @@ func (panel *MyPanel) UpdateButtonColor(alight common.ALight, GuiFlashButtons []
 						panel.Buttons[x][y].rectangle.Refresh()
 					}
 					if panel.Buttons[x][y].button != nil {
+						panel.mu.Lock()
 						panel.renderButtonText(x, y, panel.Buttons[x][y].rawLabel)
+						panel.mu.Unlock()
 					}
 					if panel.Buttons[x][y].container != nil {
 						panel.Buttons[x][y].container.Refresh()

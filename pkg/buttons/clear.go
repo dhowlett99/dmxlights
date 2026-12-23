@@ -173,8 +173,8 @@ func FullClear(this *CurrentState, sequences []*common.Sequence, fixturesConfig 
 	common.LightLamp(common.STROBE_BUTTON, colors.White, common.MAX_DMX_BRIGHTNESS, eventsForLaunchpad, guiButtons)
 
 	// Clear out soundtriggers
-	for _, trigger := range this.SoundTriggers {
-		trigger.State = false
+	if this.SoundConfig != nil {
+		this.SoundConfig.DisableAllSoundTriggers()
 	}
 
 	// Update status bar.
