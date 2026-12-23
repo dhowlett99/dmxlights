@@ -78,11 +78,9 @@ func playScanner(fixtureNumber int, cmd common.FixtureCommand, fixtures *Fixture
 	return lastColor
 }
 
-// getScannerBeamColor returns the RGB beam color for a scanner fixture in a given sequence.
-// Scanners without a Color channel or at color index 0 default to White.
 func getScannerBeamColor(sequenceNumber int, fixtureNumber int, scannerColor int, fixturesConfig *Fixtures) color.RGBA {
 	if fixturesConfig == nil || scannerColor <= 0 {
-		return colors.White
+		return color.RGBA{R: 255, G: 255, B: 255, A: 255}
 	}
 
 	for _, f := range fixturesConfig.Fixtures {
@@ -92,13 +90,16 @@ func getScannerBeamColor(sequenceNumber int, fixtureNumber int, scannerColor int
 
 		for _, ch := range f.Channels {
 			if strings.EqualFold(strings.TrimSpace(ch.Name), "Color") {
-				if scannerColor < len(ch.Settings) {
-					return common.GetRGBColorByName(ch.Settings[scannerColor].Name)
+				for _, setting := range ch.Settings {
+					if setting.Number == scannerColor {
+						c := common.GetRGBColorByName(setting.Name)
+						return color.RGBA{R: uint8(c.R), G: uint8(c.G), B: uint8(c.B), A: 255}
+					}
 				}
-				return colors.White
+				return color.RGBA{R: 255, G: 255, B: 255, A: 255}
 			}
 		}
 	}
 
-	return colors.White
+	return color.RGBA{R: 255, G: 255, B: 255, A: 255}
 }
