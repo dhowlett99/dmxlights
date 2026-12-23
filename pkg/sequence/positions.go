@@ -82,24 +82,19 @@ func calculateScannerPositions(sequence *common.Sequence, steps []common.Step) m
 	scannerPositions := make(map[int]map[int]common.Position, sequence.NumberFixtures)
 
 	for fixture := 0; fixture < sequence.NumberFixtures; fixture++ {
-		var positions map[int]common.Position
-		// We're playing out the scanner positions, so we won't need curve values.
-		sequence.FadeUp = []int{255}
-		sequence.FadeDown = []int{0}
-		// Turn on optimasation.
-		sequence.Optimisation = true
+		seq := *sequence
+		seq.FadeUp = []int{255}
+		seq.FadeDown = []int{0}
+		seq.Optimisation = true
+		seq.Reverse = sequence.Reverse != sequence.FixtureState[fixture].ScannerPatternReversed
 
-		// Pass through the inverted / reverse flag.
-		sequence.Reverse = sequence.FixtureState[fixture].ScannerPatternReversed
-		// Calulate positions for each scanner fixture.
-		fadeColors, totalNumberOfSteps := position.CalculatePositions(steps, *sequence, common.IS_SCANNER)
-		positions, numberSteps := position.AssemblePositions(fadeColors, sequence.NumberFixtures, totalNumberOfSteps, sequence.FixtureState, sequence.Optimisation)
+		fadeColors, totalNumberOfSteps := position.CalculatePositions(steps, seq, common.IS_SCANNER)
+		positions, numberSteps := position.AssemblePositions(fadeColors, seq.NumberFixtures, totalNumberOfSteps, seq.FixtureState, seq.Optimisation)
 		sequence.NumberSteps = numberSteps
 
-		// Setup positions for each scanner. This is so we can shift the patterns on each scannner.
 		scannerPositions[fixture] = make(map[int]common.Position, 9)
-		for positionNumber, position := range positions {
-			scannerPositions[fixture][positionNumber] = position
+		for positionNumber, pos := range positions {
+			scannerPositions[fixture][positionNumber] = pos
 		}
 	}
 
