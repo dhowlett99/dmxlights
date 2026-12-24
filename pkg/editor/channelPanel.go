@@ -19,11 +19,13 @@ package editor
 
 import (
 	"fmt"
+	"image/color"
 	"regexp"
 	"strconv"
 	"strings"
 
 	"fyne.io/fyne/v2"
+	"fyne.io/fyne/v2/canvas"
 	"fyne.io/fyne/v2/container"
 	"fyne.io/fyne/v2/layout"
 	"fyne.io/fyne/v2/widget"
@@ -186,9 +188,8 @@ func NewChannelEditor(w fyne.Window, id int, channels []fixture.Channel, fp *Fix
 
 	// Setup forms with a compact minimum height so the modal always fits inside the parent window
 	scrollableChannelList := container.NewVScroll(cp.ChannelPanel)
-	scrollableChannelList.SetMinSize(fyne.Size{Height: 220, Width: 250})
 	scrollableSettingsList := container.NewVScroll(settingsPanel)
-	scrollableSettingsList.SetMinSize(fyne.Size{Height: 220, Width: 250})
+
 	// Load fixture config button.
 	buttonLoadFixture := widget.NewButton("Load Fixture", func() {
 
@@ -269,13 +270,46 @@ func NewChannelEditor(w fyne.Window, id int, channels []fixture.Channel, fp *Fix
 	// Keep title + formTop + labelChannels fixed at the TOP, saveCancel pinned at the BOTTOM,
 	// and the scrollable channel/settings tables in the CENTER so they never push buttons off-screen.
 	topSection := container.NewVBox(title, formTop, labelChannels)
-	// Setup forms with a compact minimum height so the modal always fits inside the parent window
-	scrollableChannelList = container.NewVScroll(cp.ChannelPanel)
-	scrollableChannelList.SetMinSize(fyne.Size{Height: 220, Width: 355})
-	scrollableSettingsList = container.NewVScroll(settingsPanel)
-	scrollableSettingsList.SetMinSize(fyne.Size{Height: 220, Width: 530})
 
-	box := container.NewBorder(nil, nil, scrollableChannelList, nil, scrollableSettingsList)
+	resizeModal := func() {
+		chW := float32(40+160+20+20+80+20) + 45
+		stW := st.TotalWidth()
+
+		scrollableChannelList.SetMinSize(fyne.Size{Height: 220, Width: chW})
+		scrollableSettingsList.SetMinSize(fyne.Size{Height: 220, Width: stW})
+
+		if modal != nil {
+			totalW := chW + stW + 48
+			modal.Resize(fyne.NewSize(totalW, 600))
+			canvasSize := w.Canvas().Size()
+			modal.Move(fyne.NewPos(
+				(canvasSize.Width-totalW)/2,
+				(canvasSize.Height-600)/2,
+			))
+		}
+	}
+
+	st.OnGoboVisibilityChanged = func(_ bool) {
+		resizeModal()
+		scrollableSettingsList.Refresh()
+	}
+
+	resizeModal()
+
+	channelBorder := canvas.NewRectangle(color.Transparent)
+	channelBorder.StrokeColor = color.RGBA{R: 180, G: 180, B: 190, A: 255}
+	channelBorder.StrokeWidth = 1
+	channelBorder.CornerRadius = 4
+
+	settingsBorder := canvas.NewRectangle(color.Transparent)
+	settingsBorder.StrokeColor = color.RGBA{R: 180, G: 180, B: 190, A: 255}
+	settingsBorder.StrokeWidth = 1
+	settingsBorder.CornerRadius = 4
+
+	leftBox := container.NewStack(channelBorder, container.NewPadded(scrollableChannelList))
+	rightBox := container.NewStack(settingsBorder, container.NewPadded(scrollableSettingsList))
+
+	box := container.NewBorder(nil, nil, leftBox, nil, rightBox)
 	content := container.NewBorder(topSection, saveCancel, nil, nil, box)
 
 	// Bind Escape -> doCancel and Return/Enter -> onSave on the active canvas

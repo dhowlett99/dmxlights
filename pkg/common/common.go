@@ -1404,30 +1404,38 @@ func LightLamp(button Button, color color.RGBA, brightness int, eventsForLauchpa
 		fmt.Printf("LightLamp  X:%d  Y:%d Red %d Green %d Blue %d Brightnes %d\n", button.X, button.Y, color.R, color.G, color.B, brightness)
 	}
 	// Send message to Novation Launchpad.
-	event := ALight{
-		Button:     button,
-		Brightness: brightness,
-		Red:        color.R,
-		Green:      color.G,
-		Blue:       color.B,
-		Flash:      false,
+	if eventsForLauchpad != nil {
+		event := ALight{
+			Button:     button,
+			Brightness: brightness,
+			Red:        color.R,
+			Green:      color.G,
+			Blue:       color.B,
+			Flash:      false,
+		}
+		select {
+		case eventsForLauchpad <- event:
+		default:
+		}
 	}
-	eventsForLauchpad <- event // Event will be received by pkg/launchpad/launchpad.go ListenAndSendToLaunchPad()
 
 	// Send message to fyne.io GUI.
-	event = ALight{
-		Button: Button{
-			X: button.X,
-			Y: button.Y + 1,
-		},
-		Brightness: brightness,
-		Red:        color.R,
-		Green:      color.G,
-		Blue:       color.B,
-		Flash:      false,
-	}
 	if guiButtons != nil {
-		guiButtons <- event // Event will be received by dmxlights.go by pkg/gui/gui.go ListenAndSendToGUI()
+		event := ALight{
+			Button: Button{
+				X: button.X,
+				Y: button.Y + 1,
+			},
+			Brightness: brightness,
+			Red:        color.R,
+			Green:      color.G,
+			Blue:       color.B,
+			Flash:      false,
+		}
+		select {
+		case guiButtons <- event:
+		default:
+		}
 	}
 }
 
@@ -1611,25 +1619,34 @@ func ClearBottomStatusBar(guiButtons chan ALight) {
 func FlashLight(button Button, onColor color.RGBA, offColor color.RGBA, eventsForLauchpad chan ALight, guiButtons chan ALight) {
 
 	// Now ask the fixture lamp to flash on the launch pad by sending an event.
-	e := ALight{
-		Button:     button,
-		Brightness: MAX_DMX_BRIGHTNESS,
-		Flash:      true,
-		OnColor:    onColor,
-		OffColor:   offColor,
+	if eventsForLauchpad != nil {
+		e := ALight{
+			Button:     button,
+			Brightness: MAX_DMX_BRIGHTNESS,
+			Flash:      true,
+			OnColor:    onColor,
+			OffColor:   offColor,
+		}
+		select {
+		case eventsForLauchpad <- e:
+		default:
+		}
 	}
-	eventsForLauchpad <- e // Event will be received by pkg/launchpad/launchpad.go ListenAndSendToLaunchPad()
 
 	// Send message to GUI
-	event := ALight{
-		Button:     Button{X: button.X, Y: button.Y + 1},
-		Brightness: MAX_DMX_BRIGHTNESS,
-		Flash:      true,
-		OnColor:    onColor,
-		OffColor:   offColor,
+	if guiButtons != nil {
+		event := ALight{
+			Button:     Button{X: button.X, Y: button.Y + 1},
+			Brightness: MAX_DMX_BRIGHTNESS,
+			Flash:      true,
+			OnColor:    onColor,
+			OffColor:   offColor,
+		}
+		select {
+		case guiButtons <- event:
+		default:
+		}
 	}
-	guiButtons <- event // Event will be received by dmxlights.go by pkg/gui/gui.go ListenAndSendToGUI()
-
 }
 
 // InvertColor just reverses the DMX values.
@@ -2277,7 +2294,8 @@ func pushRadarDot(fixtureNumber int, seqNumber int, st ScannerRadarState, guiBut
 			gobo = st.ChaserGoboIcon
 		}
 	}
-	guiButtons <- ALight{
+	select {
+	case guiButtons <- ALight{
 		Button:        Button{X: fixtureNumber, Y: seqNumber + 1},
 		UpdatePanTilt: true,
 		Pan:           st.Pan,
@@ -2287,6 +2305,8 @@ func pushRadarDot(fixtureNumber int, seqNumber int, st ScannerRadarState, guiBut
 		Green:         uint8(col.G),
 		Blue:          uint8(col.B),
 		Brightness:    bright,
+	}:
+	default:
 	}
 }
 

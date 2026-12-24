@@ -40,17 +40,19 @@ const MAX_NUMBER_SETTINGS = 512
 type SettingsPanel struct {
 	UseFixtureName string
 
-	SettingsPanel        *widget.Table
-	SettingsList         []fixture.Setting
-	SettingMaxDegrees    *int
-	SettingsOptions      []string
-	ChannelOptions       []string
-	SelectedValueOptions []string
-	CurrentChannel       int
-	UpdateThisChannel    int
-	UpdateSettings       bool
-	MaxNumberSettings    int
-	ShowGobo             bool
+	SettingsPanel           *widget.Table
+	SettingsList            []fixture.Setting
+	SettingMaxDegrees       *int
+	SettingsOptions         []string
+	ChannelOptions          []string
+	SelectedValueOptions    []string
+	CurrentChannel          int
+	UpdateThisChannel       int
+	UpdateSettings          bool
+	MaxNumberSettings       int
+	ShowGobo                bool
+	OnGoboVisibilityChanged func(showGobo bool)
+	colWidths               [TABLE_HEIGHT]float32
 
 	NameEntryError     map[int]bool
 	DMXValueEntryError map[int]bool
@@ -86,6 +88,20 @@ const (
 	REPORT
 )
 
+func (st *SettingsPanel) setColWidth(col int, width float32) {
+	st.colWidths[col] = width
+	st.SettingsPanel.SetColumnWidth(col, width)
+}
+
+// TotalWidth returns the exact pixel width required for all currently visible columns.
+func (st *SettingsPanel) TotalWidth() float32 {
+	var total float32 = 45
+	for _, w := range st.colWidths {
+		total += w
+	}
+	return total
+}
+
 func makeDMXoptions() (options []string) {
 	for x := 0; x < 256; x++ {
 		options = append(options, strconv.Itoa(x))
@@ -100,7 +116,7 @@ func headerSettingsCreate() fyne.CanvasObject {
 	return h
 }
 
-func headerSettingsUpdate(id widget.TableCellID, o fyne.CanvasObject) {
+func headerSettingsUpdate(id widget.TableCellID, o fyne.CanvasObject, showGobo bool) {
 	header := o.(*ActiveHeader)
 	header.TextStyle.Bold = true
 	switch id.Col {
@@ -117,7 +133,11 @@ func headerSettingsUpdate(id widget.TableCellID, o fyne.CanvasObject) {
 	case 4:
 		header.SetText("Select")
 	case 5:
-		header.SetText("Gobo") // Automatically hidden when column width is 0
+		if showGobo {
+			header.SetText("Gobo")
+		} else {
+			header.SetText("")
+		}
 	case 6:
 		header.SetText("-")
 	case 7:
@@ -125,7 +145,7 @@ func headerSettingsUpdate(id widget.TableCellID, o fyne.CanvasObject) {
 
 	}
 }
-func headerSettingsUpdateWithOutChannel(id widget.TableCellID, o fyne.CanvasObject) {
+func headerSettingsUpdateWithOutChannel(id widget.TableCellID, o fyne.CanvasObject, showGobo bool) {
 	header := o.(*ActiveHeader)
 	header.TextStyle.Bold = true
 	switch id.Col {
@@ -142,12 +162,15 @@ func headerSettingsUpdateWithOutChannel(id widget.TableCellID, o fyne.CanvasObje
 	case 4:
 		header.SetText("Select")
 	case 5:
-		header.SetText("Gobo")
+		if showGobo {
+			header.SetText("Gobo")
+		} else {
+			header.SetText("")
+		}
 	case 6:
 		header.SetText("-")
 	case 7:
 		header.SetText("+")
-
 	}
 }
 
@@ -593,25 +616,28 @@ func NewSettingsPanel(w fyne.Window, channelPanel bool, SettingsList []fixture.S
 
 	st.SettingsPanel.ShowHeaderColumn = false
 	st.SettingsPanel.CreateHeader = headerSettingsCreate
-	if !channelPanel {
-		st.SettingsPanel.UpdateHeader = headerSettingsUpdate
-	} else {
-		st.SettingsPanel.UpdateHeader = headerSettingsUpdateWithOutChannel
+	st.SettingsPanel.UpdateHeader = func(id widget.TableCellID, o fyne.CanvasObject) {
+		showGobo := st.colWidths[COLUMN_GOBO] > 0
+		if !channelPanel {
+			headerSettingsUpdate(id, o, showGobo)
+		} else {
+			headerSettingsUpdateWithOutChannel(id, o, showGobo)
+		}
 	}
 
 	// Setup the columns of this table.
-	st.SettingsPanel.SetColumnWidth(COLUMN_ID, 40)           // Number
-	st.SettingsPanel.SetColumnWidth(COLUMN_NAME, 100)        // Name
-	st.SettingsPanel.SetColumnWidth(COLUMN_CHANNEL, 90)      // Channel
-	st.SettingsPanel.SetColumnWidth(COLUMN_VALUE, 50)        // Value
-	st.SettingsPanel.SetColumnWidth(COLUMN_SELECT_VALUE, 90) // Select Value
-	st.updateGoboColumnWidth()                               // Gobo
-	st.SettingsPanel.SetColumnWidth(COLUMN_DELETE, 20)       // Delete
-	st.SettingsPanel.SetColumnWidth(COLUMN_ADD, 20)          // Add
+	st.setColWidth(COLUMN_ID, 40)           // Number
+	st.setColWidth(COLUMN_NAME, 100)        // Name
+	st.setColWidth(COLUMN_CHANNEL, 90)      // Channel
+	st.setColWidth(COLUMN_VALUE, 50)        // Value
+	st.setColWidth(COLUMN_SELECT_VALUE, 90) // Select Value
+	st.updateGoboColumnWidth()              // Gobo
+	st.setColWidth(COLUMN_DELETE, 20)       // Delete
+	st.setColWidth(COLUMN_ADD, 20)          // Add
 
 	// If we creating channel hide the channel selection box.
 	if channelPanel {
-		st.SettingsPanel.SetColumnWidth(COLUMN_CHANNEL, 0) // Channel
+		st.setColWidth(COLUMN_CHANNEL, 0) // Channel
 	}
 
 	return &st
@@ -917,8 +943,12 @@ func (st *SettingsPanel) updateGoboColumnWidth() {
 		}
 	}
 	if show {
-		st.SettingsPanel.SetColumnWidth(COLUMN_GOBO, 175)
+		st.setColWidth(COLUMN_GOBO, 175)
 	} else {
-		st.SettingsPanel.SetColumnWidth(COLUMN_GOBO, 0)
+		st.setColWidth(COLUMN_GOBO, 0)
+	}
+
+	if st.OnGoboVisibilityChanged != nil {
+		st.OnGoboVisibilityChanged(show)
 	}
 }

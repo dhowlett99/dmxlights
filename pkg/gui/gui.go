@@ -402,7 +402,10 @@ func (panel *MyPanel) UpdateButtonColor(alight common.ALight, GuiFlashButtons []
 		// Then there must be a thread flashing the lamp right now.
 		// So we can assume its listening for a stop command.
 		if GuiFlashButtons[alight.Button.X][alight.Button.Y].Flash {
-			GuiFlashButtons[alight.Button.X][alight.Button.Y].FlashStopChannel <- true
+			select {
+			case GuiFlashButtons[alight.Button.X][alight.Button.Y].FlashStopChannel <- true:
+			default:
+			}
 			GuiFlashButtons[alight.Button.X][alight.Button.Y].Flash = false
 		}
 
@@ -437,7 +440,10 @@ func (panel *MyPanel) UpdateButtonColor(alight common.ALight, GuiFlashButtons []
 
 		// Stop any existing flashing.
 		if GuiFlashButtons[alight.Button.X][alight.Button.Y].Flash {
-			GuiFlashButtons[alight.Button.X][alight.Button.Y].FlashStopChannel <- true
+			select {
+			case GuiFlashButtons[alight.Button.X][alight.Button.Y].FlashStopChannel <- true:
+			default:
+			}
 			GuiFlashButtons[alight.Button.X][alight.Button.Y].Flash = false
 		}
 
@@ -884,7 +890,7 @@ func (panel *MyPanel) GenerateRow(myWindow fyne.Window, rowNumber int,
 				}
 			}
 			this.GUI = true
-			buttons.ProcessButtons(X, Y-1, sequences, this, eventsForLaunchpad, guiButtons, dmxController, fixturesConfig, commandChannels, replyChannels, updateChannels)
+			go buttons.ProcessButtons(X, Y-1, sequences, this, eventsForLaunchpad, guiButtons, dmxController, fixturesConfig, commandChannels, replyChannels, updateChannels)
 
 			skipPopup = false
 		})

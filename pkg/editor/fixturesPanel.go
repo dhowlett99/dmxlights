@@ -739,12 +739,9 @@ func NewFixturePanel(this *buttons.CurrentState, sequences []*common.Sequence, w
 							fmt.Printf("config not found for Group %d and Fixture %d  - %s\n", fp.FixtureList[i.Row].Group, fp.FixtureList[i.Row].Number, err)
 							return
 						}
-						modal.Resize(fyne.NewSize(920, 600))
-
 					}
 					buttonSave.Importance = widget.MediumImportance
 					buttonSave.Refresh()
-					modal.Resize(fyne.NewSize(800, 600))
 					modal.Show()
 					modal.Refresh()
 				}

@@ -19,9 +19,11 @@ package editor
 
 import (
 	"fmt"
+	"image/color"
 	"strings"
 
 	"fyne.io/fyne/v2"
+	"fyne.io/fyne/v2/canvas"
 	"fyne.io/fyne/v2/container"
 	"fyne.io/fyne/v2/layout"
 	"fyne.io/fyne/v2/widget"
@@ -201,18 +203,75 @@ func NewStatesEditor(w fyne.Window, fixtureID int, useFixtureName string, fp *Fi
 
 	// Create States Panel.
 	var StatesPanel *widget.Table
-	sp := NewStatePanel(statesList, ap, st, dimSaveButton, restoreStateFocus)
+	var resizeModal func()
+	sp := NewStatePanel(statesList, ap, st, dimSaveButton, restoreStateFocus, func() {
+		if resizeModal != nil {
+			resizeModal()
+		}
+	})
 	StatesPanel = sp.StatePanel
+
+	ap.OnActionUpdated = func() {
+		if ap.UpdateActions && ap.UpdateThisAction >= 0 && ap.UpdateThisAction < len(sp.StatesList) {
+			sp.StatesList[ap.UpdateThisAction].Actions = ap.ActionsList
+			ap.UpdateActions = false
+		}
+	}
 
 	// Setup forms.
 	scrollableStateList := container.NewScroll(StatesPanel)
-	scrollableStateList.SetMinSize(fyne.Size{Height: 400, Width: 300})
 
 	// Action panel is auto sized depending on options.
-	scrollableActionsList := container.NewStack(ap.ActionsPanel)
-
+	scrollableActionsList := ap.ActionsPanel
 	scrollableSettingsList := container.NewScroll(st.SettingsPanel)
-	scrollableSettingsList.SetMinSize(fyne.Size{Height: 400, Width: 300})
+
+	stateBorder := canvas.NewRectangle(color.Transparent)
+	stateBorder.StrokeColor = color.RGBA{R: 180, G: 180, B: 190, A: 255}
+	stateBorder.StrokeWidth = 1
+	stateBorder.CornerRadius = 4
+
+	rightBorder := canvas.NewRectangle(color.Transparent)
+	rightBorder.StrokeColor = color.RGBA{R: 180, G: 180, B: 190, A: 255}
+	rightBorder.StrokeWidth = 1
+	rightBorder.CornerRadius = 4
+
+	leftBox := container.NewStack(stateBorder, container.NewPadded(scrollableStateList))
+	rightBox := container.NewStack(rightBorder, container.NewPadded(scrollableStateList))
+
+	forms := container.NewBorder(nil, nil, leftBox, nil, rightBox)
+
+	content := fyne.Container{}
+
+	resizeModal = func() {
+		spW := float32(40+80+100+20+20+60+60) + 45
+		rightW := st.TotalWidth()
+		if ap.ActionsPanel.Visible() && rightW < 450 {
+			rightW = 450
+		}
+
+		scrollableStateList.SetMinSize(fyne.Size{Height: 260, Width: spW})
+		scrollableActionsList.SetMinSize(fyne.Size{Height: 260, Width: rightW})
+		scrollableSettingsList.SetMinSize(fyne.Size{Height: 260, Width: rightW})
+
+		if modal != nil {
+			totalW := spW + rightW + 48
+			totalH := float32(580)
+			canvasSize := w.Canvas().Size()
+			if totalH > canvasSize.Height-40 {
+				totalH = canvasSize.Height - 40
+			}
+			modal.Resize(fyne.NewSize(totalW, totalH))
+			modal.Move(fyne.NewPos(
+				(canvasSize.Width-totalW)/2,
+				(canvasSize.Height-totalH)/2,
+			))
+		}
+	}
+
+	st.OnGoboVisibilityChanged = func(_ bool) {
+		resizeModal()
+		scrollableSettingsList.Refresh()
+	}
 
 	var cleanupKeys func()
 
@@ -277,14 +336,25 @@ func NewStatesEditor(w fyne.Window, fixtureID int, useFixtureName string, fp *Fi
 
 	saveCancel := container.NewHBox(layout.NewSpacer(), buttonCancel, buttonSave)
 
-	content := fyne.Container{}
+	stateBorder = canvas.NewRectangle(color.Transparent)
+	stateBorder.StrokeColor = color.RGBA{R: 180, G: 180, B: 190, A: 255}
+	stateBorder.StrokeWidth = 1
+	stateBorder.CornerRadius = 4
 
-	top := container.NewBorder(title, nil, nil, nil, formTop)
-	main := container.NewBorder(top, nil, nil, nil, labelStates)
+	rightBorder = canvas.NewRectangle(color.Transparent)
+	rightBorder.StrokeColor = color.RGBA{R: 180, G: 180, B: 190, A: 255}
+	rightBorder.StrokeWidth = 1
+	rightBorder.CornerRadius = 4
+
 	scrollableList := container.New(layout.NewStackLayout(), scrollableActionsList, scrollableSettingsList)
-	forms := container.NewAdaptiveGrid(2, scrollableStateList, scrollableList)
-	bottom := container.NewBorder(main, nil, nil, nil, forms)
-	content = *container.NewBorder(bottom, nil, nil, nil, saveCancel)
+
+	leftBox = container.NewStack(stateBorder, container.NewPadded(scrollableStateList))
+	rightBox = container.NewStack(rightBorder, container.NewPadded(scrollableList))
+
+	forms = container.NewBorder(nil, nil, leftBox, nil, rightBox)
+
+	topSection := container.NewVBox(title, formTop, labelStates)
+	content = *container.NewBorder(topSection, saveCancel, nil, nil, forms)
 
 	cleanupKeys = common.BindKeyboard(w.Canvas(), doCancel, doSave)
 
@@ -293,8 +363,10 @@ func NewStatesEditor(w fyne.Window, fixtureID int, useFixtureName string, fp *Fi
 		&content,
 		w.Canvas(),
 	)
+	fyne.Do(resizeModal)
 	return modal, nil
 }
+
 func ClearNoneActions(statesList []fixture.State) []fixture.State {
 
 	// Remove any none actions in the states list.
@@ -438,7 +510,7 @@ const (
 	STATE_SETTINGS
 )
 
-func NewStatePanel(statesList []fixture.State, ap *ActionPanel, st *SettingsPanel, dimSaveButton func(), restoreStateFocus func()) *StatePanel {
+func NewStatePanel(statesList []fixture.State, ap *ActionPanel, st *SettingsPanel, dimSaveButton func(), restoreStateFocus func(), onViewChanged func()) *StatePanel {
 
 	if debug {
 		fmt.Printf("NewStatePanel\n")
@@ -616,9 +688,13 @@ func NewStatePanel(statesList []fixture.State, ap *ActionPanel, st *SettingsPane
 					}
 					ap.CurrentState = int(sp.StatesList[thisState.Row].Number - 1)
 					ap.CurrentStateName = sp.StatesList[thisState.Row].Name
-					ap.ActionsPanel.Hidden = false
-					st.SettingsPanel.Hidden = true
-					ap.ActionsPanel.Refresh()
+					ap.ActionsPanel.Show()
+					st.SettingsPanel.Hide()
+					if onViewChanged != nil {
+						onViewChanged()
+					}
+					ap.Refresh()
+
 					if restoreStateFocus != nil {
 						fyne.Do(restoreStateFocus)
 					}
@@ -646,12 +722,12 @@ func NewStatePanel(statesList []fixture.State, ap *ActionPanel, st *SettingsPane
 							// Edit existing settings.
 							st.CurrentChannel = int(sp.StatesList[thisState.Row].Number)
 						}
-						ap.ActionsPanel.Hidden = true
+						ap.ActionsPanel.Hide()
 						st.SettingsPanel.Hidden = false
 
 						st.ShowGobo = false
 						st.updateGoboColumnWidth()
-						ap.ActionsPanel.Hidden = true
+						ap.ActionsPanel.Hide()
 						st.SettingsPanel.Hidden = false
 
 						st.SettingsPanel.Refresh()
