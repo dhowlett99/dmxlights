@@ -19,6 +19,7 @@ package editor
 
 import (
 	"fmt"
+	"image/color"
 	"strconv"
 	"strings"
 
@@ -30,9 +31,10 @@ import (
 	"github.com/dhowlett99/dmxlights/pkg/colors"
 	"github.com/dhowlett99/dmxlights/pkg/common"
 	"github.com/dhowlett99/dmxlights/pkg/fixture"
+	"github.com/dhowlett99/dmxlights/pkg/icons"
 )
 
-const TABLE_HEIGHT int = 7
+const TABLE_HEIGHT int = 8
 const MAX_NUMBER_SETTINGS = 512
 
 type SettingsPanel struct {
@@ -48,6 +50,7 @@ type SettingsPanel struct {
 	UpdateThisChannel    int
 	UpdateSettings       bool
 	MaxNumberSettings    int
+	ShowGobo             bool
 
 	NameEntryError     map[int]bool
 	DMXValueEntryError map[int]bool
@@ -61,6 +64,7 @@ const (
 	SETTING_CHANNEL
 	SETTING_VALUE
 	SETTING_SELECT_VALUE
+	SETTING_GOBO
 	SETTING_DELETE
 	SETTING_ADD
 )
@@ -71,6 +75,7 @@ const (
 	COLUMN_CHANNEL
 	COLUMN_VALUE
 	COLUMN_SELECT_VALUE
+	COLUMN_GOBO
 	COLUMN_DELETE
 	COLUMN_ADD
 )
@@ -112,9 +117,12 @@ func headerSettingsUpdate(id widget.TableCellID, o fyne.CanvasObject) {
 	case 4:
 		header.SetText("Select")
 	case 5:
-		header.SetText("-")
+		header.SetText("Gobo") // Automatically hidden when column width is 0
 	case 6:
+		header.SetText("-")
+	case 7:
 		header.SetText("+")
+
 	}
 }
 func headerSettingsUpdateWithOutChannel(id widget.TableCellID, o fyne.CanvasObject) {
@@ -134,9 +142,12 @@ func headerSettingsUpdateWithOutChannel(id widget.TableCellID, o fyne.CanvasObje
 	case 4:
 		header.SetText("Select")
 	case 5:
-		header.SetText("-")
+		header.SetText("Gobo")
 	case 6:
+		header.SetText("-")
+	case 7:
 		header.SetText("+")
+
 	}
 }
 
@@ -235,6 +246,21 @@ func NewSettingsPanel(w fyne.Window, channelPanel bool, SettingsList []fixture.S
 				// SETTING_SELECT_VALUE
 				common.NewFocusSelect(st.SelectedValueOptions, func(value string) {}, dimSaveButton),
 
+				// SETTING_GOBO
+				func() fyne.CanvasObject {
+					bg := canvas.NewRectangle(color.RGBA{R: 35, G: 35, B: 42, A: 255})
+					bg.SetMinSize(fyne.NewSize(34, 34))
+					bg.CornerRadius = 4
+
+					img := &canvas.Image{FillMode: canvas.ImageFillContain}
+					img.SetMinSize(fyne.NewSize(26, 26))
+
+					return container.NewBorder(nil, nil, nil,
+						container.NewStack(bg, container.NewCenter(img)),
+						common.NewFocusSelect(icons.GoboIconNames, func(value string) {}, dimSaveButton),
+					)
+				}(),
+
 				// SETTING_DELETE
 				widget.NewButton("-", func() {}),
 
@@ -270,6 +296,8 @@ func NewSettingsPanel(w fyne.Window, channelPanel bool, SettingsList []fixture.S
 				o.(*fyne.Container).Objects[SETTING_NAME].(*fyne.Container).Objects[TEXT].(*common.FocusEntry).OnChanged = nil
 				o.(*fyne.Container).Objects[SETTING_NAME].(*fyne.Container).Objects[TEXT].(*common.FocusEntry).SetText(data[i.Row][i.Col])
 				o.(*fyne.Container).Objects[SETTING_NAME].(*fyne.Container).Objects[TEXT].(*common.FocusEntry).OnChanged = func(settingName string) {
+					st.updateGoboColumnWidth()
+					st.SettingsPanel.Refresh()
 					if settingName != "" {
 						newSetting := makeNewSetting(st.SettingsList, i.Row)
 						newSetting.Label = settingName
@@ -468,6 +496,47 @@ func NewSettingsPanel(w fyne.Window, channelPanel bool, SettingsList []fixture.S
 				}
 			}
 
+			if i.Col == SETTING_GOBO {
+				if !st.isGoboSetting(i.Row) {
+					return
+				}
+				showSettingsField(SETTING_GOBO, channelPanel, o)
+
+				goboSelect := o.(*fyne.Container).Objects[SETTING_GOBO].(*fyne.Container).Objects[0].(*common.FocusSelect)
+				previewImg := o.(*fyne.Container).Objects[SETTING_GOBO].(*fyne.Container).Objects[1].(*fyne.Container).Objects[1].(*fyne.Container).Objects[0].(*canvas.Image)
+
+				goboVal := data[i.Row][SETTING_GOBO]
+				if goboVal == "" {
+					goboVal = "None"
+				}
+
+				updatePreview := func(name string) {
+					res := icons.GetGoboIcon(name)
+					previewImg.Resource = res
+					previewImg.Hidden = (res == nil)
+					previewImg.Refresh()
+				}
+
+				goboSelect.OnChanged = nil
+				goboSelect.SetSelected(goboVal)
+				updatePreview(goboVal)
+
+				goboSelect.OnChanged = func(val string) {
+					updatePreview(val)
+					storedGobo := val
+					if val == "None" {
+						storedGobo = ""
+					}
+					newSetting := makeNewSetting(st.SettingsList, i.Row)
+					newSetting.Gobo = storedGobo
+					st.SettingsList = updateSettingsItem(st.SettingsList, newSetting.Number, newSetting)
+					data = makeSettingsArray(st.SettingsList)
+					st.UpdateSettings = true
+					st.UpdateThisChannel = st.CurrentChannel - 1
+					fyne.Do(restoreSettingsFocus)
+				}
+			}
+
 			// Show the Delete Setting Button.
 			if i.Col == SETTING_DELETE {
 				showSettingsField(SETTING_DELETE, channelPanel, o)
@@ -536,6 +605,7 @@ func NewSettingsPanel(w fyne.Window, channelPanel bool, SettingsList []fixture.S
 	st.SettingsPanel.SetColumnWidth(COLUMN_CHANNEL, 90)      // Channel
 	st.SettingsPanel.SetColumnWidth(COLUMN_VALUE, 50)        // Value
 	st.SettingsPanel.SetColumnWidth(COLUMN_SELECT_VALUE, 90) // Select Value
+	st.updateGoboColumnWidth()                               // Gobo
 	st.SettingsPanel.SetColumnWidth(COLUMN_DELETE, 20)       // Delete
 	st.SettingsPanel.SetColumnWidth(COLUMN_ADD, 20)          // Add
 
@@ -645,6 +715,7 @@ func makeNewSetting(settingList []fixture.Setting, row int) fixture.Setting {
 	newSetting.Channel = settingList[row].Channel
 	newSetting.Value = settingList[row].Value
 	newSetting.SelectedValue = settingList[row].SelectedValue
+	newSetting.Gobo = settingList[row].Gobo
 	return newSetting
 }
 
@@ -679,16 +750,20 @@ func makeSettingsArray(settings []fixture.Setting) [][]string {
 	var data = [][]string{}
 
 	for _, setting := range settings {
-		newSetting := []string{}
-		newSetting = append(newSetting, fmt.Sprintf("%d", setting.Number))
-		newSetting = append(newSetting, setting.Name)
-		newSetting = append(newSetting, setting.Channel)
-		newSetting = append(newSetting, setting.Value)
-		newSetting = append(newSetting, setting.SelectedValue)
-		newSetting = append(newSetting, "")
-		newSetting = append(newSetting, "-")
-		newSetting = append(newSetting, "+")
-		newSetting = append(newSetting, "Channels")
+		goboVal := setting.Gobo
+		if goboVal == "" {
+			goboVal = "None"
+		}
+		newSetting := []string{
+			fmt.Sprintf("%d", setting.Number),
+			setting.Name,
+			setting.Channel,
+			setting.Value,
+			setting.SelectedValue,
+			goboVal,
+			"-",
+			"+",
+		}
 
 		data = append(data, newSetting)
 	}
@@ -714,6 +789,8 @@ func showSettingsField(field int, channelPanel bool, o fyne.CanvasObject) {
 		o.(*fyne.Container).Objects[SETTING_VALUE].(*fyne.Container).Objects[RECTANGLE].(*canvas.Rectangle).Hidden = false
 	case field == SETTING_SELECT_VALUE:
 		o.(*fyne.Container).Objects[SETTING_SELECT_VALUE].(*common.FocusSelect).Hidden = false
+	case field == SETTING_GOBO:
+		o.(*fyne.Container).Objects[SETTING_GOBO].(*fyne.Container).Hidden = false
 	case field == SETTING_DELETE:
 		o.(*fyne.Container).Objects[SETTING_DELETE].(*widget.Button).Hidden = false
 	case field == SETTING_ADD:
@@ -732,6 +809,7 @@ func hideAllSettingsFields(o fyne.CanvasObject) {
 	o.(*fyne.Container).Objects[SETTING_VALUE].(*fyne.Container).Objects[TEXT].(*common.FocusEntry).Hidden = true
 	o.(*fyne.Container).Objects[SETTING_VALUE].(*fyne.Container).Objects[RECTANGLE].(*canvas.Rectangle).Hidden = true
 	o.(*fyne.Container).Objects[SETTING_SELECT_VALUE].(*common.FocusSelect).Hidden = true
+	o.(*fyne.Container).Objects[SETTING_GOBO].(*fyne.Container).Hidden = true
 	o.(*fyne.Container).Objects[SETTING_DELETE].(*widget.Button).Hidden = true
 	o.(*fyne.Container).Objects[SETTING_ADD].(*widget.Button).Hidden = true
 }
@@ -811,4 +889,36 @@ func findSettingValueByName(useFixtureName string, channelName string, settingNa
 		}
 	}
 	return ""
+}
+
+func (st *SettingsPanel) isGoboSetting(row int) bool {
+	if st.ShowGobo {
+		return true
+	}
+	if row >= 0 && row < len(st.SettingsList) {
+		s := st.SettingsList[row]
+		if strings.Contains(strings.ToLower(s.Name), "gobo") ||
+			strings.Contains(strings.ToLower(s.Channel), "gobo") {
+			return true
+		}
+	}
+	return false
+}
+
+// updateGoboColumnWidth shows the 175px Gobo column only when Gobo applies, otherwise collapses it to 0.
+func (st *SettingsPanel) updateGoboColumnWidth() {
+	show := st.ShowGobo
+	if !show {
+		for row := range st.SettingsList {
+			if st.isGoboSetting(row) {
+				show = true
+				break
+			}
+		}
+	}
+	if show {
+		st.SettingsPanel.SetColumnWidth(COLUMN_GOBO, 175)
+	} else {
+		st.SettingsPanel.SetColumnWidth(COLUMN_GOBO, 0)
+	}
 }

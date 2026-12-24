@@ -173,6 +173,7 @@ type Setting struct {
 	Channel       string `yaml:"channel,omitempty"`
 	Value         string `yaml:"value"`
 	SelectedValue string `yaml:"selectedvalue"`
+	Gobo          string `yaml:"gobo,omitempty"`
 }
 
 type Channel struct {
@@ -392,7 +393,7 @@ func clearFixture(fixtureNumber int, cmd common.FixtureCommand, stopFadeDown cha
 	}
 
 	if cmd.SequenceNumber == common.GlobalChaserSequenceNumber {
-		common.UpdateChaserBeamRadarAndPush(fixtureNumber, common.GlobalScannerSequenceNumber, false, color.RGBA{}, 0, guiButtons)
+		common.UpdateChaserBeamRadarAndPush(fixtureNumber, common.GlobalScannerSequenceNumber, false, color.RGBA{}, 0, "", guiButtons)
 	}
 	return MapFixtures(false, false, false, targetSeq, fixtureNumber, colors.Black, colors.Black, 0, 0, 0, 0, 0, 0, 0, cmd.ScannerColor, fixtures, cmd.Blackout, common.MIN_DMX_BRIGHTNESS, common.MIN_DMX_BRIGHTNESS, cmd.Music, cmd.Strobe, cmd.StrobeSpeed, dmxController, dmxInterfacePresent)
 }

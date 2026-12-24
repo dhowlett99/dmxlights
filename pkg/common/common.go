@@ -158,6 +158,7 @@ type ALight struct {
 	UpdatePanTilt       bool
 	Pan                 uint8
 	Tilt                uint8
+	GoboIcon            string
 	HidePanTilt         bool
 	ShowPanTilt         bool
 }
@@ -2207,12 +2208,14 @@ func ClearChaserBeamState() {
 }
 
 type ScannerRadarState struct {
-	Pan, Tilt     uint8
-	ScannerColor  color.RGBA
-	ScannerBright int
-	ChaserActive  bool
-	ChaserColor   color.RGBA
-	ChaserBright  int
+	Pan, Tilt      uint8
+	GoboIcon       string
+	ScannerColor   color.RGBA
+	ScannerBright  int
+	ChaserActive   bool
+	ChaserColor    color.RGBA
+	ChaserBright   int
+	ChaserGoboIcon string
 }
 
 var (
@@ -2220,13 +2223,14 @@ var (
 	radarState [8]ScannerRadarState
 )
 
-func UpdateScannerRadarPositionAndPush(fixtureNumber int, seqNumber int, pan, tilt uint8, col color.RGBA, bright int, guiButtons chan ALight) {
+func UpdateScannerRadarPositionAndPush(fixtureNumber int, seqNumber int, pan, tilt uint8, col color.RGBA, bright int, goboIcon string, guiButtons chan ALight) {
 	if fixtureNumber < 0 || fixtureNumber >= 8 {
 		return
 	}
 	radarMu.Lock()
 	radarState[fixtureNumber].Pan = pan
 	radarState[fixtureNumber].Tilt = tilt
+	radarState[fixtureNumber].GoboIcon = goboIcon
 	radarState[fixtureNumber].ScannerColor = col
 	radarState[fixtureNumber].ScannerBright = bright
 	st := radarState[fixtureNumber]
@@ -2235,7 +2239,19 @@ func UpdateScannerRadarPositionAndPush(fixtureNumber int, seqNumber int, pan, ti
 	pushRadarDot(fixtureNumber, seqNumber, st, guiButtons)
 }
 
-func UpdateChaserBeamRadarAndPush(fixtureNumber int, scannerSeqNumber int, active bool, col color.RGBA, bright int, guiButtons chan ALight) {
+func UpdateScannerRadarGoboAndPush(fixtureNumber int, seqNumber int, goboIcon string, guiButtons chan ALight) {
+	if fixtureNumber < 0 || fixtureNumber >= 8 {
+		return
+	}
+	radarMu.Lock()
+	radarState[fixtureNumber].GoboIcon = goboIcon
+	st := radarState[fixtureNumber]
+	radarMu.Unlock()
+
+	pushRadarDot(fixtureNumber, seqNumber, st, guiButtons)
+}
+
+func UpdateChaserBeamRadarAndPush(fixtureNumber int, scannerSeqNumber int, active bool, col color.RGBA, bright int, goboIcon string, guiButtons chan ALight) {
 	if fixtureNumber < 0 || fixtureNumber >= 8 {
 		return
 	}
@@ -2243,6 +2259,7 @@ func UpdateChaserBeamRadarAndPush(fixtureNumber int, scannerSeqNumber int, activ
 	radarState[fixtureNumber].ChaserActive = active
 	radarState[fixtureNumber].ChaserColor = col
 	radarState[fixtureNumber].ChaserBright = bright
+	radarState[fixtureNumber].ChaserGoboIcon = goboIcon
 	st := radarState[fixtureNumber]
 	radarMu.Unlock()
 
@@ -2253,15 +2270,19 @@ func pushRadarDot(fixtureNumber int, seqNumber int, st ScannerRadarState, guiBut
 	if guiButtons == nil || IsRowPanTiltHidden(seqNumber) {
 		return
 	}
-	col, bright := st.ScannerColor, st.ScannerBright
+	col, bright, gobo := st.ScannerColor, st.ScannerBright, st.GoboIcon
 	if st.ChaserActive {
 		col, bright = st.ChaserColor, st.ChaserBright
+		if st.ChaserGoboIcon != "" {
+			gobo = st.ChaserGoboIcon
+		}
 	}
 	guiButtons <- ALight{
 		Button:        Button{X: fixtureNumber, Y: seqNumber + 1},
 		UpdatePanTilt: true,
 		Pan:           st.Pan,
 		Tilt:          st.Tilt,
+		GoboIcon:      gobo,
 		Red:           uint8(col.R),
 		Green:         uint8(col.G),
 		Blue:          uint8(col.B),

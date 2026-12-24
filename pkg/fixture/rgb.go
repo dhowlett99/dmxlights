@@ -62,7 +62,8 @@ func playRGB(fixtureNumber int, cmd common.FixtureCommand, fixtures *Fixtures, e
 			// Look up the scanner's actual color wheel RGB (falls back to White if the scanner has no color wheel).
 			beamColor := getScannerBeamColor(scannerFixturesSequenceNumber, fixtureNumber, scannerColor, fixtures)
 
-			common.UpdateChaserBeamRadarAndPush(fixtureNumber, scannerFixturesSequenceNumber, true, beamColor, fixture.Brightness, guiButtons)
+			goboIcon := getScannerGoboIcon(common.GlobalScannerSequenceNumber, fixtureNumber, cmd.ScannerGobo, fixtures)
+			common.UpdateChaserBeamRadarAndPush(fixtureNumber, common.GlobalScannerSequenceNumber, true, beamColor, fixture.Brightness, goboIcon, guiButtons)
 			// common.SetChaserBeamState(fixtureNumber, true, beamColor, fixture.Brightness)
 		} else {
 			if !cmd.Hidden {

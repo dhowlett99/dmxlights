@@ -60,17 +60,18 @@ var padlightsTileResource = fyne.NewStaticResource("padlights_icon.png", padligh
 const ColumnWidth int = 9
 
 type Button struct {
-	button     *noHoverButton
-	rectangle  *canvas.Rectangle
-	iconRow    *fyne.Container
-	labelBox   *fyne.Container
-	container  *fyne.Container
-	rawLabel   string
-	iconNames  []string
-	panTiltBox *fyne.Container
-	panTiltH   *canvas.Line
-	panTiltV   *canvas.Line
-	panTiltDot *canvas.Circle
+	button      *noHoverButton
+	rectangle   *canvas.Rectangle
+	iconRow     *fyne.Container
+	labelBox    *fyne.Container
+	container   *fyne.Container
+	rawLabel    string
+	iconNames   []string
+	panTiltBox  *fyne.Container
+	panTiltH    *canvas.Line
+	panTiltV    *canvas.Line
+	panTiltDot  *canvas.Circle
+	panTiltGobo *canvas.Image
 }
 
 type MyPanel struct {
@@ -357,16 +358,38 @@ func (panel *MyPanel) UpdateButtonColor(alight common.ALight, GuiFlashButtons []
 		cx := 10 + (float32(alight.Pan)/255.0)*60.0
 		cy := 10 + (float32(alight.Tilt)/255.0)*60.0
 
+		goboRes := icons.GetGoboIcon(alight.GoboIcon)
+
 		fyne.Do(func() {
 			btn := panel.Buttons[x][y]
 			if btn.panTiltBox != nil && btn.panTiltDot != nil {
 				if !btn.panTiltBox.Visible() {
 					btn.panTiltBox.Show()
 				}
-				btn.panTiltDot.FillColor = dotColor
-				btn.panTiltDot.Resize(fyne.NewSize(dotSize, dotSize))
-				btn.panTiltDot.Move(fyne.NewPos(cx-half, cy-half))
-				btn.panTiltDot.Refresh()
+
+				if goboRes != nil && btn.panTiltGobo != nil {
+					// Scale gobo icon slightly larger (12px -> 26px) so the pattern details stay crisp
+					goboSize := 12.0 + norm*14.0
+					goboHalf := goboSize / 2.0
+
+					btn.panTiltDot.Hide()
+					if btn.panTiltGobo.Resource != goboRes {
+						btn.panTiltGobo.Resource = goboRes
+					}
+					btn.panTiltGobo.Resize(fyne.NewSize(goboSize, goboSize))
+					btn.panTiltGobo.Move(fyne.NewPos(cx-goboHalf, cy-goboHalf))
+					btn.panTiltGobo.Show()
+					btn.panTiltGobo.Refresh()
+				} else {
+					if btn.panTiltGobo != nil {
+						btn.panTiltGobo.Hide()
+					}
+					btn.panTiltDot.FillColor = dotColor
+					btn.panTiltDot.Resize(fyne.NewSize(dotSize, dotSize))
+					btn.panTiltDot.Move(fyne.NewPos(cx-half, cy-half))
+					btn.panTiltDot.Show()
+					btn.panTiltDot.Refresh()
+				}
 			}
 		})
 		return
@@ -923,13 +946,20 @@ func (panel *MyPanel) GenerateRow(myWindow fyne.Window, rowNumber int,
 			dot.Resize(fyne.NewSize(10, 10))
 			dot.Move(fyne.NewPos(35, 35)) // Center (127, 127)
 
-			ptBox := container.NewWithoutLayout(hLine, vLine, dot)
+			goboImg := &canvas.Image{}
+			goboImg.FillMode = canvas.ImageFillContain
+			goboImg.Resize(fyne.NewSize(18, 18))
+			goboImg.Move(fyne.NewPos(31, 31))
+			goboImg.Hide()
+
+			ptBox := container.NewWithoutLayout(hLine, vLine, dot, goboImg)
 			ptBox.Hide()
 
 			button.panTiltBox = ptBox
 			button.panTiltH = hLine
 			button.panTiltV = vLine
 			button.panTiltDot = dot
+			button.panTiltGobo = goboImg
 
 			button.container = container.NewStack(button.rectangle, ptBox, iconTop, labelCenter, button.button)
 			containers = append(containers, button.container)
@@ -945,6 +975,7 @@ func (panel *MyPanel) GenerateRow(myWindow fyne.Window, rowNumber int,
 		NewButton.panTiltH = button.panTiltH
 		NewButton.panTiltV = button.panTiltV
 		NewButton.panTiltDot = button.panTiltDot
+		NewButton.panTiltGobo = button.panTiltGobo
 		panel.Buttons[columnNumber][rowNumber] = NewButton
 
 	}

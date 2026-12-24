@@ -733,11 +733,14 @@ func NewFixturePanel(this *buttons.CurrentState, sequences []*common.Sequence, w
 							return
 						}
 					} else {
-						modal, err = NewChannelEditor(fixturePanel, fp.FixtureList[i.Row].ID, fp.FixtureList[i.Row].Channels, &fp, groupConfig, fixturesConfig, restoreFixtureFocus)
+						modal, err = NewChannelEditor(fixturePanel, fp.FixtureList[i.Row].ID, fp.FixtureList[i.Row].Channels, &fp,
+							groupConfig, fixturesConfig, restoreFixtureFocus)
 						if err != nil {
 							fmt.Printf("config not found for Group %d and Fixture %d  - %s\n", fp.FixtureList[i.Row].Group, fp.FixtureList[i.Row].Number, err)
 							return
 						}
+						modal.Resize(fyne.NewSize(920, 600))
+
 					}
 					buttonSave.Importance = widget.MediumImportance
 					buttonSave.Refresh()

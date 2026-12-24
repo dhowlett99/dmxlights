@@ -648,6 +648,12 @@ func NewStatePanel(statesList []fixture.State, ap *ActionPanel, st *SettingsPane
 						}
 						ap.ActionsPanel.Hidden = true
 						st.SettingsPanel.Hidden = false
+
+						st.ShowGobo = false
+						st.updateGoboColumnWidth()
+						ap.ActionsPanel.Hidden = true
+						st.SettingsPanel.Hidden = false
+
 						st.SettingsPanel.Refresh()
 					}
 					if restoreStateFocus != nil {

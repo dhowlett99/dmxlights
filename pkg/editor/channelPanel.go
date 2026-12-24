@@ -269,7 +269,13 @@ func NewChannelEditor(w fyne.Window, id int, channels []fixture.Channel, fp *Fix
 	// Keep title + formTop + labelChannels fixed at the TOP, saveCancel pinned at the BOTTOM,
 	// and the scrollable channel/settings tables in the CENTER so they never push buttons off-screen.
 	topSection := container.NewVBox(title, formTop, labelChannels)
-	box := container.NewAdaptiveGrid(2, scrollableChannelList, scrollableSettingsList)
+	// Setup forms with a compact minimum height so the modal always fits inside the parent window
+	scrollableChannelList = container.NewVScroll(cp.ChannelPanel)
+	scrollableChannelList.SetMinSize(fyne.Size{Height: 220, Width: 355})
+	scrollableSettingsList = container.NewVScroll(settingsPanel)
+	scrollableSettingsList.SetMinSize(fyne.Size{Height: 220, Width: 530})
+
+	box := container.NewBorder(nil, nil, scrollableChannelList, nil, scrollableSettingsList)
 	content := container.NewBorder(topSection, saveCancel, nil, nil, box)
 
 	// Bind Escape -> doCancel and Return/Enter -> onSave on the active canvas
@@ -439,6 +445,8 @@ func NewChannelPanel(thisFixture fixture.Fixture, channels []fixture.Channel, st
 					// Highlight this channel
 					cp.ChannelPanel.Select(i)
 					if cp.ChannelList != nil {
+						st.ShowGobo = strings.Contains(strings.ToLower(cp.ChannelList[i.Row].Name), "gobo")
+
 						// Get Existing Settings for channel.
 						st.SettingsList = populateChannelSettingList(cp.ChannelList, cp.ChannelList[i.Row].Number)
 						// If the settings are empty create a new set of settings.
@@ -447,12 +455,12 @@ func NewChannelPanel(thisFixture fixture.Fixture, channels []fixture.Channel, st
 							st.SettingsList = createNewChannelSettingList()
 							st.CurrentChannel = int(cp.ChannelList[i.Row].Number)
 							st.SettingsPanel.Hidden = false
-							st.SettingsPanel.Refresh()
 						} else {
 							// Edit existing settings.
 							st.CurrentChannel = int(cp.ChannelList[i.Row].Number)
-							st.SettingsPanel.Refresh()
 						}
+						st.updateGoboColumnWidth()
+						st.SettingsPanel.Refresh()
 					}
 					if restoreChannelFocus != nil {
 						fyne.Do(restoreChannelFocus)

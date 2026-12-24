@@ -55,7 +55,10 @@ func playScanner(fixtureNumber int, cmd common.FixtureCommand, fixtures *Fixture
 
 		// Update the scanner visualiser.
 		beamColor := getScannerBeamColor(cmd.SequenceNumber, fixtureNumber, cmd.ScannerColor, fixtures)
-		common.UpdateScannerRadarPositionAndPush(fixtureNumber, cmd.SequenceNumber, uint8(fixture.Pan), uint8(fixture.Tilt), beamColor, scannerBrightness, guiButtons)
+		goboIcon := getScannerGoboIcon(cmd.SequenceNumber, fixtureNumber, cmd.ScannerGobo, fixtures)
+		common.UpdateChaserBeamRadarAndPush(fixtureNumber, common.GlobalScannerSequenceNumber, true, beamColor, scannerBrightness, goboIcon, guiButtons)
+
+		common.UpdateScannerRadarPositionAndPush(fixtureNumber, cmd.SequenceNumber, uint8(fixture.Pan), uint8(fixture.Tilt), beamColor, scannerBrightness, goboIcon, guiButtons)
 
 		// Scanner is rotating, work out what to do with the launchpad lamps and GUI Pan/Tilt radar dot.
 		if !cmd.Hidden {
@@ -102,4 +105,29 @@ func getScannerBeamColor(sequenceNumber int, fixtureNumber int, scannerColor int
 	}
 
 	return color.RGBA{R: 255, G: 255, B: 255, A: 255}
+}
+
+func getScannerGoboIcon(sequenceNumber int, fixtureNumber int, scannerGobo int, fixturesConfig *Fixtures) string {
+	if fixturesConfig == nil || scannerGobo <= 0 {
+		return ""
+	}
+
+	for _, f := range fixturesConfig.Fixtures {
+		if f.Group != sequenceNumber+1 || f.Number != fixtureNumber+1 {
+			continue
+		}
+
+		for _, ch := range f.Channels {
+			chName := strings.ToLower(strings.TrimSpace(ch.Name))
+			if strings.Contains(chName, "gobo") || strings.Contains(chName, "color") {
+				for _, setting := range ch.Settings {
+					if setting.Number == scannerGobo && setting.Gobo != "" && setting.Gobo != "None" {
+						return setting.Gobo
+					}
+				}
+			}
+		}
+	}
+
+	return ""
 }
