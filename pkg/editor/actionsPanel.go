@@ -189,7 +189,11 @@ func NewActionsPanel(w fyne.Window, actionsList []fixture.Action, fixtureInfo fi
 	goboSelect := common.NewFocusSelect(ap.ActionGoboOptions, func(value string) {}, dimSaveButton)
 	goboSpeedSelect := common.NewFocusSelect(ap.ActionGoboSpeedOptions, func(value string) {}, dimSaveButton)
 
+	colorLabel := widget.NewLabel("Colors")
+	colorControls := container.NewHBox(colorBtn, colorRects)
+
 	fields := map[int]actionFieldWidgets{
+		ACTIONS_COLORS:        {colorLabel, colorControls},
 		ACTIONS_FADE:          {widget.NewLabel("Fade"), fadeSelect},
 		ACTIONS_SIZE:          {widget.NewLabel("Size"), sizeSelect},
 		ACTIONS_SPEED:         {widget.NewLabel("Speed"), speedSelect},
@@ -225,15 +229,24 @@ func NewActionsPanel(w fyne.Window, actionsList []fixture.Action, fixtureInfo fi
 		fields[ACTIONS_PROGRAM_SPEED].label, fields[ACTIONS_PROGRAM_SPEED].control,
 	)
 
+	modeAndColorRow := container.NewHBox(
+		widget.NewLabel("Mode"),
+		modeSelect,
+		layout.NewSpacer(),
+		colorLabel,
+		colorControls,
+	)
+
+	shutterRow := container.NewHBox(widget.NewLabel("Dimmer Action"), shutterRadio)
+
 	actionBox := container.NewVBox(
 		widget.NewLabel("Actions"),
-		container.NewHBox(widget.NewLabel("Mode"), modeSelect),
-		container.NewHBox(widget.NewLabel("Colors"), colorBtn, colorRects),
-		container.NewHBox(widget.NewLabel("Dimmer Action"), shutterRadio),
+		modeAndColorRow,
+		shutterRow,
 		fieldsGrid,
 	)
 
-	setColorBoxSizes(actionBox, cp)
+	setColorBoxSizes(colorRects, cp)
 	ap.refreshForm = func() {
 		if len(ap.ActionsList) == 0 {
 			return
@@ -251,13 +264,13 @@ func NewActionsPanel(w fyne.Window, actionsList []fixture.Action, fixtureInfo fi
 		}
 
 		mode := ap.ActionsList[i].Mode
-		applyActionModeVisibility(actionBox, fieldsGrid, fields, mode, fixtureInfo, &ap, cp, i)
+		applyActionModeVisibility(actionBox, shutterRow, shutterRadio, colorBtn, colorRects, fieldsGrid, fields, mode, fixtureInfo, &ap, cp, i)
 
 		// Mode
 		modeSelect.OnChanged = nil
 		modeSelect.SetSelected(mode)
 		modeSelect.OnChanged = func(value string) {
-			applyActionModeVisibility(actionBox, fieldsGrid, fields, value, fixtureInfo, &ap, cp, i)
+			applyActionModeVisibility(actionBox, shutterRow, shutterRadio, colorBtn, colorRects, fieldsGrid, fields, value, fixtureInfo, &ap, cp, i)
 
 			switch value {
 			case "None", "", "Off":
@@ -589,31 +602,27 @@ func createBlankAction(ap ActionPanel, i int) fixture.Action {
 	}
 }
 
-func setColorBoxSizes(o fyne.CanvasObject, cp *ColorPanel) {
+func setColorBoxSizes(colorRects *fyne.Container, cp *ColorPanel) {
 	cp.Rectanges = nil
-	colorBoxes := o.(*fyne.Container).Objects[ACTIONS_COLORS].(*fyne.Container).Objects[COLOR_SELECTION_BOX].(*fyne.Container)
 	for idx := COLOR1; idx <= COLOR10; idx++ {
-		rect := colorBoxes.Objects[idx].(*canvas.Rectangle)
+		rect := colorRects.Objects[idx].(*canvas.Rectangle)
 		rect.SetMinSize(fyne.Size{Height: 5, Width: 8})
 		cp.Rectanges = append(cp.Rectanges, rect)
 	}
 }
 
-func hideAllActionFields(o *fyne.Container, fields map[int]actionFieldWidgets) {
-	o.Objects[ACTIONS_COLORS].Hide()
-	o.Objects[ACTIONS_SHUTTER].Hide()
+func hideAllActionFields(shutterRow *fyne.Container, colorRects *fyne.Container, fields map[int]actionFieldWidgets) {
+	shutterRow.Hide()
 	for _, f := range fields {
 		f.Hide()
 	}
-	colorBoxes := o.Objects[ACTIONS_COLORS].(*fyne.Container).Objects[COLOR_SELECTION_BOX].(*fyne.Container)
-	for _, box := range colorBoxes.Objects {
+	for _, box := range colorRects.Objects {
 		box.Show()
 	}
 }
 
-func applyActionModeVisibility(o *fyne.Container, fieldsGrid *fyne.Container, fields map[int]actionFieldWidgets, mode string, fixtureInfo fixture.FixtureInfo, ap *ActionPanel, cp *ColorPanel, i int) {
-	hideAllActionFields(o, fields)
-	colorBtn := o.Objects[ACTIONS_COLORS].(*fyne.Container).Objects[SELECT].(*widget.Button)
+func applyActionModeVisibility(o *fyne.Container, shutterRow *fyne.Container, shutterRadio *widget.RadioGroup, colorBtn *widget.Button, colorRects *fyne.Container, fieldsGrid *fyne.Container, fields map[int]actionFieldWidgets, mode string, fixtureInfo fixture.FixtureInfo, ap *ActionPanel, cp *ColorPanel, i int) {
+	hideAllActionFields(shutterRow, colorRects, fields)
 	colorBtn.SetText("Select")
 	colorBtn.Enable()
 	switch mode {
@@ -626,7 +635,7 @@ func applyActionModeVisibility(o *fyne.Container, fieldsGrid *fyne.Container, fi
 	case "Static":
 		o.Objects[ACTIONS_LABEL].(*widget.Label).SetText("This action create a static scene for this fixture")
 		o.Objects[ACTIONS_LABEL].(*widget.Label).TextStyle = fyne.TextStyle{Italic: true, Bold: true}
-		o.Objects[ACTIONS_COLORS].Show()
+		fields[ACTIONS_COLORS].Show()
 		if fixtureInfo.HasRotate {
 			fields[ACTIONS_ROTATE].Show()
 			fields[ACTIONS_ROTATE].control.(*common.FocusSelect).Options = ap.ActionRotateStaticOptions
@@ -637,9 +646,9 @@ func applyActionModeVisibility(o *fyne.Container, fieldsGrid *fyne.Container, fi
 	case "Chase":
 		o.Objects[ACTIONS_LABEL].(*widget.Label).SetText("This action creates a chaser for this fixture")
 		o.Objects[ACTIONS_LABEL].(*widget.Label).TextStyle = fyne.TextStyle{Italic: true, Bold: true}
-		o.Objects[ACTIONS_COLORS].Show()
-		o.Objects[ACTIONS_SHUTTER].Show()
-		o.Objects[ACTIONS_SHUTTER].(*fyne.Container).Objects[SHUTTER_RADIO_BUTTON].(*widget.RadioGroup).Horizontal = true
+		fields[ACTIONS_COLORS].Show()
+		shutterRow.Show()
+		shutterRadio.Horizontal = true
 		fields[ACTIONS_FADE].Show()
 		fields[ACTIONS_SIZE].Show()
 		fields[ACTIONS_SPEED].Show()
