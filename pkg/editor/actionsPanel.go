@@ -122,6 +122,21 @@ type ErrorPanel struct {
 	PopupOnlyOnce bool
 }
 
+type actionFieldWidgets struct {
+	label   *widget.Label
+	control fyne.CanvasObject
+}
+
+func (f actionFieldWidgets) Show() {
+	f.label.Show()
+	f.control.Show()
+}
+
+func (f actionFieldWidgets) Hide() {
+	f.label.Hide()
+	f.control.Hide()
+}
+
 func NewActionsPanel(w fyne.Window, actionsList []fixture.Action, fixtureInfo fixture.FixtureInfo, fixturesConfig *fixture.Fixtures, dimSaveButton func(), restoreActionFocus func()) *ActionPanel {
 
 	ap := ActionPanel{}
@@ -147,77 +162,75 @@ func NewActionsPanel(w fyne.Window, actionsList []fixture.Action, fixtureInfo fi
 
 	cp := NewColorPickerPanel()
 
+	modeSelect := common.NewFocusSelect(ap.ActionModeOptions, func(value string) {}, dimSaveButton)
+	colorBtn := widget.NewButton("Select", func() {})
+	colorRects := container.NewHBox(
+		canvas.NewRectangle(colors.White),
+		canvas.NewRectangle(colors.White),
+		canvas.NewRectangle(colors.White),
+		canvas.NewRectangle(colors.White),
+		canvas.NewRectangle(colors.White),
+		canvas.NewRectangle(colors.White),
+		canvas.NewRectangle(colors.White),
+		canvas.NewRectangle(colors.White),
+		canvas.NewRectangle(colors.White),
+		canvas.NewRectangle(colors.White),
+	)
+	shutterRadio := widget.NewRadioGroup(ap.ActionShutterOptions, nil)
+
+	fadeSelect := common.NewFocusSelect(ap.ActionFadeOptions, func(value string) {}, dimSaveButton)
+	sizeSelect := common.NewFocusSelect(ap.ActionSizeOptions, func(value string) {}, dimSaveButton)
+	speedSelect := common.NewFocusSelect(ap.ActionSpeedOptions, func(value string) {}, dimSaveButton)
+	rotateSelect := common.NewFocusSelect(ap.ActionRotateStaticOptions, func(value string) {}, dimSaveButton)
+	rotSpeedSelect := common.NewFocusSelect(ap.ActionRotateSpeedOptions, func(value string) {}, dimSaveButton)
+	progSelect := common.NewFocusSelect(ap.ActionProgramOptions, func(value string) {}, dimSaveButton)
+	progSpeedSelect := common.NewFocusSelect(ap.ActionProgramSpeedOptions, func(value string) {}, dimSaveButton)
+	strobeSelect := common.NewFocusSelect(ap.ActionStrobeOptions, func(value string) {}, dimSaveButton)
+	goboSelect := common.NewFocusSelect(ap.ActionGoboOptions, func(value string) {}, dimSaveButton)
+	goboSpeedSelect := common.NewFocusSelect(ap.ActionGoboSpeedOptions, func(value string) {}, dimSaveButton)
+
+	fields := map[int]actionFieldWidgets{
+		ACTIONS_FADE:          {widget.NewLabel("Fade"), fadeSelect},
+		ACTIONS_SIZE:          {widget.NewLabel("Size"), sizeSelect},
+		ACTIONS_SPEED:         {widget.NewLabel("Speed"), speedSelect},
+		ACTIONS_ROTATE:        {widget.NewLabel("Rotate"), rotateSelect},
+		ACTIONS_ROTATESPEED:   {widget.NewLabel("Rotate Speed"), rotSpeedSelect},
+		ACTIONS_PROGRAM:       {widget.NewLabel("Program"), progSelect},
+		ACTIONS_PROGRAM_SPEED: {widget.NewLabel("Program Speed"), progSpeedSelect},
+		ACTIONS_STROBE:        {widget.NewLabel("Strobe"), strobeSelect},
+		ACTIONS_GOBO:          {widget.NewLabel("Gobo"), goboSelect},
+		ACTIONS_GOBO_SPEED:    {widget.NewLabel("Gobo Change"), goboSpeedSelect},
+	}
+
+	// 2-pair (4-column) compact grid for all remaining controls after Dimmer Action:
+	// Row 1: Fade    | Size
+	// Row 2: Speed   | Strobe
+	// Row 3: Rotate  | Rotate Speed
+	// Row 4: Gobo    | Gobo Change
+	// Row 5: Program | Program Speed
+	fieldsGrid := container.NewGridWithColumns(4,
+		fields[ACTIONS_FADE].label, fields[ACTIONS_FADE].control,
+		fields[ACTIONS_SIZE].label, fields[ACTIONS_SIZE].control,
+
+		fields[ACTIONS_SPEED].label, fields[ACTIONS_SPEED].control,
+		fields[ACTIONS_STROBE].label, fields[ACTIONS_STROBE].control,
+
+		fields[ACTIONS_ROTATE].label, fields[ACTIONS_ROTATE].control,
+		fields[ACTIONS_ROTATESPEED].label, fields[ACTIONS_ROTATESPEED].control,
+
+		fields[ACTIONS_GOBO].label, fields[ACTIONS_GOBO].control,
+		fields[ACTIONS_GOBO_SPEED].label, fields[ACTIONS_GOBO_SPEED].control,
+
+		fields[ACTIONS_PROGRAM].label, fields[ACTIONS_PROGRAM].control,
+		fields[ACTIONS_PROGRAM_SPEED].label, fields[ACTIONS_PROGRAM_SPEED].control,
+	)
+
 	actionBox := container.NewVBox(
 		widget.NewLabel("Actions"),
-
-		container.NewHBox(
-			widget.NewLabel("Mode"),
-			common.NewFocusSelect(ap.ActionModeOptions, func(value string) {}, dimSaveButton),
-		),
-
-		container.NewHBox(
-			widget.NewLabel("Colors"),
-			widget.NewButton("Select", func() {}),
-
-			container.NewHBox(
-				canvas.NewRectangle(colors.White),
-				canvas.NewRectangle(colors.White),
-				canvas.NewRectangle(colors.White),
-				canvas.NewRectangle(colors.White),
-				canvas.NewRectangle(colors.White),
-				canvas.NewRectangle(colors.White),
-				canvas.NewRectangle(colors.White),
-				canvas.NewRectangle(colors.White),
-				canvas.NewRectangle(colors.White),
-				canvas.NewRectangle(colors.White),
-			),
-		),
-
-		container.NewHBox(
-			widget.NewLabel("Dimmer Action"),
-			widget.NewRadioGroup(ap.ActionShutterOptions, nil),
-		),
-
-		container.NewHBox(
-			widget.NewLabel("Fade"),
-			common.NewFocusSelect(ap.ActionFadeOptions, func(value string) {}, dimSaveButton),
-		),
-		container.NewHBox(
-			widget.NewLabel("Size"),
-			common.NewFocusSelect(ap.ActionSizeOptions, func(value string) {}, dimSaveButton),
-		),
-		container.NewHBox(
-			widget.NewLabel("Speed"),
-			common.NewFocusSelect(ap.ActionSpeedOptions, func(value string) {}, dimSaveButton),
-		),
-		container.NewHBox(
-			widget.NewLabel("Rotate"),
-			common.NewFocusSelect(ap.ActionRotateStaticOptions, func(value string) {}, dimSaveButton),
-		),
-		container.NewHBox(
-			widget.NewLabel("Rotate Speed"),
-			common.NewFocusSelect(ap.ActionRotateSpeedOptions, func(value string) {}, dimSaveButton),
-		),
-		container.NewHBox(
-			widget.NewLabel("Program"),
-			common.NewFocusSelect(ap.ActionProgramOptions, func(value string) {}, dimSaveButton),
-		),
-		container.NewHBox(
-			widget.NewLabel("Program Speed"),
-			common.NewFocusSelect(ap.ActionProgramSpeedOptions, func(value string) {}, dimSaveButton),
-		),
-		container.NewHBox(
-			widget.NewLabel("Strobe"),
-			common.NewFocusSelect(ap.ActionStrobeOptions, func(value string) {}, dimSaveButton),
-		),
-		container.NewHBox(
-			widget.NewLabel("Gobo"),
-			common.NewFocusSelect(ap.ActionGoboOptions, func(value string) {}, dimSaveButton),
-		),
-		container.NewHBox(
-			widget.NewLabel("Gobo Change"),
-			common.NewFocusSelect(ap.ActionGoboSpeedOptions, func(value string) {}, dimSaveButton),
-		),
+		container.NewHBox(widget.NewLabel("Mode"), modeSelect),
+		container.NewHBox(widget.NewLabel("Colors"), colorBtn, colorRects),
+		container.NewHBox(widget.NewLabel("Dimmer Action"), shutterRadio),
+		fieldsGrid,
 	)
 
 	setColorBoxSizes(actionBox, cp)
@@ -238,14 +251,13 @@ func NewActionsPanel(w fyne.Window, actionsList []fixture.Action, fixtureInfo fi
 		}
 
 		mode := ap.ActionsList[i].Mode
-		applyActionModeVisibility(actionBox, mode, fixtureInfo, &ap, cp, i)
+		applyActionModeVisibility(actionBox, fieldsGrid, fields, mode, fixtureInfo, &ap, cp, i)
 
 		// Mode
-		modeSelect := actionBox.Objects[ACTIONS_MODE].(*fyne.Container).Objects[SELECT].(*common.FocusSelect)
 		modeSelect.OnChanged = nil
 		modeSelect.SetSelected(mode)
 		modeSelect.OnChanged = func(value string) {
-			applyActionModeVisibility(actionBox, value, fixtureInfo, &ap, cp, i)
+			applyActionModeVisibility(actionBox, fieldsGrid, fields, value, fixtureInfo, &ap, cp, i)
 
 			switch value {
 			case "None", "", "Off":
@@ -284,7 +296,7 @@ func NewActionsPanel(w fyne.Window, actionsList []fixture.Action, fixtureInfo fi
 		}
 
 		// Button for Color Selection.
-		actionBox.Objects[ACTIONS_COLORS].(*fyne.Container).Objects[SELECT].(*widget.Button).OnTapped = func() {
+		colorBtn.OnTapped = func() {
 			if dimSaveButton != nil {
 				dimSaveButton()
 			}
@@ -300,7 +312,6 @@ func NewActionsPanel(w fyne.Window, actionsList []fixture.Action, fixtureInfo fi
 		SetRectangleColorsFromString(cp, ap.ActionsList[i].Colors)
 
 		// DimmerAction controls dimmer action: static or chaser dims master dimmer channel.
-		shutterRadio := actionBox.Objects[ACTIONS_SHUTTER].(*fyne.Container).Objects[SHUTTER_RADIO_BUTTON].(*widget.RadioGroup)
 		shutterRadio.OnChanged = nil
 		shutterRadio.SetSelected(ap.ActionsList[i].DimmerAction)
 		shutterRadio.OnChanged = func(value string) {
@@ -315,7 +326,6 @@ func NewActionsPanel(w fyne.Window, actionsList []fixture.Action, fixtureInfo fi
 		}
 
 		// Fade
-		fadeSelect := actionBox.Objects[ACTIONS_FADE].(*fyne.Container).Objects[SELECT].(*common.FocusSelect)
 		fadeSelect.OnChanged = nil
 		fadeSelect.SetSelected(ap.ActionsList[i].Fade)
 		fadeSelect.OnChanged = func(value string) {
@@ -330,7 +340,6 @@ func NewActionsPanel(w fyne.Window, actionsList []fixture.Action, fixtureInfo fi
 		}
 
 		// Size
-		sizeSelect := actionBox.Objects[ACTIONS_SIZE].(*fyne.Container).Objects[SELECT].(*common.FocusSelect)
 		sizeSelect.OnChanged = nil
 		sizeSelect.SetSelected(ap.ActionsList[i].Size)
 		sizeSelect.OnChanged = func(value string) {
@@ -345,7 +354,6 @@ func NewActionsPanel(w fyne.Window, actionsList []fixture.Action, fixtureInfo fi
 		}
 
 		// Speed
-		speedSelect := actionBox.Objects[ACTIONS_SPEED].(*fyne.Container).Objects[SELECT].(*common.FocusSelect)
 		speedSelect.OnChanged = nil
 		speedSelect.SetSelected(ap.ActionsList[i].Speed)
 		speedSelect.OnChanged = func(value string) {
@@ -360,21 +368,20 @@ func NewActionsPanel(w fyne.Window, actionsList []fixture.Action, fixtureInfo fi
 		}
 
 		// Rotate
-		rotateSelect := actionBox.Objects[ACTIONS_ROTATE].(*fyne.Container).Objects[SELECT].(*common.FocusSelect)
 		rotateSelect.OnChanged = nil
 		rotateSelect.SetSelected(ap.ActionsList[i].Rotate)
 
-		if ap.ActionsList[i].Rotate == "Auto" && actionBox.Objects[ACTIONS_ROTATE].Visible() {
-			actionBox.Objects[ACTIONS_ROTATESPEED].Show()
+		if ap.ActionsList[i].Rotate == "Auto" && fields[ACTIONS_ROTATE].control.Visible() {
+			fields[ACTIONS_ROTATESPEED].Show()
 		} else {
-			actionBox.Objects[ACTIONS_ROTATESPEED].Hide()
+			fields[ACTIONS_ROTATESPEED].Hide()
 		}
 
 		rotateSelect.OnChanged = func(value string) {
 			if value == "Auto" {
-				actionBox.Objects[ACTIONS_ROTATESPEED].Show()
+				fields[ACTIONS_ROTATESPEED].Show()
 			} else {
-				actionBox.Objects[ACTIONS_ROTATESPEED].Hide()
+				fields[ACTIONS_ROTATESPEED].Hide()
 			}
 
 			newAction := createCopyOfAction(ap, i)
@@ -382,6 +389,7 @@ func NewActionsPanel(w fyne.Window, actionsList []fixture.Action, fixtureInfo fi
 			ap.ActionsList = updateAction(ap.CurrentStateName, ap.ActionsList, ap.ActionsList[i].Number, newAction)
 			ap.UpdateActions = true
 			ap.UpdateThisAction = ap.CurrentState
+			fieldsGrid.Refresh()
 			actionBox.Refresh()
 			if ap.ActionsPanel != nil {
 				ap.ActionsPanel.Refresh()
@@ -392,7 +400,6 @@ func NewActionsPanel(w fyne.Window, actionsList []fixture.Action, fixtureInfo fi
 		}
 
 		// RotateSpeed
-		rotSpeedSelect := actionBox.Objects[ACTIONS_ROTATESPEED].(*fyne.Container).Objects[SELECT].(*common.FocusSelect)
 		rotSpeedSelect.OnChanged = nil
 		rotSpeedSelect.SetSelected(ap.ActionsList[i].RotateSpeed)
 		rotSpeedSelect.OnChanged = func(value string) {
@@ -407,7 +414,6 @@ func NewActionsPanel(w fyne.Window, actionsList []fixture.Action, fixtureInfo fi
 		}
 
 		// Program
-		progSelect := actionBox.Objects[ACTIONS_PROGRAM].(*fyne.Container).Objects[SELECT].(*common.FocusSelect)
 		progSelect.Options = ap.ActionProgramOptions
 		progSelect.OnChanged = nil
 		progSelect.SetSelected(ap.ActionsList[i].Program)
@@ -423,7 +429,6 @@ func NewActionsPanel(w fyne.Window, actionsList []fixture.Action, fixtureInfo fi
 		}
 
 		// Program Speed
-		progSpeedSelect := actionBox.Objects[ACTIONS_PROGRAM_SPEED].(*fyne.Container).Objects[SELECT].(*common.FocusSelect)
 		progSpeedSelect.OnChanged = nil
 		progSpeedSelect.SetSelected(ap.ActionsList[i].ProgramSpeed)
 		progSpeedSelect.OnChanged = func(value string) {
@@ -438,7 +443,6 @@ func NewActionsPanel(w fyne.Window, actionsList []fixture.Action, fixtureInfo fi
 		}
 
 		// Strobe
-		strobeSelect := actionBox.Objects[ACTIONS_STROBE].(*fyne.Container).Objects[SELECT].(*common.FocusSelect)
 		strobeSelect.OnChanged = nil
 		strobeSelect.SetSelected(ap.ActionsList[i].Strobe)
 		strobeSelect.OnChanged = func(value string) {
@@ -453,15 +457,14 @@ func NewActionsPanel(w fyne.Window, actionsList []fixture.Action, fixtureInfo fi
 		}
 
 		// Gobo
-		goboSelect := actionBox.Objects[ACTIONS_GOBO].(*fyne.Container).Objects[SELECT].(*common.FocusSelect)
 		goboSelect.Options = ap.ActionGoboOptions
 		goboSelect.OnChanged = nil
 		goboSelect.SetSelected(ap.ActionsList[i].Gobo)
 
-		if ap.ActionsList[i].Gobo == "Auto" && actionBox.Objects[ACTIONS_GOBO].Visible() {
-			actionBox.Objects[ACTIONS_GOBO_SPEED].Show()
+		if ap.ActionsList[i].Gobo == "Auto" && fields[ACTIONS_GOBO].control.Visible() {
+			fields[ACTIONS_GOBO_SPEED].Show()
 		} else {
-			actionBox.Objects[ACTIONS_GOBO_SPEED].Hide()
+			fields[ACTIONS_GOBO_SPEED].Hide()
 		}
 
 		goboSelect.OnChanged = func(value string) {
@@ -471,9 +474,9 @@ func NewActionsPanel(w fyne.Window, actionsList []fixture.Action, fixtureInfo fi
 			}
 
 			if value == "Auto" {
-				actionBox.Objects[ACTIONS_GOBO_SPEED].Show()
+				fields[ACTIONS_GOBO_SPEED].Show()
 			} else {
-				actionBox.Objects[ACTIONS_GOBO_SPEED].Hide()
+				fields[ACTIONS_GOBO_SPEED].Hide()
 			}
 
 			newAction := createCopyOfAction(ap, i)
@@ -481,6 +484,7 @@ func NewActionsPanel(w fyne.Window, actionsList []fixture.Action, fixtureInfo fi
 			ap.ActionsList = updateAction(ap.CurrentStateName, ap.ActionsList, ap.ActionsList[i].Number, newAction)
 			ap.UpdateActions = true
 			ap.UpdateThisAction = ap.CurrentState
+			fieldsGrid.Refresh()
 			actionBox.Refresh()
 			if ap.ActionsPanel != nil {
 				ap.ActionsPanel.Refresh()
@@ -491,7 +495,6 @@ func NewActionsPanel(w fyne.Window, actionsList []fixture.Action, fixtureInfo fi
 		}
 
 		// Gobo Speed
-		goboSpeedSelect := actionBox.Objects[ACTIONS_GOBO_SPEED].(*fyne.Container).Objects[SELECT].(*common.FocusSelect)
 		goboSpeedSelect.OnChanged = nil
 		goboSpeedSelect.SetSelected(ap.ActionsList[i].GoboSpeed)
 		goboSpeedSelect.OnChanged = func(value string) {
@@ -585,6 +588,7 @@ func createBlankAction(ap ActionPanel, i int) fixture.Action {
 		DimmerAction: "Static",
 	}
 }
+
 func setColorBoxSizes(o fyne.CanvasObject, cp *ColorPanel) {
 	cp.Rectanges = nil
 	colorBoxes := o.(*fyne.Container).Objects[ACTIONS_COLORS].(*fyne.Container).Objects[COLOR_SELECTION_BOX].(*fyne.Container)
@@ -594,22 +598,21 @@ func setColorBoxSizes(o fyne.CanvasObject, cp *ColorPanel) {
 		cp.Rectanges = append(cp.Rectanges, rect)
 	}
 }
-func hideAllActionFields(o fyne.CanvasObject) {
-	c := o.(*fyne.Container)
-	for idx := ACTIONS_COLORS; idx <= ACTIONS_GOBO_SPEED; idx++ {
-		row := c.Objects[idx].(*fyne.Container)
-		for _, child := range row.Objects {
-			child.Show()
-		}
-		row.Hide()
+
+func hideAllActionFields(o *fyne.Container, fields map[int]actionFieldWidgets) {
+	o.Objects[ACTIONS_COLORS].Hide()
+	o.Objects[ACTIONS_SHUTTER].Hide()
+	for _, f := range fields {
+		f.Hide()
 	}
-	colorBoxes := c.Objects[ACTIONS_COLORS].(*fyne.Container).Objects[COLOR_SELECTION_BOX].(*fyne.Container)
+	colorBoxes := o.Objects[ACTIONS_COLORS].(*fyne.Container).Objects[COLOR_SELECTION_BOX].(*fyne.Container)
 	for _, box := range colorBoxes.Objects {
 		box.Show()
 	}
 }
-func applyActionModeVisibility(o *fyne.Container, mode string, fixtureInfo fixture.FixtureInfo, ap *ActionPanel, cp *ColorPanel, i int) {
-	hideAllActionFields(o)
+
+func applyActionModeVisibility(o *fyne.Container, fieldsGrid *fyne.Container, fields map[int]actionFieldWidgets, mode string, fixtureInfo fixture.FixtureInfo, ap *ActionPanel, cp *ColorPanel, i int) {
+	hideAllActionFields(o, fields)
 	colorBtn := o.Objects[ACTIONS_COLORS].(*fyne.Container).Objects[SELECT].(*widget.Button)
 	colorBtn.SetText("Select")
 	colorBtn.Enable()
@@ -625,11 +628,11 @@ func applyActionModeVisibility(o *fyne.Container, mode string, fixtureInfo fixtu
 		o.Objects[ACTIONS_LABEL].(*widget.Label).TextStyle = fyne.TextStyle{Italic: true, Bold: true}
 		o.Objects[ACTIONS_COLORS].Show()
 		if fixtureInfo.HasRotate {
-			o.Objects[ACTIONS_ROTATE].Show()
-			o.Objects[ACTIONS_ROTATE].(*fyne.Container).Objects[SELECT].(*common.FocusSelect).Options = ap.ActionRotateStaticOptions
+			fields[ACTIONS_ROTATE].Show()
+			fields[ACTIONS_ROTATE].control.(*common.FocusSelect).Options = ap.ActionRotateStaticOptions
 		}
 		if fixtureInfo.HasGobo {
-			o.Objects[ACTIONS_GOBO].Show()
+			fields[ACTIONS_GOBO].Show()
 		}
 	case "Chase":
 		o.Objects[ACTIONS_LABEL].(*widget.Label).SetText("This action creates a chaser for this fixture")
@@ -637,15 +640,15 @@ func applyActionModeVisibility(o *fyne.Container, mode string, fixtureInfo fixtu
 		o.Objects[ACTIONS_COLORS].Show()
 		o.Objects[ACTIONS_SHUTTER].Show()
 		o.Objects[ACTIONS_SHUTTER].(*fyne.Container).Objects[SHUTTER_RADIO_BUTTON].(*widget.RadioGroup).Horizontal = true
-		o.Objects[ACTIONS_FADE].Show()
-		o.Objects[ACTIONS_SIZE].Show()
-		o.Objects[ACTIONS_SPEED].Show()
+		fields[ACTIONS_FADE].Show()
+		fields[ACTIONS_SIZE].Show()
+		fields[ACTIONS_SPEED].Show()
 		if fixtureInfo.HasRotate {
-			o.Objects[ACTIONS_ROTATE].Show()
-			o.Objects[ACTIONS_ROTATE].(*fyne.Container).Objects[SELECT].(*common.FocusSelect).Options = ap.ActionRotateChaseOptions
+			fields[ACTIONS_ROTATE].Show()
+			fields[ACTIONS_ROTATE].control.(*common.FocusSelect).Options = ap.ActionRotateChaseOptions
 		}
 		if fixtureInfo.HasGobo {
-			o.Objects[ACTIONS_GOBO].Show()
+			fields[ACTIONS_GOBO].Show()
 		}
 		if !fixtureInfo.HasColorChannel && !fixtureInfo.HasRGBChannels {
 			colorBtn.SetText("N/A")
@@ -657,15 +660,16 @@ func applyActionModeVisibility(o *fyne.Container, mode string, fixtureInfo fixtu
 		o.Objects[ACTIONS_LABEL].(*widget.Label).SetText("This action controls which show is active on this fixture")
 		o.Objects[ACTIONS_LABEL].(*widget.Label).TextStyle = fyne.TextStyle{Italic: true, Bold: true}
 		if fixtureInfo.HasGobo {
-			o.Objects[ACTIONS_GOBO].Show()
+			fields[ACTIONS_GOBO].Show()
 		}
 		if fixtureInfo.HasProgram {
-			o.Objects[ACTIONS_PROGRAM].Show()
+			fields[ACTIONS_PROGRAM].Show()
 		}
 		if fixtureInfo.HasProgramSpeed {
-			o.Objects[ACTIONS_PROGRAM_SPEED].Show()
+			fields[ACTIONS_PROGRAM_SPEED].Show()
 		}
 	}
+	fieldsGrid.Refresh()
 	o.Refresh()
 }
 
