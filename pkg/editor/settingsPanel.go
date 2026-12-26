@@ -778,7 +778,11 @@ func makeSettingsArray(settings []fixture.Setting) [][]string {
 	for _, setting := range settings {
 		goboVal := setting.Gobo
 		if goboVal == "" {
-			goboVal = "None"
+			if icons.GetGoboIcon(setting.Name) != nil {
+				goboVal = setting.Name
+			} else {
+				goboVal = "None"
+			}
 		}
 		newSetting := []string{
 			fmt.Sprintf("%d", setting.Number),

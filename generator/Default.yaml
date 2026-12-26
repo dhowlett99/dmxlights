@@ -1,0 +1,6772 @@
+fixtures:
+  - id: 1
+    name: Chauvet SlimPAR 56
+    label: SlimPAR 56
+    type: rgb
+    group: 1
+    number: 1
+    universe: 1
+    address: 1
+    channels:
+      - number: 1
+        name: Red1
+        maxdegrees: 255
+      - number: 2
+        name: Green1
+        maxdegrees: 255
+      - number: 3
+        name: Blue1
+        maxdegrees: 255
+  - id: 2
+    name: Chauvet SlimPAR 64
+    label: SlimPAR 64
+    type: rgb
+    group: 2
+    number: 1
+    universe: 1
+    address: 4
+    channels:
+      - number: 1
+        name: Red1
+        maxdegrees: 255
+      - number: 2
+        name: Green1
+        maxdegrees: 255
+      - number: 3
+        name: Blue1
+        maxdegrees: 255
+  - id: 3
+    name: ADJ Mega Par Profile Plus
+    label: Mega Par Plus
+    type: rgb
+    group: 1
+    number: 3
+    universe: 1
+    address: 7
+    channels:
+      - number: 1
+        name: Red1
+        maxdegrees: 255
+      - number: 2
+        name: Green1
+        maxdegrees: 255
+      - number: 3
+        name: Blue1
+        maxdegrees: 255
+      - number: 4
+        name: Static UV
+        value: 0
+      - number: 5
+        name: Master
+        maxdegrees: 255
+  - id: 4
+    name: Chauvet Intimidator Spot 110
+    label: Spot 110
+    type: scanner
+    group: 3
+    number: 1
+    universe: 1
+    address: 20
+    channels:
+      - number: 1
+        name: Pan
+        maxdegrees: 255
+      - number: 2
+        name: Tilt
+        maxdegrees: 255
+      - number: 3
+        name: Color
+        settings:
+          - number: 1
+            name: White
+            value: "0"
+          - number: 2
+            name: Red
+            value: "48"
+          - number: 3
+            name: Green
+            value: "80"
+          - number: 4
+            name: Blue
+            value: "112"
+          - number: 5
+            name: Yellow
+            value: "144"
+          - number: 6
+            name: Magenta
+            value: "176"
+          - number: 7
+            name: Amber
+            value: "208"
+          - number: 8
+            name: Cyan
+            value: "240"
+      - number: 4
+        name: Shutter
+        settings:
+          - number: 1
+            name: Open
+            value: "8"
+          - number: 2
+            name: Strobe
+            value: "75"
+      - number: 5
+        name: Master
+        maxdegrees: 255
+      - number: 6
+        name: Gobo
+        settings:
+          - number: 1
+            name: Open
+            value: "0"
+            gobo: Open
+          - number: 2
+            name: Gobo 1 (Star Circle)
+            value: "48"
+            gobo: Star Circle
+          - number: 3
+            name: Gobo 2 (Triangle Holes)
+            value: "80"
+            gobo: Triangle Holes
+          - number: 4
+            name: Gobo 3 (Broken Ring)
+            value: "112"
+            gobo: Broken Ring
+          - number: 5
+            name: Gobo 4 (Fan Blades)
+            value: "144"
+            gobo: Fan Blades
+          - number: 6
+            name: Gobo 5 (Tunnel)
+            value: "176"
+            gobo: Tunnel
+          - number: 7
+            name: Gobo 6 (Spiral)
+            value: "208"
+            gobo: Spiral
+          - number: 8
+            name: Gobo 7 (Sunburst)
+            value: "240"
+            gobo: Sunburst
+  - id: 5
+    name: Chauvet Intimidator Spot 160
+    label: Spot 160
+    type: scanner
+    group: 3
+    number: 2
+    universe: 1
+    address: 26
+    channels:
+      - number: 1
+        name: Pan
+        maxdegrees: 255
+      - number: 2
+        name: Static Pan Fine
+        value: 0
+      - number: 3
+        name: Tilt
+        maxdegrees: 255
+      - number: 4
+        name: Static Tilt Fine
+        value: 0
+      - number: 5
+        name: Static Pan/Tilt Speed
+        value: 0
+      - number: 6
+        name: Color
+        settings:
+          - number: 1
+            name: White
+            value: "0"
+          - number: 2
+            name: Orange
+            value: "10"
+          - number: 3
+            name: Lime Green
+            value: "17"
+          - number: 4
+            name: Cyan
+            value: "24"
+          - number: 5
+            name: Red
+            value: "31"
+          - number: 6
+            name: Green
+            value: "38"
+          - number: 7
+            name: Magenta
+            value: "45"
+          - number: 8
+            name: Yellow
+            value: "52"
+          - number: 9
+            name: Dark Blue
+            value: "59"
+      - number: 7
+        name: Gobo
+        settings:
+          - number: 1
+            name: Open
+            value: "0"
+            gobo: Open
+          - number: 2
+            name: Gobo 1 (Tunnel)
+            value: "10"
+            gobo: Tunnel
+          - number: 3
+            name: Gobo 2 (Fan Blades)
+            value: "17"
+            gobo: Fan Blades
+          - number: 4
+            name: Gobo 3 (Star Circle)
+            value: "24"
+            gobo: Star Circle
+          - number: 5
+            name: Gobo 4 (Broken Ring)
+            value: "31"
+            gobo: Broken Ring
+          - number: 6
+            name: Gobo 5 (Shatter Shards)
+            value: "38"
+            gobo: Shatter Shards
+          - number: 7
+            name: Gobo 6 (Wave Ribbons)
+            value: "45"
+            gobo: Wave Ribbons
+          - number: 8
+            name: Gobo 7 (Spiral)
+            value: "52"
+            gobo: Spiral
+      - number: 8
+        name: Shutter
+        settings:
+          - number: 1
+            name: Open
+            value: "5"
+          - number: 2
+            name: Strobe
+            value: "45"
+      - number: 9
+        name: Master
+        maxdegrees: 255
+      - number: 10
+        name: Static Function
+        value: 0
+      - number: 11
+        name: Static Movement Macro
+        value: 0
+  - id: 6
+    name: Chauvet Intimidator Spot 255 IRC
+    label: Spot 255
+    type: scanner
+    group: 3
+    number: 3
+    universe: 1
+    address: 37
+    channels:
+      - number: 1
+        name: Pan
+        maxdegrees: 255
+      - number: 2
+        name: Static Pan Fine
+        value: 0
+      - number: 3
+        name: Tilt
+        maxdegrees: 255
+      - number: 4
+        name: Static Tilt Fine
+        value: 0
+      - number: 5
+        name: Static Speed
+        value: 0
+      - number: 6
+        name: Color
+        settings:
+          - number: 1
+            name: White
+            value: "0"
+          - number: 2
+            name: Yellow
+            value: "10"
+          - number: 3
+            name: Pink
+            value: "17"
+          - number: 4
+            name: Green
+            value: "24"
+          - number: 5
+            name: Red
+            value: "31"
+          - number: 6
+            name: Light Blue
+            value: "38"
+          - number: 7
+            name: Kelly Green
+            value: "45"
+          - number: 8
+            name: Orange
+            value: "52"
+          - number: 9
+            name: Dark Blue
+            value: "60"
+      - number: 7
+        name: Gobo
+        settings:
+          - number: 1
+            name: Open
+            value: "0"
+            gobo: Open
+          - number: 2
+            name: Gobo 1 (Web Maze)
+            value: "10"
+            gobo: Web Maze
+          - number: 3
+            name: Gobo 2 (Star Circle)
+            value: "18"
+            gobo: Star Circle
+          - number: 4
+            name: Gobo 3 (Sunburst)
+            value: "26"
+            gobo: Sunburst
+          - number: 5
+            name: Gobo 4 (Broken Ring)
+            value: "34"
+            gobo: Broken Ring
+          - number: 6
+            name: Gobo 5 (Fan Blades)
+            value: "42"
+            gobo: Fan Blades
+          - number: 7
+            name: Gobo 6 (Spiral)
+            value: "50"
+            gobo: Spiral
+          - number: 8
+            name: Gobo 7 (Shatter Shards)
+            value: "58"
+            gobo: Shatter Shards
+      - number: 8
+        name: Static Gobo Rotation
+        value: 0
+      - number: 9
+        name: Static Prism
+        value: 0
+      - number: 10
+        name: Shutter
+        settings:
+          - number: 1
+            name: Open
+            value: "5"
+          - number: 2
+            name: Strobe
+            value: "45"
+      - number: 11
+        name: Master
+        maxdegrees: 255
+      - number: 12
+        name: Static Function
+        value: 0
+      - number: 13
+        name: Static Movement Macro
+        value: 0
+  - id: 7
+    name: ADJ Inno Pocket Spot
+    label: Inno Pocket
+    type: scanner
+    group: 3
+    number: 4
+    universe: 1
+    address: 50
+    channels:
+      - number: 1
+        name: Pan
+        maxdegrees: 255
+      - number: 2
+        name: Static Pan Fine
+        value: 0
+      - number: 3
+        name: Tilt
+        maxdegrees: 255
+      - number: 4
+        name: Static Tilt Fine
+        value: 0
+      - number: 5
+        name: Color
+        settings:
+          - number: 1
+            name: White
+            value: "0"
+          - number: 2
+            name: Red
+            value: "11"
+          - number: 3
+            name: Orange
+            value: "18"
+          - number: 4
+            name: Yellow
+            value: "25"
+          - number: 5
+            name: Green
+            value: "32"
+          - number: 6
+            name: Blue
+            value: "39"
+          - number: 7
+            name: Light Blue
+            value: "46"
+          - number: 8
+            name: Pink
+            value: "53"
+      - number: 6
+        name: Gobo
+        settings:
+          - number: 1
+            name: Open
+            value: "0"
+            gobo: Open
+          - number: 2
+            name: Gobo 1 (Star Circle)
+            value: "11"
+            gobo: Star Circle
+          - number: 3
+            name: Gobo 2 (Cross Bars)
+            value: "19"
+            gobo: Cross Bars
+          - number: 4
+            name: Gobo 3 (Broken Ring)
+            value: "27"
+            gobo: Broken Ring
+          - number: 5
+            name: Gobo 4 (Sunburst)
+            value: "35"
+            gobo: Sunburst
+          - number: 6
+            name: Gobo 5 (Triangle Holes)
+            value: "43"
+            gobo: Triangle Holes
+          - number: 7
+            name: Gobo 6 (Spiral)
+            value: "51"
+            gobo: Spiral
+          - number: 8
+            name: Gobo 7 (Tunnel)
+            value: "59"
+            gobo: Tunnel
+      - number: 7
+        name: Shutter
+        settings:
+          - number: 1
+            name: Open
+            value: "12"
+          - number: 2
+            name: Strobe
+            value: "75"
+      - number: 8
+        name: Master
+        maxdegrees: 255
+      - number: 9
+        name: Static Movement Speed
+        value: 0
+      - number: 10
+        name: Static Function
+        value: 0
+      - number: 11
+        name: Static Dimmer Curve
+        value: 0
+  - id: 8
+    name: ADJ Pocket Pro
+    label: Pocket Pro
+    type: scanner
+    group: 3
+    number: 5
+    universe: 1
+    address: 61
+    channels:
+      - number: 1
+        name: Pan
+        maxdegrees: 255
+      - number: 2
+        name: Tilt
+        maxdegrees: 255
+      - number: 3
+        name: Color
+        settings:
+          - number: 1
+            name: White
+            value: "0"
+          - number: 2
+            name: Red
+            value: "11"
+          - number: 3
+            name: Orange
+            value: "18"
+          - number: 4
+            name: Yellow
+            value: "25"
+          - number: 5
+            name: Green
+            value: "32"
+          - number: 6
+            name: Blue
+            value: "39"
+          - number: 7
+            name: Light Blue
+            value: "46"
+          - number: 8
+            name: Pink
+            value: "53"
+      - number: 4
+        name: Gobo
+        settings:
+          - number: 1
+            name: Open
+            value: "0"
+            gobo: Open
+          - number: 2
+            name: Gobo 1 (Star Circle)
+            value: "11"
+            gobo: Star Circle
+          - number: 3
+            name: Gobo 2 (Cross Bars)
+            value: "19"
+            gobo: Cross Bars
+          - number: 4
+            name: Gobo 3 (Broken Ring)
+            value: "27"
+            gobo: Broken Ring
+          - number: 5
+            name: Gobo 4 (Sunburst)
+            value: "35"
+            gobo: Sunburst
+          - number: 6
+            name: Gobo 5 (Triangle Holes)
+            value: "43"
+            gobo: Triangle Holes
+          - number: 7
+            name: Gobo 6 (Spiral)
+            value: "51"
+            gobo: Spiral
+          - number: 8
+            name: Gobo 7 (Tunnel)
+            value: "59"
+            gobo: Tunnel
+      - number: 5
+        name: Shutter
+        settings:
+          - number: 1
+            name: Open
+            value: "12"
+          - number: 2
+            name: Strobe
+            value: "75"
+      - number: 6
+        name: Master
+        maxdegrees: 255
+      - number: 7
+        name: Static Position Effect
+        value: 0
+      - number: 8
+        name: Static Position Effect Rate
+        value: 0
+      - number: 9
+        name: Static Dimmer Mode
+        value: 0
+      - number: 10
+        name: Static Pan/Tilt Speed
+        value: 0
+      - number: 11
+        name: Static Function
+        value: 0
+  - id: 9
+    name: Chauvet Swarm 5 FX
+    label: Swarm 5 FX
+    type: projector
+    group: 5
+    number: 1
+    universe: 1
+    address: 100
+    channels:
+      - number: 1
+        name: Program
+        settings:
+          - number: 1
+            name: Blackout
+            value: "0"
+          - number: 2
+            name: Derby Only
+            value: "15"
+          - number: 3
+            name: Laser Only
+            value: "35"
+          - number: 4
+            name: Strobe Only
+            value: "55"
+          - number: 5
+            name: Derby + Strobe
+            value: "75"
+          - number: 6
+            name: Derby + Laser
+            value: "95"
+          - number: 7
+            name: Laser + Strobe
+            value: "115"
+          - number: 8
+            name: All Effects
+            value: "135"
+          - number: 9
+            name: Auto Show
+            value: "175"
+          - number: 10
+            name: Sound Active
+            value: "225"
+      - number: 2
+        name: Color
+        settings:
+          - number: 1
+            name: Blackout
+            value: "0"
+          - number: 2
+            name: Red
+            value: "15"
+          - number: 3
+            name: Green
+            value: "30"
+          - number: 4
+            name: Blue
+            value: "45"
+          - number: 5
+            name: Amber
+            value: "60"
+          - number: 6
+            name: White
+            value: "75"
+          - number: 7
+            name: RGBWA All
+            value: "180"
+          - number: 8
+            name: Auto Color
+            value: "225"
+      - number: 3
+        name: ProgramSpeed
+        settings:
+          - number: 1
+            name: Slow
+            value: "40"
+          - number: 2
+            name: Medium
+            value: "128"
+          - number: 3
+            name: Fast
+            value: "220"
+      - number: 4
+        name: Strobe
+        settings:
+          - number: 1
+            name: Open
+            value: "0"
+          - number: 2
+            name: Slow
+            value: "60"
+          - number: 3
+            name: Medium
+            value: "150"
+          - number: 4
+            name: Fast
+            value: "235"
+      - number: 5
+        name: Rotate
+        settings:
+          - number: 1
+            name: Stop
+            value: "0"
+          - number: 2
+            name: Clockwise
+            value: "65"
+          - number: 3
+            name: Counter-Clockwise
+            value: "190"
+      - number: 6
+        name: Static Laser
+        value: 0
+      - number: 7
+        name: Static Laser Strobe
+        value: 0
+      - number: 8
+        name: Static Laser Motor
+        value: 0
+      - number: 9
+        name: Static Strobe White
+        value: 0
+  - id: 10
+    name: ADJ Stinger II
+    label: Stinger II
+    type: projector
+    group: 5
+    number: 2
+    universe: 1
+    address: 109
+    channels:
+      - number: 1
+        name: Program
+        settings:
+          - number: 1
+            name: Blackout
+            value: "0"
+          - number: 2
+            name: Show 1
+            value: "30"
+          - number: 3
+            name: Show 2
+            value: "65"
+          - number: 4
+            name: Show 3
+            value: "100"
+          - number: 5
+            name: Show 4
+            value: "135"
+          - number: 6
+            name: Show 5
+            value: "170"
+          - number: 7
+            name: Auto Show
+            value: "210"
+          - number: 8
+            name: Sound Active
+            value: "245"
+      - number: 2
+        name: Color
+        settings:
+          - number: 1
+            name: Blackout
+            value: "0"
+          - number: 2
+            name: Red
+            value: "20"
+          - number: 3
+            name: Green
+            value: "40"
+          - number: 4
+            name: Blue
+            value: "60"
+          - number: 5
+            name: White
+            value: "80"
+          - number: 6
+            name: Amber
+            value: "100"
+          - number: 7
+            name: Pink
+            value: "120"
+          - number: 8
+            name: All Colors
+            value: "220"
+      - number: 3
+        name: Strobe
+        settings:
+          - number: 1
+            name: Open
+            value: "0"
+          - number: 2
+            name: Slow
+            value: "60"
+          - number: 3
+            name: Medium
+            value: "150"
+          - number: 4
+            name: Fast
+            value: "235"
+      - number: 4
+        name: Static UV
+        value: 0
+      - number: 5
+        name: ProgramSpeed
+        settings:
+          - number: 1
+            name: Slow
+            value: "40"
+          - number: 2
+            name: Medium
+            value: "128"
+          - number: 3
+            name: Fast
+            value: "220"
+      - number: 6
+        name: Static Laser
+        value: 0
+      - number: 7
+        name: Static Laser Strobe
+        value: 0
+      - number: 8
+        name: Rotate
+        settings:
+          - number: 1
+            name: Stop
+            value: "0"
+          - number: 2
+            name: Clockwise
+            value: "65"
+          - number: 3
+            name: Counter-Clockwise
+            value: "190"
+      - number: 9
+        name: Static Laser Rotation
+        value: 0
+  - id: 11
+    name: Chauvet COLORband PiX
+    label: COLORband PiX
+    type: rgb
+    group: 1
+    number: 4
+    universe: 1
+    address: 12
+    channels:
+      - number: 1
+        name: Red1
+        maxdegrees: 255
+      - number: 2
+        name: Green1
+        maxdegrees: 255
+      - number: 3
+        name: Blue1
+        maxdegrees: 255
+  - id: 12
+    name: Chauvet COLORband PiX-M
+    label: COLORband PiX-M
+    type: rgb
+    group: 1
+    number: 5
+    universe: 1
+    address: 15
+    channels:
+      - number: 1
+        name: Static Tilt
+        value: 128
+      - number: 2
+        name: Static Tilt Speed
+        value: 0
+      - number: 3
+        name: Red1
+        maxdegrees: 255
+      - number: 4
+        name: Green1
+        maxdegrees: 255
+      - number: 5
+        name: Blue1
+        maxdegrees: 255
+  - id: 13
+    name: Chauvet Freedom Par Hex-4
+    label: Freedom Hex-4
+    type: rgb
+    group: 1
+    number: 6
+    universe: 1
+    address: 20
+    channels:
+      - number: 1
+        name: Red1
+        maxdegrees: 255
+      - number: 2
+        name: Green1
+        maxdegrees: 255
+      - number: 3
+        name: Blue1
+        maxdegrees: 255
+      - number: 4
+        name: Static Amber
+        value: 0
+      - number: 5
+        name: White1
+        maxdegrees: 255
+      - number: 6
+        name: Static UV
+        value: 0
+  - id: 14
+    name: Chauvet SlimPAR Pro H USB
+    label: SlimPAR Pro H
+    type: rgb
+    group: 1
+    number: 7
+    universe: 1
+    address: 26
+    channels:
+      - number: 1
+        name: Red1
+        maxdegrees: 255
+      - number: 2
+        name: Green1
+        maxdegrees: 255
+      - number: 3
+        name: Blue1
+        maxdegrees: 255
+      - number: 4
+        name: Static Amber
+        value: 0
+      - number: 5
+        name: White1
+        maxdegrees: 255
+      - number: 6
+        name: Static UV
+        value: 0
+  - id: 15
+    name: ADJ Mega Hex Par
+    label: Mega Hex Par
+    type: rgb
+    group: 1
+    number: 8
+    universe: 1
+    address: 32
+    channels:
+      - number: 1
+        name: Red1
+        maxdegrees: 255
+      - number: 2
+        name: Green1
+        maxdegrees: 255
+      - number: 3
+        name: Blue1
+        maxdegrees: 255
+      - number: 4
+        name: White1
+        maxdegrees: 255
+      - number: 5
+        name: Static Amber
+        value: 0
+      - number: 6
+        name: Static UV
+        value: 0
+  - id: 16
+    name: Chauvet Intimidator Wash Zoom 350 IRC
+    label: Wash Zoom 350
+    type: scanner
+    group: 3
+    number: 6
+    universe: 1
+    address: 72
+    channels:
+      - number: 1
+        name: Pan
+        maxdegrees: 255
+      - number: 2
+        name: Tilt
+        maxdegrees: 255
+      - number: 3
+        name: Static Pan/Tilt Speed
+        value: 0
+      - number: 4
+        name: Red1
+        maxdegrees: 255
+      - number: 5
+        name: Green1
+        maxdegrees: 255
+      - number: 6
+        name: Blue1
+        maxdegrees: 255
+      - number: 7
+        name: White1
+        maxdegrees: 255
+      - number: 8
+        name: Static Color Macro
+        value: 0
+      - number: 9
+        name: Shutter
+        settings:
+          - number: 1
+            name: Open
+            value: "5"
+          - number: 2
+            name: Strobe
+            value: "50"
+      - number: 10
+        name: Master
+        maxdegrees: 255
+      - number: 11
+        name: Static Function
+        value: 0
+      - number: 12
+        name: Static Movement Macro
+        value: 0
+      - number: 13
+        name: Static Zoom
+        value: 128
+      - number: 14
+        name: Static Dimmer Speed
+        value: 0
+  - id: 17
+    name: ADJ Focus Spot 2X
+    label: Focus Spot 2X
+    type: scanner
+    group: 3
+    number: 7
+    universe: 1
+    address: 86
+    channels:
+      - number: 1
+        name: Pan
+        maxdegrees: 255
+      - number: 2
+        name: Static Pan Fine
+        value: 0
+      - number: 3
+        name: Tilt
+        maxdegrees: 255
+      - number: 4
+        name: Static Tilt Fine
+        value: 0
+      - number: 5
+        name: Color
+        settings:
+          - number: 1
+            name: White
+            value: "0"
+          - number: 2
+            name: Red
+            value: "10"
+          - number: 3
+            name: Orange
+            value: "17"
+          - number: 4
+            name: Yellow
+            value: "24"
+          - number: 5
+            name: Green
+            value: "31"
+          - number: 6
+            name: Blue
+            value: "38"
+          - number: 7
+            name: Light Blue
+            value: "45"
+          - number: 8
+            name: Pink
+            value: "52"
+      - number: 6
+        name: Gobo
+        settings:
+          - number: 1
+            name: Open
+            value: "0"
+            gobo: Open
+          - number: 2
+            name: Gobo 1 (Star Circle)
+            value: "10"
+            gobo: Star Circle
+          - number: 3
+            name: Gobo 2 (Cross Bars)
+            value: "18"
+            gobo: Cross Bars
+          - number: 4
+            name: Gobo 3 (Broken Ring)
+            value: "26"
+            gobo: Broken Ring
+          - number: 5
+            name: Gobo 4 (Sunburst)
+            value: "34"
+            gobo: Sunburst
+          - number: 6
+            name: Gobo 5 (Triangle Holes)
+            value: "42"
+            gobo: Triangle Holes
+          - number: 7
+            name: Gobo 6 (Spiral)
+            value: "50"
+            gobo: Spiral
+      - number: 7
+        name: Static Gobo Rotation
+        value: 0
+      - number: 8
+        name: Static Prism
+        value: 0
+      - number: 9
+        name: Static Prism Rotation
+        value: 0
+      - number: 10
+        name: Shutter
+        settings:
+          - number: 1
+            name: Open
+            value: "12"
+          - number: 2
+            name: Strobe
+            value: "75"
+      - number: 11
+        name: Master
+        maxdegrees: 255
+      - number: 12
+        name: Static Focus
+        value: 128
+      - number: 13
+        name: Static UV
+        value: 0
+      - number: 14
+        name: Static Show
+        value: 0
+      - number: 15
+        name: Static Show Speed
+        value: 0
+      - number: 16
+        name: Static Pan/Tilt Speed
+        value: 0
+  - id: 18
+    name: Chauvet GigBAR Move
+    label: GigBAR Move
+    type: projector
+    group: 5
+    number: 3
+    universe: 1
+    address: 118
+    channels:
+      - number: 1
+        name: Program
+        settings:
+          - number: 1
+            name: Blackout
+            value: "0"
+          - number: 2
+            name: Auto Show 1
+            value: "25"
+          - number: 3
+            name: Auto Show 2
+            value: "55"
+          - number: 4
+            name: Auto Show 3
+            value: "85"
+          - number: 5
+            name: Auto Show 4
+            value: "115"
+          - number: 6
+            name: Auto All
+            value: "145"
+          - number: 7
+            name: Sound Show 1
+            value: "175"
+          - number: 8
+            name: Sound All
+            value: "235"
+      - number: 2
+        name: ProgramSpeed
+        settings:
+          - number: 1
+            name: Slow
+            value: "40"
+          - number: 2
+            name: Medium
+            value: "128"
+          - number: 3
+            name: Fast
+            value: "220"
+      - number: 3
+        name: Static Auto Sound Sensitivity
+        value: 0
+      - number: 4
+        name: Static Par1 Red
+        value: 0
+      - number: 5
+        name: Static Par1 Green
+        value: 0
+      - number: 6
+        name: Static Par1 Blue
+        value: 0
+      - number: 7
+        name: Static Par1 UV
+        value: 0
+      - number: 8
+        name: Static Par2 Red
+        value: 0
+      - number: 9
+        name: Static Par2 Green
+        value: 0
+      - number: 10
+        name: Static Par2 Blue
+        value: 0
+      - number: 11
+        name: Static Par2 UV
+        value: 0
+      - number: 12
+        name: Static Derby1 Color
+        value: 0
+      - number: 13
+        name: Rotate
+        settings:
+          - number: 1
+            name: Stop
+            value: "0"
+          - number: 2
+            name: Clockwise
+            value: "65"
+          - number: 3
+            name: Counter-Clockwise
+            value: "190"
+      - number: 14
+        name: Static Derby2 Color
+        value: 0
+      - number: 15
+        name: Strobe
+        settings:
+          - number: 1
+            name: Open
+            value: "0"
+          - number: 2
+            name: Slow
+            value: "60"
+          - number: 3
+            name: Medium
+            value: "150"
+          - number: 4
+            name: Fast
+            value: "235"
+      - number: 16
+        name: Static Laser
+        value: 0
+      - number: 17
+        name: Static Moving Head Macro
+        value: 0
+  - id: 19
+    name: ADJ Revo 4 IR
+    label: Revo 4 IR
+    type: projector
+    group: 5
+    number: 4
+    universe: 1
+    address: 135
+    channels:
+      - number: 1
+        name: Program
+        settings:
+          - number: 1
+            name: Blackout
+            value: "0"
+          - number: 2
+            name: Pattern 1
+            value: "25"
+          - number: 3
+            name: Pattern 2
+            value: "55"
+          - number: 4
+            name: Pattern 3
+            value: "85"
+          - number: 5
+            name: Pattern 4
+            value: "115"
+          - number: 6
+            name: Pattern 5
+            value: "145"
+          - number: 7
+            name: Pattern 6
+            value: "175"
+          - number: 8
+            name: Auto Show
+            value: "215"
+          - number: 9
+            name: Sound Active
+            value: "245"
+      - number: 2
+        name: Color
+        settings:
+          - number: 1
+            name: Red
+            value: "20"
+          - number: 2
+            name: Green
+            value: "55"
+          - number: 3
+            name: Blue
+            value: "90"
+          - number: 4
+            name: White
+            value: "125"
+          - number: 5
+            name: RGBW Mix
+            value: "210"
+      - number: 3
+        name: ProgramSpeed
+        settings:
+          - number: 1
+            name: Slow
+            value: "40"
+          - number: 2
+            name: Medium
+            value: "128"
+          - number: 3
+            name: Fast
+            value: "220"
+      - number: 4
+        name: Master
+        maxdegrees: 255
+  - id: 20
+    name: Chauvet Scorpion Storm FX RGB
+    label: Scorpion FX
+    type: projector
+    group: 5
+    number: 5
+    universe: 1
+    address: 139
+    channels:
+      - number: 1
+        name: Program
+        settings:
+          - number: 1
+            name: Blackout
+            value: "0"
+          - number: 2
+            name: Auto Fast
+            value: "45"
+          - number: 3
+            name: Auto Slow
+            value: "95"
+          - number: 4
+            name: Sound Fast
+            value: "145"
+          - number: 5
+            name: Sound Slow
+            value: "195"
+          - number: 6
+            name: Random
+            value: "240"
+      - number: 2
+        name: Color
+        settings:
+          - number: 1
+            name: Red
+            value: "25"
+          - number: 2
+            name: Green
+            value: "65"
+          - number: 3
+            name: Blue
+            value: "105"
+          - number: 4
+            name: Red + Green
+            value: "145"
+          - number: 5
+            name: Green + Blue
+            value: "185"
+          - number: 6
+            name: RGB All
+            value: "235"
+      - number: 3
+        name: Strobe
+        settings:
+          - number: 1
+            name: Open
+            value: "0"
+          - number: 2
+            name: Slow
+            value: "60"
+          - number: 3
+            name: Medium
+            value: "150"
+          - number: 4
+            name: Fast
+            value: "235"
+      - number: 4
+        name: Rotate
+        settings:
+          - number: 1
+            name: Stop
+            value: "0"
+          - number: 2
+            name: Clockwise
+            value: "65"
+          - number: 3
+            name: Counter-Clockwise
+            value: "190"
+      - number: 5
+        name: Static Motor 2
+        value: 0
+      - number: 6
+        name: Static Laser Speed
+        value: 128
+  - id: 21
+    name: Chauvet Intimidator Beam 140SR
+    label: Beam 140SR
+    type: scanner
+    group: 3
+    number: 8
+    universe: 1
+    address: 140
+    channels:
+      - number: 1
+        name: Pan
+        maxdegrees: 255
+      - number: 2
+        name: Static Pan Fine
+        value: 0
+      - number: 3
+        name: Tilt
+        maxdegrees: 255
+      - number: 4
+        name: Static Tilt Fine
+        value: 0
+      - number: 5
+        name: Static Pan/Tilt Speed
+        value: 0
+      - number: 6
+        name: Color
+        settings:
+          - number: 1
+            name: White
+            value: "0"
+          - number: 2
+            name: Red
+            value: "4"
+          - number: 3
+            name: Yellow
+            value: "8"
+          - number: 4
+            name: Sky Blue
+            value: "12"
+          - number: 5
+            name: Green
+            value: "16"
+          - number: 6
+            name: Lime Green
+            value: "20"
+          - number: 7
+            name: Magenta
+            value: "36"
+          - number: 8
+            name: Cyan
+            value: "40"
+      - number: 7
+        name: Gobo
+        settings:
+          - number: 1
+            name: Open
+            value: "0"
+            gobo: Open
+          - number: 2
+            name: Gobo 1 (Large Reducer)
+            value: "4"
+            gobo: Gobo 1 (Large Reducer)
+          - number: 3
+            name: Gobo 2 (Medium Reducer)
+            value: "8"
+            gobo: Gobo 2 (Medium Reducer)
+          - number: 4
+            name: Gobo 3 (Small Reducer)
+            value: "12"
+            gobo: Gobo 3 (Small Reducer)
+          - number: 5
+            name: Gobo 4 (Dot Ring)
+            value: "16"
+            gobo: Gobo 5 (Dot Ring)
+          - number: 6
+            name: Gobo 5 (4-Dot Square)
+            value: "20"
+            gobo: Gobo 7 (4-Dot Square)
+          - number: 7
+            name: Gobo 6 (Turbine Blades)
+            value: "24"
+            gobo: Gobo 11 (Turbine Blades)
+      - number: 8
+        name: Static Prism
+        value: 0
+      - number: 9
+        name: Static Prism Rotation
+        value: 0
+      - number: 10
+        name: Static Focus
+        value: 128
+      - number: 11
+        name: Shutter
+        settings:
+          - number: 1
+            name: Open
+            value: "4"
+          - number: 2
+            name: Strobe
+            value: "50"
+      - number: 12
+        name: Master
+        maxdegrees: 255
+      - number: 13
+        name: Static Function
+        value: 0
+      - number: 14
+        name: Static Movement Macro
+        value: 0
+  - id: 22
+    name: ADJ Vizi Beam RXONE
+    label: Vizi RXONE
+    type: scanner
+    group: 3
+    number: 1
+    universe: 1
+    address: 154
+    channels:
+      - number: 1
+        name: Pan
+        maxdegrees: 255
+      - number: 2
+        name: Tilt
+        maxdegrees: 255
+      - number: 3
+        name: Color
+        settings:
+          - number: 1
+            name: White
+            value: "0"
+          - number: 2
+            name: Red
+            value: "6"
+          - number: 3
+            name: Blue
+            value: "10"
+          - number: 4
+            name: Green
+            value: "14"
+          - number: 5
+            name: Light Yellow
+            value: "19"
+          - number: 6
+            name: Orange
+            value: "23"
+          - number: 7
+            name: Magenta
+            value: "27"
+          - number: 8
+            name: Yellow
+            value: "35"
+      - number: 4
+        name: Gobo
+        settings:
+          - number: 1
+            name: Open
+            value: "0"
+            gobo: Open
+          - number: 2
+            name: Gobo 1 (Large Reducer)
+            value: "6"
+            gobo: Gobo 1 (Large Reducer)
+          - number: 3
+            name: Gobo 2 (Small Reducer)
+            value: "11"
+            gobo: Gobo 3 (Small Reducer)
+          - number: 4
+            name: Gobo 3 (Micro Pinpoint)
+            value: "16"
+            gobo: Gobo 4 (Micro Pinpoint)
+          - number: 5
+            name: Gobo 4 (Triangle Dots)
+            value: "21"
+            gobo: Gobo 8 (Triangle Dots)
+          - number: 6
+            name: Gobo 5 (Slash Bars)
+            value: "26"
+            gobo: Gobo 10 (Slash Bars)
+          - number: 7
+            name: Gobo 6 (Multi-Dot Cluster)
+            value: "31"
+            gobo: Gobo 12 (Multi-Dot Cluster)
+      - number: 5
+        name: Shutter
+        settings:
+          - number: 1
+            name: Open
+            value: "32"
+          - number: 2
+            name: Strobe
+            value: "80"
+      - number: 6
+        name: Master
+        maxdegrees: 255
+      - number: 7
+        name: Static Prism
+        value: 0
+      - number: 8
+        name: Static Prism Rotation
+        value: 0
+      - number: 9
+        name: Static Frost
+        value: 0
+      - number: 10
+        name: Static Pan/Tilt Macro
+        value: 0
+      - number: 11
+        name: Static Pan/Tilt Macro Speed
+        value: 0
+      - number: 12
+        name: Static Color Time
+        value: 0
+      - number: 13
+        name: Static Gobo Time
+        value: 0
+      - number: 14
+        name: Static Pan/Tilt Speed
+        value: 0
+      - number: 15
+        name: Static Function
+        value: 0
+  - id: 23
+    name: Chauvet COLORdash Par H12IP
+    label: COLORdash H12IP
+    type: rgb
+    group: 1
+    number: 1
+    universe: 1
+    address: 169
+    channels:
+      - number: 1
+        name: Red1
+        maxdegrees: 255
+      - number: 2
+        name: Green1
+        maxdegrees: 255
+      - number: 3
+        name: Blue1
+        maxdegrees: 255
+      - number: 4
+        name: Static Amber
+        value: 0
+      - number: 5
+        name: White1
+        maxdegrees: 255
+      - number: 6
+        name: Static UV
+        value: 0
+  - id: 24
+    name: ADJ Saber Spot RGBW
+    label: Saber Spot
+    type: rgb
+    group: 1
+    number: 2
+    universe: 1
+    address: 175
+    channels:
+      - number: 1
+        name: Red1
+        maxdegrees: 255
+      - number: 2
+        name: Green1
+        maxdegrees: 255
+      - number: 3
+        name: Blue1
+        maxdegrees: 255
+      - number: 4
+        name: White1
+        maxdegrees: 255
+  - id: 25
+    name: Chauvet Pinspot Q1Z ILS
+    label: Pinspot Q1Z
+    type: rgb
+    group: 1
+    number: 3
+    universe: 1
+    address: 179
+    channels:
+      - number: 1
+        name: Red1
+        maxdegrees: 255
+      - number: 2
+        name: Green1
+        maxdegrees: 255
+      - number: 3
+        name: Blue1
+        maxdegrees: 255
+      - number: 4
+        name: White1
+        maxdegrees: 255
+  - id: 26
+    name: Chauvet Circus 2.0 IRC
+    label: Circus 2.0
+    type: projector
+    group: 5
+    number: 6
+    universe: 1
+    address: 183
+    channels:
+      - number: 1
+        name: Program
+        settings:
+          - number: 1
+            name: Blackout
+            value: "0"
+          - number: 2
+            name: Pattern 1
+            value: "30"
+          - number: 3
+            name: Pattern 2
+            value: "75"
+          - number: 4
+            name: Pattern 3
+            value: "120"
+          - number: 5
+            name: Auto Show
+            value: "180"
+          - number: 6
+            name: Sound Active
+            value: "235"
+      - number: 2
+        name: Strobe
+        settings:
+          - number: 1
+            name: Open
+            value: "0"
+          - number: 2
+            name: Slow
+            value: "60"
+          - number: 3
+            name: Medium
+            value: "150"
+          - number: 4
+            name: Fast
+            value: "235"
+      - number: 3
+        name: Rotate
+        settings:
+          - number: 1
+            name: Stop
+            value: "0"
+          - number: 2
+            name: Clockwise
+            value: "65"
+          - number: 3
+            name: Counter-Clockwise
+            value: "190"
+      - number: 4
+        name: ProgramSpeed
+        settings:
+          - number: 1
+            name: Slow
+            value: "40"
+          - number: 2
+            name: Medium
+            value: "128"
+          - number: 3
+            name: Fast
+            value: "220"
+  - id: 27
+    name: Chauvet Derby X
+    label: Derby X
+    type: projector
+    group: 5
+    number: 7
+    universe: 1
+    address: 186
+    channels:
+      - number: 1
+        name: Color
+        settings:
+          - number: 1
+            name: Blackout
+            value: "0"
+          - number: 2
+            name: Red
+            value: "30"
+          - number: 3
+            name: Green
+            value: "65"
+          - number: 4
+            name: Blue
+            value: "100"
+          - number: 5
+            name: Red + Green
+            value: "135"
+          - number: 6
+            name: Green + Blue
+            value: "170"
+          - number: 7
+            name: RGB All
+            value: "220"
+      - number: 2
+        name: Strobe
+        settings:
+          - number: 1
+            name: Open
+            value: "0"
+          - number: 2
+            name: Slow
+            value: "60"
+          - number: 3
+            name: Medium
+            value: "150"
+          - number: 4
+            name: Fast
+            value: "235"
+      - number: 3
+        name: Rotate
+        settings:
+          - number: 1
+            name: Stop
+            value: "0"
+          - number: 2
+            name: Clockwise
+            value: "65"
+          - number: 3
+            name: Counter-Clockwise
+            value: "190"
+      - number: 4
+        name: Program
+        settings:
+          - number: 1
+            name: Manual
+            value: "0"
+          - number: 2
+            name: Auto Show
+            value: "100"
+          - number: 3
+            name: Sound Active
+            value: "210"
+      - number: 5
+        name: ProgramSpeed
+        settings:
+          - number: 1
+            name: Slow
+            value: "40"
+          - number: 2
+            name: Medium
+            value: "128"
+          - number: 3
+            name: Fast
+            value: "220"
+      - number: 6
+        name: Static Dimmer
+        value: 255
+  - id: 28
+    name: ADJ Flat Par TW12
+    label: Flat Par TW12
+    type: rgb
+    group: 1
+    number: 8
+    universe: 1
+    address: 190
+    channels:
+      - number: 1
+        name: White1
+        maxdegrees: 255
+      - number: 2
+        name: Static Warm White
+        value: 0
+      - number: 3
+        name: Static Amber
+        value: 0
+  - id: 29
+    name: ADJ Starburst
+    label: Starburst
+    type: projector
+    group: 5
+    number: 1
+    universe: 1
+    address: 193
+    channels:
+      - number: 1
+        name: Red1
+        maxdegrees: 255
+      - number: 2
+        name: Green1
+        maxdegrees: 255
+      - number: 3
+        name: Blue1
+        maxdegrees: 255
+      - number: 4
+        name: White1
+        maxdegrees: 255
+      - number: 5
+        name: Static Yellow
+        value: 0
+      - number: 6
+        name: Static Purple
+        value: 0
+      - number: 7
+        name: Strobe
+        settings:
+          - number: 1
+            name: Open
+            value: "0"
+          - number: 2
+            name: Slow
+            value: "60"
+          - number: 3
+            name: Medium
+            value: "150"
+          - number: 4
+            name: Fast
+            value: "235"
+      - number: 8
+        name: Master
+        maxdegrees: 255
+      - number: 9
+        name: Rotate
+        settings:
+          - number: 1
+            name: Stop
+            value: "0"
+          - number: 2
+            name: Clockwise
+            value: "65"
+          - number: 3
+            name: Counter-Clockwise
+            value: "190"
+      - number: 10
+        name: Program
+        settings:
+          - number: 1
+            name: Manual
+            value: "0"
+          - number: 2
+            name: Color Fade
+            value: "60"
+          - number: 3
+            name: Color Change
+            value: "120"
+          - number: 4
+            name: Auto Show
+            value: "180"
+          - number: 5
+            name: Sound Active
+            value: "235"
+      - number: 11
+        name: ProgramSpeed
+        settings:
+          - number: 1
+            name: Slow
+            value: "40"
+          - number: 2
+            name: Medium
+            value: "128"
+          - number: 3
+            name: Fast
+            value: "220"
+      - number: 12
+        name: Static Dimmer Curve
+        value: 0
+  - id: 30
+    name: Chauvet Geyser P7
+    label: Geyser P7
+    type: projector
+    group: 5
+    number: 2
+    universe: 1
+    address: 205
+    channels:
+      - number: 1
+        name: Master
+        maxdegrees: 255
+      - number: 2
+        name: Red1
+        maxdegrees: 255
+      - number: 3
+        name: Green1
+        maxdegrees: 255
+      - number: 4
+        name: Blue1
+        maxdegrees: 255
+      - number: 5
+        name: Static Amber
+        value: 0
+      - number: 6
+        name: Static UV
+        value: 0
+      - number: 7
+        name: Program
+        settings:
+          - number: 1
+            name: Off
+            value: "0"
+          - number: 2
+            name: Auto Color 1
+            value: "45"
+          - number: 3
+            name: Auto Color 2
+            value: "105"
+          - number: 4
+            name: Auto Color 3
+            value: "165"
+          - number: 5
+            name: Sound Active
+            value: "225"
+      - number: 8
+        name: ProgramSpeed
+        settings:
+          - number: 1
+            name: Slow
+            value: "40"
+          - number: 2
+            name: Medium
+            value: "128"
+          - number: 3
+            name: Fast
+            value: "220"
+      - number: 9
+        name: Strobe
+        settings:
+          - number: 1
+            name: Open
+            value: "0"
+          - number: 2
+            name: Slow
+            value: "60"
+          - number: 3
+            name: Medium
+            value: "150"
+          - number: 4
+            name: Fast
+            value: "235"
+      - number: 10
+        name: Static Color Mixing
+        value: 0
+      - number: 11
+        name: Static Color Macro
+        value: 0
+      - number: 12
+        name: Static Color Macro Speed
+        value: 0
+      - number: 13
+        name: Static Fog Timer Interval
+        value: 0
+      - number: 14
+        name: Static Fog Timer Duration
+        value: 0
+      - number: 15
+        name: Static Wireless Control
+        value: 0
+  - id: 31
+    name: Cameo Flat PAR RGBW 10 IR
+    label: Cameo Flat RGBW
+    type: rgb
+    group: 1
+    number: 4
+    universe: 1
+    address: 220
+    channels:
+      - number: 1
+        name: Red1
+        maxdegrees: 255
+      - number: 2
+        name: Green1
+        maxdegrees: 255
+      - number: 3
+        name: Blue1
+        maxdegrees: 255
+      - number: 4
+        name: White1
+        maxdegrees: 255
+  - id: 32
+    name: Cameo Thunder Wash 600 RGBW
+    label: Thunder Wash 600
+    type: rgb
+    group: 1
+    number: 5
+    universe: 1
+    address: 224
+    channels:
+      - number: 1
+        name: Master
+        maxdegrees: 255
+      - number: 2
+        name: Strobe
+        maxdegrees: 255
+      - number: 3
+        name: Static Strobe Duration
+        value: 0
+      - number: 4
+        name: Red1
+        maxdegrees: 255
+      - number: 5
+        name: Green1
+        maxdegrees: 255
+      - number: 6
+        name: Blue1
+        maxdegrees: 255
+      - number: 7
+        name: White1
+        maxdegrees: 255
+  - id: 33
+    name: Cameo HydraBeam 400 RGBW
+    label: HydraBeam 400
+    type: scanner
+    group: 3
+    number: 2
+    universe: 1
+    address: 231
+    channels:
+      - number: 1
+        name: Master
+        maxdegrees: 255
+      - number: 2
+        name: Shutter
+        settings:
+          - number: 1
+            name: Open
+            value: "0"
+          - number: 2
+            name: Strobe
+            value: "80"
+      - number: 3
+        name: Red1
+        maxdegrees: 255
+      - number: 4
+        name: Green1
+        maxdegrees: 255
+      - number: 5
+        name: Blue1
+        maxdegrees: 255
+      - number: 6
+        name: White1
+        maxdegrees: 255
+      - number: 7
+        name: Pan
+        maxdegrees: 255
+      - number: 8
+        name: Tilt
+        maxdegrees: 255
+      - number: 9
+        name: Static Head 1 Dimmer
+        value: 255
+      - number: 10
+        name: Static Head 2 Pan
+        value: 128
+      - number: 11
+        name: Static Head 2 Tilt
+        value: 128
+      - number: 12
+        name: Static Head 2 Dimmer
+        value: 255
+      - number: 13
+        name: Static Head 3 Pan
+        value: 128
+      - number: 14
+        name: Static Head 3 Tilt
+        value: 128
+      - number: 15
+        name: Static Head 3 Dimmer
+        value: 255
+      - number: 16
+        name: Static Head 4 Pan
+        value: 128
+      - number: 17
+        name: Static Head 4 Tilt
+        value: 128
+      - number: 18
+        name: Static Head 4 Dimmer
+        value: 255
+      - number: 19
+        name: Static Head Speed
+        value: 0
+  - id: 34
+    name: Eurolite LED TMH-X4
+    label: TMH-X4 Wash
+    type: scanner
+    group: 3
+    number: 3
+    universe: 1
+    address: 250
+    channels:
+      - number: 1
+        name: Pan
+        maxdegrees: 255
+      - number: 2
+        name: Static Pan Fine
+        value: 0
+      - number: 3
+        name: Tilt
+        maxdegrees: 255
+      - number: 4
+        name: Static Tilt Fine
+        value: 0
+      - number: 5
+        name: Static Pan/Tilt Speed
+        value: 0
+      - number: 6
+        name: Master
+        maxdegrees: 255
+      - number: 7
+        name: Shutter
+        settings:
+          - number: 1
+            name: Open
+            value: "10"
+          - number: 2
+            name: Strobe
+            value: "75"
+      - number: 8
+        name: Red1
+        maxdegrees: 255
+      - number: 9
+        name: Green1
+        maxdegrees: 255
+      - number: 10
+        name: Blue1
+        maxdegrees: 255
+      - number: 11
+        name: White1
+        maxdegrees: 255
+      - number: 12
+        name: Static Color Preset
+        value: 0
+      - number: 13
+        name: Static Color Temperature
+        value: 0
+      - number: 14
+        name: Static Zoom
+        value: 128
+      - number: 15
+        name: Static Auto Show
+        value: 0
+      - number: 16
+        name: Static Function
+        value: 0
+  - id: 35
+    name: Eurolite LED KLS Laser Bar Next FX
+    label: KLS Next FX
+    type: projector
+    group: 5
+    number: 3
+    universe: 1
+    address: 266
+    channels:
+      - number: 1
+        name: Program
+        settings:
+          - number: 1
+            name: Blackout
+            value: "0"
+          - number: 2
+            name: Auto Show 1
+            value: "25"
+          - number: 3
+            name: Auto Show 2
+            value: "55"
+          - number: 4
+            name: Auto Show 3
+            value: "85"
+          - number: 5
+            name: Auto Show 4
+            value: "115"
+          - number: 6
+            name: Auto All
+            value: "155"
+          - number: 7
+            name: Sound Show 1
+            value: "195"
+          - number: 8
+            name: Sound All
+            value: "235"
+      - number: 2
+        name: ProgramSpeed
+        settings:
+          - number: 1
+            name: Slow
+            value: "40"
+          - number: 2
+            name: Medium
+            value: "128"
+          - number: 3
+            name: Fast
+            value: "220"
+      - number: 3
+        name: Master
+        maxdegrees: 255
+      - number: 4
+        name: Strobe
+        settings:
+          - number: 1
+            name: Open
+            value: "0"
+          - number: 2
+            name: Slow
+            value: "60"
+          - number: 3
+            name: Medium
+            value: "150"
+          - number: 4
+            name: Fast
+            value: "235"
+      - number: 5
+        name: Static Spot 1-2 Color
+        value: 0
+      - number: 6
+        name: Static Derby 1-2 Color
+        value: 0
+      - number: 7
+        name: Rotate
+        settings:
+          - number: 1
+            name: Stop
+            value: "0"
+          - number: 2
+            name: Clockwise
+            value: "65"
+          - number: 3
+            name: Counter-Clockwise
+            value: "190"
+      - number: 8
+        name: Static Strobe LED
+        value: 0
+      - number: 9
+        name: Static Laser Red/Green
+        value: 0
+      - number: 10
+        name: Static Laser Rotation
+        value: 0
+      - number: 11
+        name: Static Sound Sensitivity
+        value: 0
+  - id: 36
+    name: Stairville MH-X50+ LED Spot
+    label: MH-X50+ Spot
+    type: scanner
+    group: 3
+    number: 4
+    universe: 1
+    address: 277
+    channels:
+      - number: 1
+        name: Pan
+        maxdegrees: 255
+      - number: 2
+        name: Tilt
+        maxdegrees: 255
+      - number: 3
+        name: Static Pan Fine
+        value: 0
+      - number: 4
+        name: Static Tilt Fine
+        value: 0
+      - number: 5
+        name: Static Pan/Tilt Speed
+        value: 0
+      - number: 6
+        name: Color
+        settings:
+          - number: 1
+            name: White
+            value: "0"
+          - number: 2
+            name: Yellow
+            value: "12"
+          - number: 3
+            name: Pink
+            value: "24"
+          - number: 4
+            name: Green
+            value: "36"
+          - number: 5
+            name: Red
+            value: "48"
+          - number: 6
+            name: Light Blue
+            value: "60"
+          - number: 7
+            name: Orange
+            value: "72"
+          - number: 8
+            name: Dark Blue
+            value: "84"
+      - number: 7
+        name: Shutter
+        settings:
+          - number: 1
+            name: Open
+            value: "5"
+          - number: 2
+            name: Strobe
+            value: "50"
+      - number: 8
+        name: Master
+        maxdegrees: 255
+      - number: 9
+        name: Gobo
+        settings:
+          - number: 1
+            name: Open
+            value: "0"
+            gobo: Open
+          - number: 2
+            name: Gobo 1 (Star Circle)
+            value: "12"
+            gobo: Star Circle
+          - number: 3
+            name: Gobo 2 (Triangle Holes)
+            value: "24"
+            gobo: Triangle Holes
+          - number: 4
+            name: Gobo 3 (Broken Ring)
+            value: "36"
+            gobo: Broken Ring
+          - number: 5
+            name: Gobo 4 (Sunburst)
+            value: "48"
+            gobo: Sunburst
+          - number: 6
+            name: Gobo 5 (Fan Blades)
+            value: "60"
+            gobo: Fan Blades
+          - number: 7
+            name: Gobo 6 (Spiral)
+            value: "72"
+            gobo: Spiral
+          - number: 8
+            name: Gobo 7 (Web Maze)
+            value: "84"
+            gobo: Web Maze
+      - number: 10
+        name: Static Gobo Rotation
+        value: 0
+      - number: 11
+        name: Static Prism
+        value: 0
+      - number: 12
+        name: Static Focus
+        value: 128
+      - number: 13
+        name: Static Special Function
+        value: 0
+      - number: 14
+        name: Static Built-In Program
+        value: 0
+  - id: 37
+    name: Stairville Tri Flat PAR Profile 5x3W
+    label: Tri Flat PAR
+    type: rgb
+    group: 1
+    number: 6
+    universe: 1
+    address: 291
+    channels:
+      - number: 1
+        name: Red1
+        maxdegrees: 255
+      - number: 2
+        name: Green1
+        maxdegrees: 255
+      - number: 3
+        name: Blue1
+        maxdegrees: 255
+  - id: 38
+    name: Stairville DJ Lase 150-RGY MKII
+    label: DJ Lase 150
+    type: projector
+    group: 5
+    number: 4
+    universe: 1
+    address: 294
+    channels:
+      - number: 1
+        name: Program
+        settings:
+          - number: 1
+            name: Blackout
+            value: "0"
+          - number: 2
+            name: Auto Mode
+            value: "75"
+          - number: 3
+            name: Sound Mode
+            value: "150"
+          - number: 4
+            name: Manual Pattern
+            value: "220"
+      - number: 2
+        name: Color
+        settings:
+          - number: 1
+            name: Red
+            value: "30"
+          - number: 2
+            name: Green
+            value: "95"
+          - number: 3
+            name: Yellow (R+G)
+            value: "160"
+          - number: 4
+            name: Auto Color
+            value: "225"
+      - number: 3
+        name: Strobe
+        settings:
+          - number: 1
+            name: Open
+            value: "0"
+          - number: 2
+            name: Slow
+            value: "60"
+          - number: 3
+            name: Medium
+            value: "150"
+          - number: 4
+            name: Fast
+            value: "235"
+      - number: 4
+        name: Rotate
+        settings:
+          - number: 1
+            name: Stop
+            value: "0"
+          - number: 2
+            name: Clockwise
+            value: "65"
+          - number: 3
+            name: Counter-Clockwise
+            value: "190"
+      - number: 5
+        name: ProgramSpeed
+        settings:
+          - number: 1
+            name: Slow
+            value: "40"
+          - number: 2
+            name: Medium
+            value: "128"
+          - number: 3
+            name: Fast
+            value: "220"
+      - number: 6
+        name: Static Pattern Selection
+        value: 0
+      - number: 7
+        name: Static Horizontal Position
+        value: 128
+      - number: 8
+        name: Static Vertical Position
+        value: 128
+  - id: 39
+    name: Equinox Fusion 100 Spot MKIII
+    label: Fusion 100
+    type: scanner
+    group: 3
+    number: 5
+    universe: 1
+    address: 295
+    channels:
+      - number: 1
+        name: Pan
+        maxdegrees: 255
+      - number: 2
+        name: Static Pan Fine
+        value: 0
+      - number: 3
+        name: Tilt
+        maxdegrees: 255
+      - number: 4
+        name: Static Tilt Fine
+        value: 0
+      - number: 5
+        name: Static Pan/Tilt Speed
+        value: 0
+      - number: 6
+        name: Master
+        maxdegrees: 255
+      - number: 7
+        name: Shutter
+        settings:
+          - number: 1
+            name: Open
+            value: "12"
+          - number: 2
+            name: Strobe
+            value: "75"
+      - number: 8
+        name: Color
+        settings:
+          - number: 1
+            name: White
+            value: "0"
+          - number: 2
+            name: Red
+            value: "10"
+          - number: 3
+            name: Orange
+            value: "18"
+          - number: 4
+            name: Yellow
+            value: "26"
+          - number: 5
+            name: Green
+            value: "34"
+          - number: 6
+            name: Blue
+            value: "42"
+          - number: 7
+            name: Cyan
+            value: "50"
+          - number: 8
+            name: Magenta
+            value: "58"
+      - number: 9
+        name: Gobo
+        settings:
+          - number: 1
+            name: Open
+            value: "0"
+            gobo: Open
+          - number: 2
+            name: Gobo 1 (Star Circle)
+            value: "10"
+            gobo: Star Circle
+          - number: 3
+            name: Gobo 2 (Cross Bars)
+            value: "18"
+            gobo: Cross Bars
+          - number: 4
+            name: Gobo 3 (Broken Ring)
+            value: "26"
+            gobo: Broken Ring
+          - number: 5
+            name: Gobo 4 (Sunburst)
+            value: "34"
+            gobo: Sunburst
+          - number: 6
+            name: Gobo 5 (Triangle Holes)
+            value: "42"
+            gobo: Triangle Holes
+          - number: 7
+            name: Gobo 6 (Spiral)
+            value: "50"
+            gobo: Spiral
+          - number: 8
+            name: Gobo 7 (Tunnel)
+            value: "58"
+            gobo: Tunnel
+      - number: 10
+        name: Static Function
+        value: 0
+  - id: 40
+    name: Equinox Microbar Multi System
+    label: Microbar
+    type: projector
+    group: 5
+    number: 5
+    universe: 1
+    address: 305
+    channels:
+      - number: 1
+        name: Program
+        settings:
+          - number: 1
+            name: Blackout
+            value: "0"
+          - number: 2
+            name: Show 1
+            value: "35"
+          - number: 3
+            name: Show 2
+            value: "75"
+          - number: 4
+            name: Show 3
+            value: "115"
+          - number: 5
+            name: Auto Show
+            value: "175"
+          - number: 6
+            name: Sound Active
+            value: "230"
+      - number: 2
+        name: ProgramSpeed
+        settings:
+          - number: 1
+            name: Slow
+            value: "40"
+          - number: 2
+            name: Medium
+            value: "128"
+          - number: 3
+            name: Fast
+            value: "220"
+      - number: 3
+        name: Strobe
+        settings:
+          - number: 1
+            name: Open
+            value: "0"
+          - number: 2
+            name: Slow
+            value: "60"
+          - number: 3
+            name: Medium
+            value: "150"
+          - number: 4
+            name: Fast
+            value: "235"
+      - number: 4
+        name: Rotate
+        settings:
+          - number: 1
+            name: Stop
+            value: "0"
+          - number: 2
+            name: Clockwise
+            value: "65"
+          - number: 3
+            name: Counter-Clockwise
+            value: "190"
+      - number: 5
+        name: Static Laser
+        value: 0
+      - number: 6
+        name: Static Sound Sensitivity
+        value: 0
+  - id: 41
+    name: Martin RUSH PAR 2 RGBW Zoom
+    label: RUSH PAR 2
+    type: rgb
+    group: 1
+    number: 7
+    universe: 1
+    address: 311
+    channels:
+      - number: 1
+        name: Red1
+        maxdegrees: 255
+      - number: 2
+        name: Green1
+        maxdegrees: 255
+      - number: 3
+        name: Blue1
+        maxdegrees: 255
+      - number: 4
+        name: White1
+        maxdegrees: 255
+      - number: 5
+        name: Static Zoom
+        value: 128
+  - id: 42
+    name: Martin THRILL Mini Profile
+    label: THRILL Mini
+    type: scanner
+    group: 3
+    number: 6
+    universe: 1
+    address: 316
+    channels:
+      - number: 1
+        name: Shutter
+        settings:
+          - number: 1
+            name: Open
+            value: "20"
+          - number: 2
+            name: Strobe
+            value: "80"
+      - number: 2
+        name: Master
+        maxdegrees: 255
+      - number: 3
+        name: Color
+        settings:
+          - number: 1
+            name: White
+            value: "0"
+          - number: 2
+            name: Red
+            value: "12"
+          - number: 3
+            name: Orange
+            value: "24"
+          - number: 4
+            name: Yellow
+            value: "36"
+          - number: 5
+            name: Green
+            value: "48"
+          - number: 6
+            name: Cyan
+            value: "60"
+          - number: 7
+            name: Blue
+            value: "72"
+          - number: 8
+            name: Magenta
+            value: "84"
+      - number: 4
+        name: Gobo
+        settings:
+          - number: 1
+            name: Open
+            value: "0"
+            gobo: Open
+          - number: 2
+            name: Gobo 1 (Star Circle)
+            value: "12"
+            gobo: Star Circle
+          - number: 3
+            name: Gobo 2 (Triangle Holes)
+            value: "24"
+            gobo: Triangle Holes
+          - number: 4
+            name: Gobo 3 (Broken Ring)
+            value: "36"
+            gobo: Broken Ring
+          - number: 5
+            name: Gobo 4 (Sunburst)
+            value: "48"
+            gobo: Sunburst
+          - number: 6
+            name: Gobo 5 (Fan Blades)
+            value: "60"
+            gobo: Fan Blades
+          - number: 7
+            name: Gobo 6 (Spiral)
+            value: "72"
+            gobo: Spiral
+          - number: 8
+            name: Gobo 7 (Web Maze)
+            value: "84"
+            gobo: Web Maze
+          - number: 9
+            name: Gobo 8 (Shatter Shards)
+            value: "96"
+            gobo: Shatter Shards
+      - number: 5
+        name: Pan
+        maxdegrees: 255
+      - number: 6
+        name: Static Pan Fine
+        value: 0
+      - number: 7
+        name: Tilt
+        maxdegrees: 255
+      - number: 8
+        name: Static Tilt Fine
+        value: 0
+      - number: 9
+        name: Static Pan/Tilt Speed
+        value: 0
+      - number: 10
+        name: Static Control
+        value: 0
+  - id: 43
+    name: Martin RUSH MH 1 Profile
+    label: RUSH MH 1
+    type: scanner
+    group: 3
+    number: 7
+    universe: 1
+    address: 326
+    channels:
+      - number: 1
+        name: Shutter
+        settings:
+          - number: 1
+            name: Open
+            value: "20"
+          - number: 2
+            name: Strobe
+            value: "80"
+      - number: 2
+        name: Master
+        maxdegrees: 255
+      - number: 3
+        name: Color
+        settings:
+          - number: 1
+            name: White
+            value: "0"
+          - number: 2
+            name: Yellow
+            value: "12"
+          - number: 3
+            name: Blue
+            value: "24"
+          - number: 4
+            name: Pink
+            value: "36"
+          - number: 5
+            name: Green
+            value: "48"
+          - number: 6
+            name: Orange
+            value: "60"
+          - number: 7
+            name: Red
+            value: "72"
+      - number: 4
+        name: Static Color Wheel 2
+        value: 0
+      - number: 5
+        name: Gobo
+        settings:
+          - number: 1
+            name: Open
+            value: "0"
+            gobo: Open
+          - number: 2
+            name: Gobo 1 (Turbine Blades)
+            value: "12"
+            gobo: Gobo 11 (Turbine Blades)
+          - number: 3
+            name: Gobo 2 (Concentric Rings)
+            value: "24"
+            gobo: Gobo 6 (Concentric Rings)
+          - number: 4
+            name: Gobo 3 (Dot Ring)
+            value: "36"
+            gobo: Gobo 5 (Dot Ring)
+          - number: 5
+            name: Gobo 4 (Slash Bars)
+            value: "48"
+            gobo: Gobo 10 (Slash Bars)
+          - number: 6
+            name: Gobo 5 (Shatter Shards)
+            value: "60"
+            gobo: Shatter Shards
+          - number: 7
+            name: Gobo 6 (Wave Ribbons)
+            value: "72"
+            gobo: Wave Ribbons
+          - number: 8
+            name: Gobo 7 (Multi-Dot Cluster)
+            value: "84"
+            gobo: Gobo 12 (Multi-Dot Cluster)
+      - number: 6
+        name: Static Rotating Gobo Index
+        value: 0
+      - number: 7
+        name: Static Fixed Gobo Wheel
+        value: 0
+      - number: 8
+        name: Static Prism
+        value: 0
+      - number: 9
+        name: Static Prism Index
+        value: 0
+      - number: 10
+        name: Static Iris
+        value: 0
+      - number: 11
+        name: Static Focus
+        value: 128
+      - number: 12
+        name: Pan
+        maxdegrees: 255
+      - number: 13
+        name: Static Pan Fine
+        value: 0
+      - number: 14
+        name: Tilt
+        maxdegrees: 255
+      - number: 15
+        name: Static Tilt Fine
+        value: 0
+      - number: 16
+        name: Static Pan/Tilt Speed
+        value: 0
+      - number: 17
+        name: Static Control
+        value: 0
+  - id: 44
+    name: Robe Robin LEDBeam 150
+    label: LEDBeam 150
+    type: scanner
+    group: 3
+    number: 8
+    universe: 1
+    address: 343
+    channels:
+      - number: 1
+        name: Pan
+        maxdegrees: 255
+      - number: 2
+        name: Static Pan Fine
+        value: 0
+      - number: 3
+        name: Tilt
+        maxdegrees: 255
+      - number: 4
+        name: Static Tilt Fine
+        value: 0
+      - number: 5
+        name: Static Pan/Tilt Speed
+        value: 0
+      - number: 6
+        name: Static Power/Special
+        value: 0
+      - number: 7
+        name: Static Virtual Color Wheel
+        value: 0
+      - number: 8
+        name: Red1
+        maxdegrees: 255
+      - number: 9
+        name: Green1
+        maxdegrees: 255
+      - number: 10
+        name: Blue1
+        maxdegrees: 255
+      - number: 11
+        name: White1
+        maxdegrees: 255
+      - number: 12
+        name: Static CTC
+        value: 0
+      - number: 13
+        name: Static Color Mix Control
+        value: 45
+      - number: 14
+        name: Static Zoom
+        value: 128
+      - number: 15
+        name: Shutter
+        settings:
+          - number: 1
+            name: Open
+            value: "32"
+          - number: 2
+            name: Strobe
+            value: "75"
+      - number: 16
+        name: Master
+        maxdegrees: 255
+  - id: 45
+    name: Ape Labs ApeCoin V2
+    label: ApeCoin V2
+    type: rgb
+    group: 1
+    number: 8
+    universe: 1
+    address: 359
+    channels:
+      - number: 1
+        name: Red1
+        maxdegrees: 255
+      - number: 2
+        name: Green1
+        maxdegrees: 255
+      - number: 3
+        name: Blue1
+        maxdegrees: 255
+      - number: 4
+        name: White1
+        maxdegrees: 255
+  - id: 46
+    name: Ape Labs Maxi V2
+    label: Ape Labs Maxi
+    type: rgb
+    group: 1
+    number: 1
+    universe: 1
+    address: 363
+    channels:
+      - number: 1
+        name: Red1
+        maxdegrees: 255
+      - number: 2
+        name: Green1
+        maxdegrees: 255
+      - number: 3
+        name: Blue1
+        maxdegrees: 255
+      - number: 4
+        name: White1
+        maxdegrees: 255
+  - id: 47
+    name: BeamZ BBP94 Battery Uplight
+    label: BeamZ BBP94
+    type: rgb
+    group: 1
+    number: 2
+    universe: 1
+    address: 367
+    channels:
+      - number: 1
+        name: Red1
+        maxdegrees: 255
+      - number: 2
+        name: Green1
+        maxdegrees: 255
+      - number: 3
+        name: Blue1
+        maxdegrees: 255
+      - number: 4
+        name: White1
+        maxdegrees: 255
+      - number: 5
+        name: Static Amber
+        value: 0
+      - number: 6
+        name: Static UV
+        value: 0
+  - id: 48
+    name: BeamZ Panther 25 LED Spot
+    label: Panther 25
+    type: scanner
+    group: 3
+    number: 1
+    universe: 1
+    address: 373
+    channels:
+      - number: 1
+        name: Pan
+        maxdegrees: 255
+      - number: 2
+        name: Static Pan Fine
+        value: 0
+      - number: 3
+        name: Tilt
+        maxdegrees: 255
+      - number: 4
+        name: Static Tilt Fine
+        value: 0
+      - number: 5
+        name: Color
+        settings:
+          - number: 1
+            name: White
+            value: "0"
+          - number: 2
+            name: Red
+            value: "11"
+          - number: 3
+            name: Orange
+            value: "18"
+          - number: 4
+            name: Yellow
+            value: "25"
+          - number: 5
+            name: Green
+            value: "32"
+          - number: 6
+            name: Blue
+            value: "39"
+          - number: 7
+            name: Light Blue
+            value: "46"
+          - number: 8
+            name: Pink
+            value: "53"
+      - number: 6
+        name: Gobo
+        settings:
+          - number: 1
+            name: Open
+            value: "0"
+            gobo: Open
+          - number: 2
+            name: Gobo 1 (Star Circle)
+            value: "11"
+            gobo: Star Circle
+          - number: 3
+            name: Gobo 2 (Cross Bars)
+            value: "19"
+            gobo: Cross Bars
+          - number: 4
+            name: Gobo 3 (Broken Ring)
+            value: "27"
+            gobo: Broken Ring
+          - number: 5
+            name: Gobo 4 (Sunburst)
+            value: "35"
+            gobo: Sunburst
+          - number: 6
+            name: Gobo 5 (Triangle Holes)
+            value: "43"
+            gobo: Triangle Holes
+          - number: 7
+            name: Gobo 6 (Spiral)
+            value: "51"
+            gobo: Spiral
+          - number: 8
+            name: Gobo 7 (Tunnel)
+            value: "59"
+            gobo: Tunnel
+      - number: 7
+        name: Shutter
+        settings:
+          - number: 1
+            name: Open
+            value: "12"
+          - number: 2
+            name: Strobe
+            value: "75"
+      - number: 8
+        name: Master
+        maxdegrees: 255
+      - number: 9
+        name: Static Pan/Tilt Speed
+        value: 0
+      - number: 10
+        name: Static Auto Program
+        value: 0
+      - number: 11
+        name: Static Sound Mode
+        value: 0
+  - id: 49
+    name: BeamZ Rage 1000LED
+    label: Rage 1000LED
+    type: projector
+    group: 5
+    number: 6
+    universe: 1
+    address: 384
+    channels:
+      - number: 1
+        name: Master
+        maxdegrees: 255
+      - number: 2
+        name: Red1
+        maxdegrees: 255
+      - number: 3
+        name: Green1
+        maxdegrees: 255
+      - number: 4
+        name: Blue1
+        maxdegrees: 255
+      - number: 5
+        name: Strobe
+        settings:
+          - number: 1
+            name: Open
+            value: "0"
+          - number: 2
+            name: Slow
+            value: "60"
+          - number: 3
+            name: Medium
+            value: "150"
+          - number: 4
+            name: Fast
+            value: "235"
+      - number: 6
+        name: Program
+        settings:
+          - number: 1
+            name: Manual RGB
+            value: "0"
+          - number: 2
+            name: Color Fade
+            value: "75"
+          - number: 3
+            name: Color Jump
+            value: "150"
+          - number: 4
+            name: Sound Active
+            value: "225"
+  - id: 50
+    name: BeamZ Cobra 100 Spot
+    label: Cobra 100 Spot
+    type: scanner
+    group: 3
+    number: 2
+    universe: 1
+    address: 390
+    channels:
+      - number: 1
+        name: Pan
+        maxdegrees: 255
+      - number: 2
+        name: Static Pan Fine
+        value: 0
+      - number: 3
+        name: Tilt
+        maxdegrees: 255
+      - number: 4
+        name: Static Tilt Fine
+        value: 0
+      - number: 5
+        name: Static Pan/Tilt Speed
+        value: 0
+      - number: 6
+        name: Master
+        maxdegrees: 255
+      - number: 7
+        name: Shutter
+        settings:
+          - number: 1
+            name: Open
+            value: "12"
+          - number: 2
+            name: Strobe
+            value: "75"
+      - number: 8
+        name: Color
+        settings:
+          - number: 1
+            name: White
+            value: "0"
+          - number: 2
+            name: Red
+            value: "12"
+          - number: 3
+            name: Orange
+            value: "24"
+          - number: 4
+            name: Yellow
+            value: "36"
+          - number: 5
+            name: Green
+            value: "48"
+          - number: 6
+            name: Blue
+            value: "60"
+          - number: 7
+            name: Light Blue
+            value: "72"
+          - number: 8
+            name: Pink
+            value: "84"
+      - number: 9
+        name: Gobo
+        settings:
+          - number: 1
+            name: Open
+            value: "0"
+            gobo: Open
+          - number: 2
+            name: Gobo 1 (Star Circle)
+            value: "12"
+            gobo: Star Circle
+          - number: 3
+            name: Gobo 2 (Triangle Holes)
+            value: "24"
+            gobo: Triangle Holes
+          - number: 4
+            name: Gobo 3 (Broken Ring)
+            value: "36"
+            gobo: Broken Ring
+          - number: 5
+            name: Gobo 4 (Sunburst)
+            value: "48"
+            gobo: Sunburst
+          - number: 6
+            name: Gobo 5 (Fan Blades)
+            value: "60"
+            gobo: Fan Blades
+          - number: 7
+            name: Gobo 6 (Spiral)
+            value: "72"
+            gobo: Spiral
+      - number: 10
+        name: Static Prism
+        value: 0
+      - number: 11
+        name: Static Special Function
+        value: 0
+  - id: 51
+    name: Astera Titan Tube FP1
+    label: Titan Tube
+    type: rgb
+    group: 1
+    number: 3
+    universe: 1
+    address: 401
+    channels:
+      - number: 1
+        name: Red1
+        maxdegrees: 255
+      - number: 2
+        name: Green1
+        maxdegrees: 255
+      - number: 3
+        name: Blue1
+        maxdegrees: 255
+      - number: 4
+        name: Static Mint
+        value: 0
+      - number: 5
+        name: Static Amber
+        value: 0
+  - id: 52
+    name: Astera AX3 LightDrop
+    label: Astera AX3
+    type: rgb
+    group: 1
+    number: 4
+    universe: 1
+    address: 406
+    channels:
+      - number: 1
+        name: Red1
+        maxdegrees: 255
+      - number: 2
+        name: Green1
+        maxdegrees: 255
+      - number: 3
+        name: Blue1
+        maxdegrees: 255
+      - number: 4
+        name: White1
+        maxdegrees: 255
+  - id: 53
+    name: Astera AX5 TriplePAR
+    label: Astera AX5
+    type: rgb
+    group: 1
+    number: 5
+    universe: 1
+    address: 410
+    channels:
+      - number: 1
+        name: Red1
+        maxdegrees: 255
+      - number: 2
+        name: Green1
+        maxdegrees: 255
+      - number: 3
+        name: Blue1
+        maxdegrees: 255
+      - number: 4
+        name: Static Amber
+        value: 0
+      - number: 5
+        name: White1
+        maxdegrees: 255
+  - id: 54
+    name: Claypaky Sharpy
+    label: Sharpy
+    type: scanner
+    group: 3
+    number: 3
+    universe: 1
+    address: 415
+    channels:
+      - number: 1
+        name: Color
+        settings:
+          - number: 1
+            name: White
+            value: "0"
+          - number: 2
+            name: Red
+            value: "9"
+          - number: 3
+            name: Orange
+            value: "18"
+          - number: 4
+            name: Aquamarine
+            value: "27"
+          - number: 5
+            name: Green
+            value: "36"
+          - number: 6
+            name: Light Green
+            value: "45"
+          - number: 7
+            name: Lavender
+            value: "54"
+          - number: 8
+            name: Pink
+            value: "63"
+          - number: 9
+            name: Yellow
+            value: "72"
+          - number: 10
+            name: Magenta
+            value: "81"
+          - number: 11
+            name: Cyan
+            value: "90"
+          - number: 12
+            name: Blue
+            value: "117"
+      - number: 2
+        name: Shutter
+        settings:
+          - number: 1
+            name: Open
+            value: "255"
+          - number: 2
+            name: Strobe
+            value: "50"
+      - number: 3
+        name: Master
+        maxdegrees: 255
+      - number: 4
+        name: Gobo
+        settings:
+          - number: 1
+            name: Open
+            value: "0"
+            gobo: Open
+          - number: 2
+            name: Gobo 1 (Large Reducer)
+            value: "6"
+            gobo: Gobo 1 (Large Reducer)
+          - number: 3
+            name: Gobo 2 (Medium Reducer)
+            value: "12"
+            gobo: Gobo 2 (Medium Reducer)
+          - number: 4
+            name: Gobo 3 (Small Reducer)
+            value: "18"
+            gobo: Gobo 3 (Small Reducer)
+          - number: 5
+            name: Gobo 4 (Micro Pinpoint)
+            value: "24"
+            gobo: Gobo 4 (Micro Pinpoint)
+          - number: 6
+            name: Gobo 5 (Dot Ring)
+            value: "42"
+            gobo: Gobo 5 (Dot Ring)
+          - number: 7
+            name: Gobo 6 (Concentric Rings)
+            value: "48"
+            gobo: Gobo 6 (Concentric Rings)
+          - number: 8
+            name: Gobo 7 (4-Dot Square)
+            value: "54"
+            gobo: Gobo 7 (4-Dot Square)
+          - number: 9
+            name: Gobo 8 (Triangle Dots)
+            value: "60"
+            gobo: Gobo 8 (Triangle Dots)
+          - number: 10
+            name: Gobo 9 (Starburst)
+            value: "66"
+            gobo: Gobo 9 (Starburst)
+          - number: 11
+            name: Gobo 10 (Slash Bars)
+            value: "78"
+            gobo: Gobo 10 (Slash Bars)
+          - number: 12
+            name: Gobo 11 (Turbine Blades)
+            value: "90"
+            gobo: Gobo 11 (Turbine Blades)
+          - number: 13
+            name: Gobo 12 (Multi-Dot Cluster)
+            value: "102"
+            gobo: Gobo 12 (Multi-Dot Cluster)
+      - number: 5
+        name: Static Prism
+        value: 0
+      - number: 6
+        name: Static Prism Rotation
+        value: 0
+      - number: 7
+        name: Static Effects
+        value: 0
+      - number: 8
+        name: Static Frost
+        value: 0
+      - number: 9
+        name: Static Focus
+        value: 128
+      - number: 10
+        name: Pan
+        maxdegrees: 255
+      - number: 11
+        name: Static Pan Fine
+        value: 0
+      - number: 12
+        name: Tilt
+        maxdegrees: 255
+      - number: 13
+        name: Static Tilt Fine
+        value: 0
+      - number: 14
+        name: Static Function
+        value: 0
+      - number: 15
+        name: Static Reset
+        value: 0
+      - number: 16
+        name: Static Lamp Control
+        value: 200
+  - id: 55
+    name: Claypaky Mini-B
+    label: Mini-B
+    type: scanner
+    group: 3
+    number: 4
+    universe: 1
+    address: 431
+    channels:
+      - number: 1
+        name: Pan
+        maxdegrees: 255
+      - number: 2
+        name: Static Pan Fine
+        value: 0
+      - number: 3
+        name: Tilt
+        maxdegrees: 255
+      - number: 4
+        name: Static Tilt Fine
+        value: 0
+      - number: 5
+        name: Static Pan/Tilt Speed
+        value: 0
+      - number: 6
+        name: Red1
+        maxdegrees: 255
+      - number: 7
+        name: Green1
+        maxdegrees: 255
+      - number: 8
+        name: Blue1
+        maxdegrees: 255
+      - number: 9
+        name: White1
+        maxdegrees: 255
+      - number: 10
+        name: Static CTC
+        value: 0
+      - number: 11
+        name: Static Color Macro
+        value: 0
+      - number: 12
+        name: Shutter
+        settings:
+          - number: 1
+            name: Open
+            value: "255"
+          - number: 2
+            name: Strobe
+            value: "50"
+      - number: 13
+        name: Master
+        maxdegrees: 255
+      - number: 14
+        name: Static Zoom
+        value: 128
+  - id: 56
+    name: Elation SixPar 100
+    label: SixPar 100
+    type: rgb
+    group: 1
+    number: 6
+    universe: 1
+    address: 445
+    channels:
+      - number: 1
+        name: Red1
+        maxdegrees: 255
+      - number: 2
+        name: Green1
+        maxdegrees: 255
+      - number: 3
+        name: Blue1
+        maxdegrees: 255
+      - number: 4
+        name: Static Amber
+        value: 0
+      - number: 5
+        name: White1
+        maxdegrees: 255
+      - number: 6
+        name: Static UV
+        value: 0
+  - id: 57
+    name: Elation Fuze Wash Z120
+    label: Fuze Z120
+    type: scanner
+    group: 3
+    number: 5
+    universe: 1
+    address: 451
+    channels:
+      - number: 1
+        name: Pan
+        maxdegrees: 255
+      - number: 2
+        name: Static Pan Fine
+        value: 0
+      - number: 3
+        name: Tilt
+        maxdegrees: 255
+      - number: 4
+        name: Static Tilt Fine
+        value: 0
+      - number: 5
+        name: Red1
+        maxdegrees: 255
+      - number: 6
+        name: Green1
+        maxdegrees: 255
+      - number: 7
+        name: Blue1
+        maxdegrees: 255
+      - number: 8
+        name: White1
+        maxdegrees: 255
+      - number: 9
+        name: Static Color Macro
+        value: 0
+      - number: 10
+        name: Shutter
+        settings:
+          - number: 1
+            name: Open
+            value: "32"
+          - number: 2
+            name: Strobe
+            value: "75"
+      - number: 11
+        name: Master
+        maxdegrees: 255
+      - number: 12
+        name: Static Zoom
+        value: 128
+      - number: 13
+        name: Static Pan/Tilt Speed
+        value: 0
+      - number: 14
+        name: Static Function
+        value: 0
+  - id: 58
+    name: Elation Dartz 360
+    label: Dartz 360
+    type: scanner
+    group: 3
+    number: 6
+    universe: 1
+    address: 465
+    channels:
+      - number: 1
+        name: Pan
+        maxdegrees: 255
+      - number: 2
+        name: Static Pan Fine
+        value: 0
+      - number: 3
+        name: Tilt
+        maxdegrees: 255
+      - number: 4
+        name: Static Tilt Fine
+        value: 0
+      - number: 5
+        name: Red1
+        maxdegrees: 255
+      - number: 6
+        name: Green1
+        maxdegrees: 255
+      - number: 7
+        name: Blue1
+        maxdegrees: 255
+      - number: 8
+        name: Static Color Macro
+        value: 0
+      - number: 9
+        name: Gobo
+        settings:
+          - number: 1
+            name: Open
+            value: "0"
+            gobo: Open
+          - number: 2
+            name: Gobo 1 (Large Reducer)
+            value: "8"
+            gobo: Gobo 1 (Large Reducer)
+          - number: 3
+            name: Gobo 2 (Medium Reducer)
+            value: "16"
+            gobo: Gobo 2 (Medium Reducer)
+          - number: 4
+            name: Gobo 3 (Small Reducer)
+            value: "24"
+            gobo: Gobo 3 (Small Reducer)
+          - number: 5
+            name: Gobo 4 (Dot Ring)
+            value: "32"
+            gobo: Gobo 5 (Dot Ring)
+          - number: 6
+            name: Gobo 5 (4-Dot Square)
+            value: "40"
+            gobo: Gobo 7 (4-Dot Square)
+          - number: 7
+            name: Gobo 6 (Triangle Dots)
+            value: "48"
+            gobo: Gobo 8 (Triangle Dots)
+          - number: 8
+            name: Gobo 7 (Slash Bars)
+            value: "56"
+            gobo: Gobo 10 (Slash Bars)
+          - number: 9
+            name: Gobo 8 (Turbine Blades)
+            value: "64"
+            gobo: Gobo 11 (Turbine Blades)
+      - number: 10
+        name: Static Prism
+        value: 0
+      - number: 11
+        name: Static Prism Rotation
+        value: 0
+      - number: 12
+        name: Shutter
+        settings:
+          - number: 1
+            name: Open
+            value: "32"
+          - number: 2
+            name: Strobe
+            value: "75"
+      - number: 13
+        name: Master
+        maxdegrees: 255
+      - number: 14
+        name: Static Pan/Tilt Speed
+        value: 0
+  - id: 59
+    name: Blizzard Lighting Puck RGBAW
+    label: Puck RGBAW
+    type: rgb
+    group: 1
+    number: 7
+    universe: 1
+    address: 479
+    channels:
+      - number: 1
+        name: Red1
+        maxdegrees: 255
+      - number: 2
+        name: Green1
+        maxdegrees: 255
+      - number: 3
+        name: Blue1
+        maxdegrees: 255
+      - number: 4
+        name: Static Amber
+        value: 0
+      - number: 5
+        name: White1
+        maxdegrees: 255
+  - id: 60
+    name: Blizzard Lighting HotBox EXA
+    label: HotBox EXA
+    type: rgb
+    group: 1
+    number: 8
+    universe: 1
+    address: 484
+    channels:
+      - number: 1
+        name: Red1
+        maxdegrees: 255
+      - number: 2
+        name: Green1
+        maxdegrees: 255
+      - number: 3
+        name: Blue1
+        maxdegrees: 255
+      - number: 4
+        name: Static Amber
+        value: 0
+      - number: 5
+        name: White1
+        maxdegrees: 255
+      - number: 6
+        name: Static UV
+        value: 0
+  - id: 61
+    name: ETC ColorSource PAR
+    label: ColorSource PAR
+    type: rgb
+    group: 1
+    number: 1
+    universe: 1
+    address: 490
+    channels:
+      - number: 1
+        name: Master
+        maxdegrees: 255
+      - number: 2
+        name: Red1
+        maxdegrees: 255
+      - number: 3
+        name: Green1
+        maxdegrees: 255
+      - number: 4
+        name: Blue1
+        maxdegrees: 255
+      - number: 5
+        name: Static Lime
+        value: 0
+      - number: 6
+        name: Strobe
+        maxdegrees: 255
+  - id: 62
+    name: ETC ColorSource PAR Deep Blue
+    label: CS PAR Deep Blue
+    type: rgb
+    group: 1
+    number: 2
+    universe: 1
+    address: 496
+    channels:
+      - number: 1
+        name: Master
+        maxdegrees: 255
+      - number: 2
+        name: Red1
+        maxdegrees: 255
+      - number: 3
+        name: Green1
+        maxdegrees: 255
+      - number: 4
+        name: Blue1
+        maxdegrees: 255
+      - number: 5
+        name: Static Lime
+        value: 0
+      - number: 6
+        name: Strobe
+        maxdegrees: 255
+  - id: 63
+    name: Chauvet Rogue R1 BeamWash
+    label: Rogue R1 BW
+    type: scanner
+    group: 3
+    number: 7
+    universe: 2
+    address: 1
+    channels:
+      - number: 1
+        name: Pan
+        maxdegrees: 255
+      - number: 2
+        name: Static Pan Fine
+        value: 0
+      - number: 3
+        name: Tilt
+        maxdegrees: 255
+      - number: 4
+        name: Static Tilt Fine
+        value: 0
+      - number: 5
+        name: Static Pan/Tilt Speed
+        value: 0
+      - number: 6
+        name: Master
+        maxdegrees: 255
+      - number: 7
+        name: Shutter
+        settings:
+          - number: 1
+            name: Open
+            value: "20"
+          - number: 2
+            name: Strobe
+            value: "45"
+      - number: 8
+        name: Red1
+        maxdegrees: 255
+      - number: 9
+        name: Green1
+        maxdegrees: 255
+      - number: 10
+        name: Blue1
+        maxdegrees: 255
+      - number: 11
+        name: White1
+        maxdegrees: 255
+      - number: 12
+        name: Static Color Macro
+        value: 0
+      - number: 13
+        name: Static Zoom
+        value: 128
+      - number: 14
+        name: Static Control
+        value: 0
+  - id: 64
+    name: Chauvet Rogue R1 Wash
+    label: Rogue R1 Wash
+    type: scanner
+    group: 3
+    number: 8
+    universe: 2
+    address: 15
+    channels:
+      - number: 1
+        name: Pan
+        maxdegrees: 255
+      - number: 2
+        name: Static Pan Fine
+        value: 0
+      - number: 3
+        name: Tilt
+        maxdegrees: 255
+      - number: 4
+        name: Static Tilt Fine
+        value: 0
+      - number: 5
+        name: Static Pan/Tilt Speed
+        value: 0
+      - number: 6
+        name: Master
+        maxdegrees: 255
+      - number: 7
+        name: Shutter
+        settings:
+          - number: 1
+            name: Open
+            value: "20"
+          - number: 2
+            name: Strobe
+            value: "45"
+      - number: 8
+        name: Red1
+        maxdegrees: 255
+      - number: 9
+        name: Green1
+        maxdegrees: 255
+      - number: 10
+        name: Blue1
+        maxdegrees: 255
+      - number: 11
+        name: White1
+        maxdegrees: 255
+      - number: 12
+        name: Static Color Macro
+        value: 0
+      - number: 13
+        name: Static Zoom
+        value: 128
+      - number: 14
+        name: Static Control
+        value: 0
+  - id: 65
+    name: Chauvet Rogue R2X Wash
+    label: Rogue R2X
+    type: scanner
+    group: 3
+    number: 1
+    universe: 2
+    address: 29
+    channels:
+      - number: 1
+        name: Pan
+        maxdegrees: 255
+      - number: 2
+        name: Static Pan Fine
+        value: 0
+      - number: 3
+        name: Tilt
+        maxdegrees: 255
+      - number: 4
+        name: Static Tilt Fine
+        value: 0
+      - number: 5
+        name: Static Pan/Tilt Speed
+        value: 0
+      - number: 6
+        name: Master
+        maxdegrees: 255
+      - number: 7
+        name: Shutter
+        settings:
+          - number: 1
+            name: Open
+            value: "20"
+          - number: 2
+            name: Strobe
+            value: "45"
+      - number: 8
+        name: Red1
+        maxdegrees: 255
+      - number: 9
+        name: Green1
+        maxdegrees: 255
+      - number: 10
+        name: Blue1
+        maxdegrees: 255
+      - number: 11
+        name: White1
+        maxdegrees: 255
+      - number: 12
+        name: Static Color Macro
+        value: 0
+      - number: 13
+        name: Static CTC
+        value: 0
+      - number: 14
+        name: Static Zoom
+        value: 128
+      - number: 15
+        name: Static Control
+        value: 0
+  - id: 66
+    name: ADJ Hydro Beam X1
+    label: Hydro Beam X1
+    type: scanner
+    group: 3
+    number: 2
+    universe: 2
+    address: 44
+    channels:
+      - number: 1
+        name: Pan
+        maxdegrees: 255
+      - number: 2
+        name: Static Pan Fine
+        value: 0
+      - number: 3
+        name: Tilt
+        maxdegrees: 255
+      - number: 4
+        name: Static Tilt Fine
+        value: 0
+      - number: 5
+        name: Color
+        settings:
+          - number: 1
+            name: White
+            value: "0"
+          - number: 2
+            name: Red
+            value: "7"
+          - number: 3
+            name: Orange
+            value: "14"
+          - number: 4
+            name: Yellow
+            value: "21"
+          - number: 5
+            name: Green
+            value: "28"
+          - number: 6
+            name: Blue
+            value: "35"
+          - number: 7
+            name: Cyan
+            value: "42"
+          - number: 8
+            name: Pink
+            value: "49"
+          - number: 9
+            name: Lavender
+            value: "56"
+      - number: 6
+        name: Gobo
+        settings:
+          - number: 1
+            name: Open
+            value: "0"
+            gobo: Open
+          - number: 2
+            name: Gobo 1 (Large Reducer)
+            value: "6"
+            gobo: Gobo 1 (Large Reducer)
+          - number: 3
+            name: Gobo 2 (Medium Reducer)
+            value: "12"
+            gobo: Gobo 2 (Medium Reducer)
+          - number: 4
+            name: Gobo 3 (Small Reducer)
+            value: "18"
+            gobo: Gobo 3 (Small Reducer)
+          - number: 5
+            name: Gobo 4 (Micro Pinpoint)
+            value: "24"
+            gobo: Gobo 4 (Micro Pinpoint)
+          - number: 6
+            name: Gobo 5 (Dot Ring)
+            value: "30"
+            gobo: Gobo 5 (Dot Ring)
+          - number: 7
+            name: Gobo 6 (Concentric Rings)
+            value: "36"
+            gobo: Gobo 6 (Concentric Rings)
+          - number: 8
+            name: Gobo 7 (4-Dot Square)
+            value: "42"
+            gobo: Gobo 7 (4-Dot Square)
+          - number: 9
+            name: Gobo 8 (Turbine Blades)
+            value: "48"
+            gobo: Gobo 11 (Turbine Blades)
+      - number: 7
+        name: Shutter
+        settings:
+          - number: 1
+            name: Open
+            value: "12"
+          - number: 2
+            name: Strobe
+            value: "75"
+      - number: 8
+        name: Master
+        maxdegrees: 255
+      - number: 9
+        name: Static Prism
+        value: 0
+      - number: 10
+        name: Static Prism Rotation
+        value: 0
+      - number: 11
+        name: Static Focus
+        value: 128
+      - number: 12
+        name: Static Frost
+        value: 0
+      - number: 13
+        name: Static Pan/Tilt Speed
+        value: 0
+      - number: 14
+        name: Static Function
+        value: 0
+  - id: 67
+    name: ADJ Hydro Wash X7
+    label: Hydro Wash X7
+    type: scanner
+    group: 3
+    number: 3
+    universe: 2
+    address: 58
+    channels:
+      - number: 1
+        name: Pan
+        maxdegrees: 255
+      - number: 2
+        name: Static Pan Fine
+        value: 0
+      - number: 3
+        name: Tilt
+        maxdegrees: 255
+      - number: 4
+        name: Static Tilt Fine
+        value: 0
+      - number: 5
+        name: Red1
+        maxdegrees: 255
+      - number: 6
+        name: Green1
+        maxdegrees: 255
+      - number: 7
+        name: Blue1
+        maxdegrees: 255
+      - number: 8
+        name: White1
+        maxdegrees: 255
+      - number: 9
+        name: Static Color Macro
+        value: 0
+      - number: 10
+        name: Static Color Temperature
+        value: 0
+      - number: 11
+        name: Shutter
+        settings:
+          - number: 1
+            name: Open
+            value: "32"
+          - number: 2
+            name: Strobe
+            value: "75"
+      - number: 12
+        name: Master
+        maxdegrees: 255
+      - number: 13
+        name: Static Zoom
+        value: 128
+      - number: 14
+        name: Static Pan/Tilt Speed
+        value: 0
+      - number: 15
+        name: Static Function
+        value: 0
+  - id: 68
+    name: Showtec Phantom 65 Spot
+    label: Phantom 65
+    type: scanner
+    group: 3
+    number: 4
+    universe: 2
+    address: 73
+    channels:
+      - number: 1
+        name: Pan
+        maxdegrees: 255
+      - number: 2
+        name: Tilt
+        maxdegrees: 255
+      - number: 3
+        name: Static Pan Fine
+        value: 0
+      - number: 4
+        name: Static Tilt Fine
+        value: 0
+      - number: 5
+        name: Static Pan/Tilt Speed
+        value: 0
+      - number: 6
+        name: Color
+        settings:
+          - number: 1
+            name: White
+            value: "0"
+          - number: 2
+            name: Yellow
+            value: "12"
+          - number: 3
+            name: Pink
+            value: "24"
+          - number: 4
+            name: Green
+            value: "36"
+          - number: 5
+            name: Red
+            value: "48"
+          - number: 6
+            name: Light Blue
+            value: "60"
+          - number: 7
+            name: Orange
+            value: "72"
+          - number: 8
+            name: Dark Blue
+            value: "84"
+      - number: 7
+        name: Gobo
+        settings:
+          - number: 1
+            name: Open
+            value: "0"
+            gobo: Open
+          - number: 2
+            name: Gobo 1 (Star Circle)
+            value: "12"
+            gobo: Star Circle
+          - number: 3
+            name: Gobo 2 (Triangle Holes)
+            value: "24"
+            gobo: Triangle Holes
+          - number: 4
+            name: Gobo 3 (Broken Ring)
+            value: "36"
+            gobo: Broken Ring
+          - number: 5
+            name: Gobo 4 (Sunburst)
+            value: "48"
+            gobo: Sunburst
+          - number: 6
+            name: Gobo 5 (Fan Blades)
+            value: "60"
+            gobo: Fan Blades
+          - number: 7
+            name: Gobo 6 (Spiral)
+            value: "72"
+            gobo: Spiral
+          - number: 8
+            name: Gobo 7 (Web Maze)
+            value: "84"
+            gobo: Web Maze
+      - number: 8
+        name: Static Gobo Rotation
+        value: 0
+      - number: 9
+        name: Static Prism
+        value: 0
+      - number: 10
+        name: Master
+        maxdegrees: 255
+      - number: 11
+        name: Shutter
+        settings:
+          - number: 1
+            name: Open
+            value: "5"
+          - number: 2
+            name: Strobe
+            value: "50"
+      - number: 12
+        name: Static Channel Function
+        value: 0
+      - number: 13
+        name: Static Built-In Program
+        value: 0
+  - id: 69
+    name: Showtec Spectral M800 Q4 Tour
+    label: Spectral M800
+    type: rgb
+    group: 1
+    number: 3
+    universe: 2
+    address: 86
+    channels:
+      - number: 1
+        name: Red1
+        maxdegrees: 255
+      - number: 2
+        name: Green1
+        maxdegrees: 255
+      - number: 3
+        name: Blue1
+        maxdegrees: 255
+      - number: 4
+        name: White1
+        maxdegrees: 255
+  - id: 70
+    name: Showtec Galactic RGY-140
+    label: Galactic RGY
+    type: projector
+    group: 5
+    number: 7
+    universe: 2
+    address: 90
+    channels:
+      - number: 1
+        name: Program
+        settings:
+          - number: 1
+            name: Blackout
+            value: "0"
+          - number: 2
+            name: Auto Show
+            value: "75"
+          - number: 3
+            name: Sound Active
+            value: "150"
+          - number: 4
+            name: DMX Pattern
+            value: "220"
+      - number: 2
+        name: Color
+        settings:
+          - number: 1
+            name: Red
+            value: "30"
+          - number: 2
+            name: Green
+            value: "95"
+          - number: 3
+            name: Yellow (R+G)
+            value: "160"
+          - number: 4
+            name: Auto Color
+            value: "225"
+      - number: 3
+        name: Strobe
+        settings:
+          - number: 1
+            name: Open
+            value: "0"
+          - number: 2
+            name: Slow
+            value: "60"
+          - number: 3
+            name: Medium
+            value: "150"
+          - number: 4
+            name: Fast
+            value: "235"
+      - number: 4
+        name: Rotate
+        settings:
+          - number: 1
+            name: Stop
+            value: "0"
+          - number: 2
+            name: Clockwise
+            value: "65"
+          - number: 3
+            name: Counter-Clockwise
+            value: "190"
+      - number: 5
+        name: ProgramSpeed
+        settings:
+          - number: 1
+            name: Slow
+            value: "40"
+          - number: 2
+            name: Medium
+            value: "128"
+          - number: 3
+            name: Fast
+            value: "220"
+      - number: 6
+        name: Static Pattern Selection
+        value: 0
+      - number: 7
+        name: Static Zoom
+        value: 0
+      - number: 8
+        name: Static X-Axis Rolling
+        value: 0
+      - number: 9
+        name: Static Y-Axis Rolling
+        value: 0
+      - number: 10
+        name: Static Pan/Tilt Position
+        value: 128
+  - id: 71
+    name: Chauvet Intimidator Spot 375Z IRC
+    label: Spot 375Z
+    type: scanner
+    group: 3
+    number: 5
+    universe: 2
+    address: 91
+    channels:
+      - number: 1
+        name: Pan
+        maxdegrees: 255
+      - number: 2
+        name: Static Pan Fine
+        value: 0
+      - number: 3
+        name: Tilt
+        maxdegrees: 255
+      - number: 4
+        name: Static Tilt Fine
+        value: 0
+      - number: 5
+        name: Static Pan/Tilt Speed
+        value: 0
+      - number: 6
+        name: Color
+        settings:
+          - number: 1
+            name: White
+            value: "0"
+          - number: 2
+            name: Yellow
+            value: "9"
+          - number: 3
+            name: Pink
+            value: "17"
+          - number: 4
+            name: Green
+            value: "25"
+          - number: 5
+            name: Red
+            value: "33"
+          - number: 6
+            name: Light Blue
+            value: "41"
+          - number: 7
+            name: Orange
+            value: "49"
+          - number: 8
+            name: Dark Blue
+            value: "57"
+      - number: 7
+        name: Gobo
+        settings:
+          - number: 1
+            name: Open
+            value: "0"
+            gobo: Open
+          - number: 2
+            name: Gobo 1 (Web Maze)
+            value: "10"
+            gobo: Web Maze
+          - number: 3
+            name: Gobo 2 (Star Circle)
+            value: "18"
+            gobo: Star Circle
+          - number: 4
+            name: Gobo 3 (Sunburst)
+            value: "26"
+            gobo: Sunburst
+          - number: 5
+            name: Gobo 4 (Broken Ring)
+            value: "34"
+            gobo: Broken Ring
+          - number: 6
+            name: Gobo 5 (Fan Blades)
+            value: "42"
+            gobo: Fan Blades
+          - number: 7
+            name: Gobo 6 (Spiral)
+            value: "50"
+            gobo: Spiral
+          - number: 8
+            name: Gobo 7 (Shatter Shards)
+            value: "58"
+            gobo: Shatter Shards
+      - number: 8
+        name: Static Gobo Rotation
+        value: 0
+      - number: 9
+        name: Static Prism
+        value: 0
+      - number: 10
+        name: Static Focus
+        value: 128
+      - number: 11
+        name: Static Zoom
+        value: 128
+      - number: 12
+        name: Shutter
+        settings:
+          - number: 1
+            name: Open
+            value: "5"
+          - number: 2
+            name: Strobe
+            value: "45"
+      - number: 13
+        name: Master
+        maxdegrees: 255
+      - number: 14
+        name: Static Function
+        value: 0
+      - number: 15
+        name: Static Movement Macro
+        value: 0
+  - id: 72
+    name: ADJ Focus Spot 4Z
+    label: Focus Spot 4Z
+    type: scanner
+    group: 3
+    number: 6
+    universe: 2
+    address: 106
+    channels:
+      - number: 1
+        name: Pan
+        maxdegrees: 255
+      - number: 2
+        name: Static Pan Fine
+        value: 0
+      - number: 3
+        name: Tilt
+        maxdegrees: 255
+      - number: 4
+        name: Static Tilt Fine
+        value: 0
+      - number: 5
+        name: Color
+        settings:
+          - number: 1
+            name: White
+            value: "0"
+          - number: 2
+            name: Red
+            value: "9"
+          - number: 3
+            name: Orange
+            value: "17"
+          - number: 4
+            name: Yellow
+            value: "25"
+          - number: 5
+            name: Green
+            value: "33"
+          - number: 6
+            name: Blue
+            value: "41"
+          - number: 7
+            name: Light Blue
+            value: "49"
+          - number: 8
+            name: Pink
+            value: "57"
+      - number: 6
+        name: Gobo
+        settings:
+          - number: 1
+            name: Open
+            value: "0"
+            gobo: Open
+          - number: 2
+            name: Gobo 1 (Turbine Blades)
+            value: "9"
+            gobo: Gobo 11 (Turbine Blades)
+          - number: 3
+            name: Gobo 2 (Concentric Rings)
+            value: "17"
+            gobo: Gobo 6 (Concentric Rings)
+          - number: 4
+            name: Gobo 3 (Dot Ring)
+            value: "25"
+            gobo: Gobo 5 (Dot Ring)
+          - number: 5
+            name: Gobo 4 (Slash Bars)
+            value: "33"
+            gobo: Gobo 10 (Slash Bars)
+          - number: 6
+            name: Gobo 5 (Shatter Shards)
+            value: "41"
+            gobo: Shatter Shards
+          - number: 7
+            name: Gobo 6 (Wave Ribbons)
+            value: "49"
+            gobo: Wave Ribbons
+          - number: 8
+            name: Gobo 7 (Multi-Dot Cluster)
+            value: "57"
+            gobo: Gobo 12 (Multi-Dot Cluster)
+          - number: 9
+            name: Gobo 8 (Web Maze)
+            value: "65"
+            gobo: Web Maze
+      - number: 7
+        name: Static Gobo Rotation
+        value: 0
+      - number: 8
+        name: Static Prism
+        value: 0
+      - number: 9
+        name: Static Prism Rotation
+        value: 0
+      - number: 10
+        name: Static Focus
+        value: 128
+      - number: 11
+        name: Static Zoom
+        value: 128
+      - number: 12
+        name: Shutter
+        settings:
+          - number: 1
+            name: Open
+            value: "12"
+          - number: 2
+            name: Strobe
+            value: "75"
+      - number: 13
+        name: Master
+        maxdegrees: 255
+      - number: 14
+        name: Static Pan/Tilt Speed
+        value: 0
+      - number: 15
+        name: Static Function
+        value: 0
+      - number: 16
+        name: Static Dimmer Curve
+        value: 0
+  - id: 73
+    name: Briteq BT-Theatre 60FC
+    label: BT-Theatre 60FC
+    type: rgb
+    group: 1
+    number: 4
+    universe: 2
+    address: 122
+    channels:
+      - number: 1
+        name: Red1
+        maxdegrees: 255
+      - number: 2
+        name: Green1
+        maxdegrees: 255
+      - number: 3
+        name: Blue1
+        maxdegrees: 255
+      - number: 4
+        name: Static Amber
+        value: 0
+      - number: 5
+        name: Static Lime
+        value: 0
+  - id: 74
+    name: Briteq Stage Beamer FC
+    label: Stage Beamer FC
+    type: rgb
+    group: 1
+    number: 5
+    universe: 2
+    address: 127
+    channels:
+      - number: 1
+        name: Red1
+        maxdegrees: 255
+      - number: 2
+        name: Green1
+        maxdegrees: 255
+      - number: 3
+        name: Blue1
+        maxdegrees: 255
+      - number: 4
+        name: White1
+        maxdegrees: 255
+  - id: 75
+    name: Briteq BT-Meteor
+    label: BT-Meteor
+    type: scanner
+    group: 3
+    number: 7
+    universe: 2
+    address: 131
+    channels:
+      - number: 1
+        name: Pan
+        maxdegrees: 255
+      - number: 2
+        name: Tilt
+        maxdegrees: 255
+      - number: 3
+        name: Static Pan/Tilt Speed
+        value: 0
+      - number: 4
+        name: Master
+        maxdegrees: 255
+      - number: 5
+        name: Shutter
+        settings:
+          - number: 1
+            name: Open
+            value: "15"
+          - number: 2
+            name: Strobe
+            value: "75"
+      - number: 6
+        name: Red1
+        maxdegrees: 255
+      - number: 7
+        name: Green1
+        maxdegrees: 255
+      - number: 8
+        name: Blue1
+        maxdegrees: 255
+      - number: 9
+        name: White1
+        maxdegrees: 255
+      - number: 10
+        name: Static Color Macro
+        value: 0
+      - number: 11
+        name: Static Auto Show
+        value: 0
+  - id: 76
+    name: JB Systems COB-4Bar
+    label: COB-4Bar
+    type: rgb
+    group: 1
+    number: 6
+    universe: 2
+    address: 142
+    channels:
+      - number: 1
+        name: Red1
+        maxdegrees: 255
+      - number: 2
+        name: Green1
+        maxdegrees: 255
+      - number: 3
+        name: Blue1
+        maxdegrees: 255
+      - number: 4
+        name: Master
+        maxdegrees: 255
+      - number: 5
+        name: Strobe
+        maxdegrees: 255
+  - id: 77
+    name: JB Systems Dynamo 250
+    label: Dynamo 250
+    type: scanner
+    group: 3
+    number: 8
+    universe: 2
+    address: 147
+    channels:
+      - number: 1
+        name: Pan
+        maxdegrees: 255
+      - number: 2
+        name: Tilt
+        maxdegrees: 255
+      - number: 3
+        name: Shutter
+        settings:
+          - number: 1
+            name: Open
+            value: "12"
+          - number: 2
+            name: Strobe
+            value: "100"
+      - number: 4
+        name: Gobo
+        settings:
+          - number: 1
+            name: Open
+            value: "0"
+            gobo: Open
+          - number: 2
+            name: Gobo 1 (Star Circle)
+            value: "24"
+            gobo: Star Circle
+          - number: 3
+            name: Gobo 2 (Triangle Holes)
+            value: "48"
+            gobo: Triangle Holes
+          - number: 4
+            name: Gobo 3 (Broken Ring)
+            value: "72"
+            gobo: Broken Ring
+          - number: 5
+            name: Gobo 4 (Sunburst)
+            value: "96"
+            gobo: Sunburst
+          - number: 6
+            name: Gobo 5 (Fan Blades)
+            value: "120"
+            gobo: Fan Blades
+          - number: 7
+            name: Gobo 6 (Spiral)
+            value: "144"
+            gobo: Spiral
+          - number: 8
+            name: Gobo 7 (Web Maze)
+            value: "168"
+            gobo: Web Maze
+          - number: 9
+            name: Gobo 8 (Cross Bars)
+            value: "192"
+            gobo: Cross Bars
+          - number: 10
+            name: Gobo 9 (Tunnel)
+            value: "216"
+            gobo: Tunnel
+  - id: 78
+    name: JB Systems Lounge Laser DMX
+    label: Lounge Laser
+    type: projector
+    group: 5
+    number: 8
+    universe: 2
+    address: 151
+    channels:
+      - number: 1
+        name: Program
+        settings:
+          - number: 1
+            name: Blackout
+            value: "0"
+          - number: 2
+            name: Auto Show
+            value: "75"
+          - number: 3
+            name: Sound Active
+            value: "150"
+          - number: 4
+            name: Manual Pattern
+            value: "220"
+      - number: 2
+        name: Static Laser Color
+        value: 0
+      - number: 3
+        name: Strobe
+        settings:
+          - number: 1
+            name: Open
+            value: "0"
+          - number: 2
+            name: Slow
+            value: "60"
+          - number: 3
+            name: Medium
+            value: "150"
+          - number: 4
+            name: Fast
+            value: "235"
+      - number: 4
+        name: Rotate
+        settings:
+          - number: 1
+            name: Stop
+            value: "0"
+          - number: 2
+            name: Clockwise
+            value: "65"
+          - number: 3
+            name: Counter-Clockwise
+            value: "190"
+      - number: 5
+        name: ProgramSpeed
+        settings:
+          - number: 1
+            name: Slow
+            value: "40"
+          - number: 2
+            name: Medium
+            value: "128"
+          - number: 3
+            name: Fast
+            value: "220"
+      - number: 6
+        name: Static Horizontal Movement
+        value: 0
+      - number: 7
+        name: Static Vertical Movement
+        value: 0
+      - number: 8
+        name: Static Zoom
+        value: 0
+      - number: 9
+        name: Static Pattern Selection
+        value: 0
+  - id: 79
+    name: Laserworld EL-230RGB MK2
+    label: EL-230RGB
+    type: projector
+    group: 5
+    number: 1
+    universe: 2
+    address: 160
+    channels:
+      - number: 1
+        name: Program
+        settings:
+          - number: 1
+            name: Blackout
+            value: "0"
+          - number: 2
+            name: Auto Mode
+            value: "75"
+          - number: 3
+            name: Sound Mode
+            value: "150"
+          - number: 4
+            name: DMX Pattern
+            value: "220"
+      - number: 2
+        name: Color
+        settings:
+          - number: 1
+            name: Red
+            value: "25"
+          - number: 2
+            name: Green
+            value: "60"
+          - number: 3
+            name: Blue
+            value: "95"
+          - number: 4
+            name: Yellow
+            value: "130"
+          - number: 5
+            name: Cyan
+            value: "165"
+          - number: 6
+            name: Magenta
+            value: "200"
+          - number: 7
+            name: White (RGB)
+            value: "240"
+      - number: 3
+        name: Strobe
+        settings:
+          - number: 1
+            name: Open
+            value: "0"
+          - number: 2
+            name: Slow
+            value: "60"
+          - number: 3
+            name: Medium
+            value: "150"
+          - number: 4
+            name: Fast
+            value: "235"
+      - number: 4
+        name: Rotate
+        settings:
+          - number: 1
+            name: Stop
+            value: "0"
+          - number: 2
+            name: Clockwise
+            value: "65"
+          - number: 3
+            name: Counter-Clockwise
+            value: "190"
+      - number: 5
+        name: ProgramSpeed
+        settings:
+          - number: 1
+            name: Slow
+            value: "40"
+          - number: 2
+            name: Medium
+            value: "128"
+          - number: 3
+            name: Fast
+            value: "220"
+      - number: 6
+        name: Static Pattern Selection
+        value: 0
+      - number: 7
+        name: Static Zoom
+        value: 0
+      - number: 8
+        name: Static Horizontal Position
+        value: 128
+      - number: 9
+        name: Static Vertical Position
+        value: 128
+  - id: 80
+    name: Laserworld DS-1000RGB MK4
+    label: DS-1000RGB
+    type: projector
+    group: 5
+    number: 2
+    universe: 2
+    address: 169
+    channels:
+      - number: 1
+        name: Program
+        settings:
+          - number: 1
+            name: Blackout
+            value: "0"
+          - number: 2
+            name: Auto Show
+            value: "75"
+          - number: 3
+            name: Sound Active
+            value: "150"
+          - number: 4
+            name: DMX Pattern
+            value: "220"
+      - number: 2
+        name: Color
+        settings:
+          - number: 1
+            name: Red
+            value: "25"
+          - number: 2
+            name: Green
+            value: "60"
+          - number: 3
+            name: Blue
+            value: "95"
+          - number: 4
+            name: Yellow
+            value: "130"
+          - number: 5
+            name: Cyan
+            value: "165"
+          - number: 6
+            name: Magenta
+            value: "200"
+          - number: 7
+            name: White (RGB)
+            value: "240"
+      - number: 3
+        name: Strobe
+        settings:
+          - number: 1
+            name: Open
+            value: "0"
+          - number: 2
+            name: Slow
+            value: "60"
+          - number: 3
+            name: Medium
+            value: "150"
+          - number: 4
+            name: Fast
+            value: "235"
+      - number: 4
+        name: Rotate
+        settings:
+          - number: 1
+            name: Stop
+            value: "0"
+          - number: 2
+            name: Clockwise
+            value: "65"
+          - number: 3
+            name: Counter-Clockwise
+            value: "190"
+      - number: 5
+        name: ProgramSpeed
+        settings:
+          - number: 1
+            name: Slow
+            value: "40"
+          - number: 2
+            name: Medium
+            value: "128"
+          - number: 3
+            name: Fast
+            value: "220"
+      - number: 6
+        name: Static Pattern Selection
+        value: 0
+      - number: 7
+        name: Static Zoom
+        value: 0
+      - number: 8
+        name: Static X-Axis Rolling
+        value: 0
+      - number: 9
+        name: Static Y-Axis Rolling
+        value: 0
+      - number: 10
+        name: Static Horizontal Position
+        value: 128
+      - number: 11
+        name: Static Vertical Position
+        value: 128
+      - number: 12
+        name: Static Scan Speed
+        value: 128
+  - id: 81
+    name: Ayrton MagicBlade R
+    label: MagicBlade R
+    type: scanner
+    group: 3
+    number: 1
+    universe: 2
+    address: 181
+    channels:
+      - number: 1
+        name: Pan
+        maxdegrees: 255
+      - number: 2
+        name: Tilt
+        maxdegrees: 255
+      - number: 3
+        name: Static Pan/Tilt Speed
+        value: 0
+      - number: 4
+        name: Static Pan Continuous Rotation
+        value: 0
+      - number: 5
+        name: Static Tilt Continuous Rotation
+        value: 0
+      - number: 6
+        name: Red1
+        maxdegrees: 255
+      - number: 7
+        name: Green1
+        maxdegrees: 255
+      - number: 8
+        name: Blue1
+        maxdegrees: 255
+      - number: 9
+        name: White1
+        maxdegrees: 255
+      - number: 10
+        name: Static Color Macro
+        value: 0
+      - number: 11
+        name: Shutter
+        settings:
+          - number: 1
+            name: Open
+            value: "15"
+          - number: 2
+            name: Strobe
+            value: "65"
+      - number: 12
+        name: Master
+        maxdegrees: 255
+      - number: 13
+        name: Static Chase Pattern
+        value: 0
+      - number: 14
+        name: Static Chase Speed
+        value: 0
+      - number: 15
+        name: Static Chase Fade
+        value: 0
+      - number: 16
+        name: Static Color Dimmer
+        value: 255
+      - number: 17
+        name: Static CTC
+        value: 0
+      - number: 18
+        name: Static Global Reset
+        value: 0
+  - id: 82
+    name: Ayrton Mistral
+    label: Mistral
+    type: scanner
+    group: 3
+    number: 2
+    universe: 2
+    address: 199
+    channels:
+      - number: 1
+        name: Pan
+        maxdegrees: 255
+      - number: 2
+        name: Static Pan Fine
+        value: 0
+      - number: 3
+        name: Tilt
+        maxdegrees: 255
+      - number: 4
+        name: Static Tilt Fine
+        value: 0
+      - number: 5
+        name: Static Pan/Tilt Speed
+        value: 0
+      - number: 6
+        name: Shutter
+        settings:
+          - number: 1
+            name: Open
+            value: "15"
+          - number: 2
+            name: Strobe
+            value: "65"
+      - number: 7
+        name: Master
+        maxdegrees: 255
+      - number: 8
+        name: Static Zoom
+        value: 128
+      - number: 9
+        name: Static Focus
+        value: 128
+      - number: 10
+        name: Color
+        settings:
+          - number: 1
+            name: White
+            value: "0"
+          - number: 2
+            name: Red
+            value: "10"
+          - number: 3
+            name: Orange
+            value: "18"
+          - number: 4
+            name: Yellow
+            value: "26"
+          - number: 5
+            name: Green
+            value: "34"
+          - number: 6
+            name: Cyan
+            value: "42"
+          - number: 7
+            name: Blue
+            value: "50"
+          - number: 8
+            name: Magenta
+            value: "58"
+      - number: 11
+        name: Static Cyan
+        value: 0
+      - number: 12
+        name: Static Magenta
+        value: 0
+      - number: 13
+        name: Static Yellow
+        value: 0
+      - number: 14
+        name: Static CTO
+        value: 0
+      - number: 15
+        name: Gobo
+        settings:
+          - number: 1
+            name: Open
+            value: "0"
+            gobo: Open
+          - number: 2
+            name: Gobo 1 (Turbine Blades)
+            value: "10"
+            gobo: Gobo 11 (Turbine Blades)
+          - number: 3
+            name: Gobo 2 (Concentric Rings)
+            value: "18"
+            gobo: Gobo 6 (Concentric Rings)
+          - number: 4
+            name: Gobo 3 (Dot Ring)
+            value: "26"
+            gobo: Gobo 5 (Dot Ring)
+          - number: 5
+            name: Gobo 4 (Slash Bars)
+            value: "34"
+            gobo: Gobo 10 (Slash Bars)
+          - number: 6
+            name: Gobo 5 (Shatter Shards)
+            value: "42"
+            gobo: Shatter Shards
+          - number: 7
+            name: Gobo 6 (Wave Ribbons)
+            value: "50"
+            gobo: Wave Ribbons
+          - number: 8
+            name: Gobo 7 (Multi-Dot Cluster)
+            value: "58"
+            gobo: Gobo 12 (Multi-Dot Cluster)
+      - number: 16
+        name: Static Gobo Rotation
+        value: 0
+      - number: 17
+        name: Static Fixed Gobo Wheel
+        value: 0
+      - number: 18
+        name: Static Animation Wheel
+        value: 0
+      - number: 19
+        name: Static Animation Rotation
+        value: 0
+      - number: 20
+        name: Static Iris
+        value: 0
+      - number: 21
+        name: Static Prism
+        value: 0
+      - number: 22
+        name: Static Prism Rotation
+        value: 0
+      - number: 23
+        name: Static Frost
+        value: 0
+      - number: 24
+        name: Static Prism 2
+        value: 0
+      - number: 25
+        name: Static Frost 2
+        value: 0
+      - number: 26
+        name: Static Control
+        value: 0
+  - id: 83
+    name: GLP impression X4 Bar 20
+    label: X4 Bar 20
+    type: rgb
+    group: 1
+    number: 7
+    universe: 2
+    address: 225
+    channels:
+      - number: 1
+        name: Static Reserved 1
+        value: 0
+      - number: 2
+        name: Static Reserved 2
+        value: 0
+      - number: 3
+        name: Static Tilt
+        value: 128
+      - number: 4
+        name: Static Reserved 4
+        value: 0
+      - number: 5
+        name: Static Set 1 Color
+        value: 0
+      - number: 6
+        name: Red1
+        maxdegrees: 255
+      - number: 7
+        name: Green1
+        maxdegrees: 255
+      - number: 8
+        name: Blue1
+        maxdegrees: 255
+      - number: 9
+        name: White1
+        maxdegrees: 255
+      - number: 10
+        name: Strobe
+        maxdegrees: 255
+      - number: 11
+        name: Master
+        maxdegrees: 255
+      - number: 12
+        name: Static CTO
+        value: 0
+      - number: 13
+        name: Static Special
+        value: 0
+      - number: 14
+        name: Static Crossfade
+        value: 0
+      - number: 15
+        name: Static Pattern Movement
+        value: 0
+      - number: 16
+        name: Static Zoom
+        value: 128
+      - number: 17
+        name: Static Set 1 Pattern
+        value: 0
+      - number: 18
+        name: Static Pixel Select 1-8
+        value: 0
+      - number: 19
+        name: Static Pixel Select 9-16
+        value: 0
+      - number: 20
+        name: Static Pixel Select 17-20
+        value: 0
+  - id: 84
+    name: GLP impression X4 S
+    label: X4 S Wash
+    type: scanner
+    group: 3
+    number: 3
+    universe: 2
+    address: 245
+    channels:
+      - number: 1
+        name: Pan
+        maxdegrees: 255
+      - number: 2
+        name: Static Pan Fine
+        value: 0
+      - number: 3
+        name: Tilt
+        maxdegrees: 255
+      - number: 4
+        name: Static Tilt Fine
+        value: 0
+      - number: 5
+        name: Static Color Preset
+        value: 0
+      - number: 6
+        name: Red1
+        maxdegrees: 255
+      - number: 7
+        name: Green1
+        maxdegrees: 255
+      - number: 8
+        name: Blue1
+        maxdegrees: 255
+      - number: 9
+        name: White1
+        maxdegrees: 255
+      - number: 10
+        name: Shutter
+        settings:
+          - number: 1
+            name: Open
+            value: "255"
+          - number: 2
+            name: Strobe
+            value: "50"
+      - number: 11
+        name: Master
+        maxdegrees: 255
+      - number: 12
+        name: Static CTO
+        value: 0
+      - number: 13
+        name: Static Special
+        value: 0
+      - number: 14
+        name: Static Zoom
+        value: 128
+  - id: 85
+    name: Chauvet Maverick MK2 Spot
+    label: Maverick MK2
+    type: scanner
+    group: 3
+    number: 4
+    universe: 2
+    address: 259
+    channels:
+      - number: 1
+        name: Pan
+        maxdegrees: 255
+      - number: 2
+        name: Static Pan Fine
+        value: 0
+      - number: 3
+        name: Tilt
+        maxdegrees: 255
+      - number: 4
+        name: Static Tilt Fine
+        value: 0
+      - number: 5
+        name: Static Pan/Tilt Speed
+        value: 0
+      - number: 6
+        name: Master
+        maxdegrees: 255
+      - number: 7
+        name: Shutter
+        settings:
+          - number: 1
+            name: Open
+            value: "20"
+          - number: 2
+            name: Strobe
+            value: "45"
+      - number: 8
+        name: Static Cyan
+        value: 0
+      - number: 9
+        name: Static Magenta
+        value: 0
+      - number: 10
+        name: Static Yellow
+        value: 0
+      - number: 11
+        name: Static CTO
+        value: 0
+      - number: 12
+        name: Color
+        settings:
+          - number: 1
+            name: White
+            value: "0"
+          - number: 2
+            name: Dark Red
+            value: "7"
+          - number: 3
+            name: Orange
+            value: "14"
+          - number: 4
+            name: Yellow
+            value: "21"
+          - number: 5
+            name: Green
+            value: "28"
+          - number: 6
+            name: Aquamarine
+            value: "35"
+          - number: 7
+            name: Blue
+            value: "42"
+          - number: 8
+            name: Pink
+            value: "49"
+      - number: 13
+        name: Gobo
+        settings:
+          - number: 1
+            name: Open
+            value: "0"
+            gobo: Open
+          - number: 2
+            name: Gobo 1 (Turbine Blades)
+            value: "8"
+            gobo: Gobo 11 (Turbine Blades)
+          - number: 3
+            name: Gobo 2 (Concentric Rings)
+            value: "16"
+            gobo: Gobo 6 (Concentric Rings)
+          - number: 4
+            name: Gobo 3 (Dot Ring)
+            value: "24"
+            gobo: Gobo 5 (Dot Ring)
+          - number: 5
+            name: Gobo 4 (Slash Bars)
+            value: "32"
+            gobo: Gobo 10 (Slash Bars)
+          - number: 6
+            name: Gobo 5 (Shatter Shards)
+            value: "40"
+            gobo: Shatter Shards
+          - number: 7
+            name: Gobo 6 (Wave Ribbons)
+            value: "48"
+            gobo: Wave Ribbons
+          - number: 8
+            name: Gobo 7 (Multi-Dot Cluster)
+            value: "56"
+            gobo: Gobo 12 (Multi-Dot Cluster)
+      - number: 14
+        name: Static Gobo Rotation
+        value: 0
+      - number: 15
+        name: Static Gobo Wheel 2
+        value: 0
+      - number: 16
+        name: Static Focus
+        value: 128
+      - number: 17
+        name: Static Focus Auto
+        value: 0
+      - number: 18
+        name: Static Zoom
+        value: 128
+      - number: 19
+        name: Static Prism
+        value: 0
+      - number: 20
+        name: Static Prism Rotation
+        value: 0
+      - number: 21
+        name: Static Iris
+        value: 0
+      - number: 22
+        name: Static Frost
+        value: 0
+      - number: 23
+        name: Static Virtual Strobe
+        value: 0
+      - number: 24
+        name: Static Control
+        value: 0
+  - id: 86
+    name: Chauvet Maverick Force S Spot
+    label: Force S Spot
+    type: scanner
+    group: 3
+    number: 5
+    universe: 2
+    address: 283
+    channels:
+      - number: 1
+        name: Pan
+        maxdegrees: 255
+      - number: 2
+        name: Static Pan Fine
+        value: 0
+      - number: 3
+        name: Tilt
+        maxdegrees: 255
+      - number: 4
+        name: Static Tilt Fine
+        value: 0
+      - number: 5
+        name: Static Pan/Tilt Speed
+        value: 0
+      - number: 6
+        name: Master
+        maxdegrees: 255
+      - number: 7
+        name: Shutter
+        settings:
+          - number: 1
+            name: Open
+            value: "20"
+          - number: 2
+            name: Strobe
+            value: "45"
+      - number: 8
+        name: Static Cyan
+        value: 0
+      - number: 9
+        name: Static Magenta
+        value: 0
+      - number: 10
+        name: Static Yellow
+        value: 0
+      - number: 11
+        name: Static CTO
+        value: 0
+      - number: 12
+        name: Color
+        settings:
+          - number: 1
+            name: White
+            value: "0"
+          - number: 2
+            name: Red
+            value: "7"
+          - number: 3
+            name: Orange
+            value: "14"
+          - number: 4
+            name: Yellow
+            value: "21"
+          - number: 5
+            name: Green
+            value: "28"
+          - number: 6
+            name: Cyan
+            value: "35"
+          - number: 7
+            name: Blue
+            value: "42"
+          - number: 8
+            name: Magenta
+            value: "49"
+      - number: 13
+        name: Gobo
+        settings:
+          - number: 1
+            name: Open
+            value: "0"
+            gobo: Open
+          - number: 2
+            name: Gobo 1 (Turbine Blades)
+            value: "8"
+            gobo: Gobo 11 (Turbine Blades)
+          - number: 3
+            name: Gobo 2 (Concentric Rings)
+            value: "16"
+            gobo: Gobo 6 (Concentric Rings)
+          - number: 4
+            name: Gobo 3 (Dot Ring)
+            value: "24"
+            gobo: Gobo 5 (Dot Ring)
+          - number: 5
+            name: Gobo 4 (Slash Bars)
+            value: "32"
+            gobo: Gobo 10 (Slash Bars)
+          - number: 6
+            name: Gobo 5 (Shatter Shards)
+            value: "40"
+            gobo: Shatter Shards
+          - number: 7
+            name: Gobo 6 (Wave Ribbons)
+            value: "48"
+            gobo: Wave Ribbons
+          - number: 8
+            name: Gobo 7 (Multi-Dot Cluster)
+            value: "56"
+            gobo: Gobo 12 (Multi-Dot Cluster)
+      - number: 14
+        name: Static Gobo Rotation
+        value: 0
+      - number: 15
+        name: Static Gobo Wheel 2
+        value: 0
+      - number: 16
+        name: Static Focus
+        value: 128
+      - number: 17
+        name: Static Zoom
+        value: 128
+      - number: 18
+        name: Static Prism
+        value: 0
+      - number: 19
+        name: Static Prism Rotation
+        value: 0
+      - number: 20
+        name: Static Iris
+        value: 0
+      - number: 21
+        name: Static Frost
+        value: 0
+      - number: 22
+        name: Static Control
+        value: 0
+  - id: 87
+    name: ADJ Stinger Star
+    label: Stinger Star
+    type: projector
+    group: 5
+    number: 3
+    universe: 2
+    address: 305
+    channels:
+      - number: 1
+        name: Program
+        settings:
+          - number: 1
+            name: Blackout
+            value: "0"
+          - number: 2
+            name: Show 1
+            value: "35"
+          - number: 3
+            name: Show 2
+            value: "75"
+          - number: 4
+            name: Show 3
+            value: "115"
+          - number: 5
+            name: Auto Show
+            value: "175"
+          - number: 6
+            name: Sound Active
+            value: "235"
+      - number: 2
+        name: Color
+        settings:
+          - number: 1
+            name: Red
+            value: "20"
+          - number: 2
+            name: Green
+            value: "45"
+          - number: 3
+            name: Blue
+            value: "70"
+          - number: 4
+            name: White
+            value: "95"
+          - number: 5
+            name: Amber
+            value: "120"
+          - number: 6
+            name: Pink
+            value: "145"
+          - number: 7
+            name: All Colors
+            value: "220"
+      - number: 3
+        name: Strobe
+        settings:
+          - number: 1
+            name: Open
+            value: "0"
+          - number: 2
+            name: Slow
+            value: "60"
+          - number: 3
+            name: Medium
+            value: "150"
+          - number: 4
+            name: Fast
+            value: "235"
+      - number: 4
+        name: Rotate
+        settings:
+          - number: 1
+            name: Stop
+            value: "0"
+          - number: 2
+            name: Clockwise
+            value: "65"
+          - number: 3
+            name: Counter-Clockwise
+            value: "190"
+      - number: 5
+        name: ProgramSpeed
+        settings:
+          - number: 1
+            name: Slow
+            value: "40"
+          - number: 2
+            name: Medium
+            value: "128"
+          - number: 3
+            name: Fast
+            value: "220"
+      - number: 6
+        name: Static Laser
+        value: 0
+      - number: 7
+        name: Static Laser Strobe
+        value: 0
+      - number: 8
+        name: Static Laser Rotation
+        value: 0
+      - number: 9
+        name: Static UV
+        value: 0
+      - number: 10
+        name: Static Dimmer Curve
+        value: 0
+  - id: 88
+    name: ADJ Dekker LED
+    label: Dekker LED
+    type: projector
+    group: 5
+    number: 4
+    universe: 2
+    address: 315
+    channels:
+      - number: 1
+        name: Color
+        settings:
+          - number: 1
+            name: Blackout
+            value: "0"
+          - number: 2
+            name: Red
+            value: "20"
+          - number: 3
+            name: Green
+            value: "45"
+          - number: 4
+            name: Blue
+            value: "70"
+          - number: 5
+            name: White
+            value: "95"
+          - number: 6
+            name: Red + Green
+            value: "120"
+          - number: 7
+            name: Green + Blue
+            value: "145"
+          - number: 8
+            name: Blue + White
+            value: "170"
+          - number: 9
+            name: RGBW All
+            value: "220"
+      - number: 2
+        name: Rotate
+        settings:
+          - number: 1
+            name: Stop
+            value: "0"
+          - number: 2
+            name: Clockwise
+            value: "65"
+          - number: 3
+            name: Counter-Clockwise
+            value: "190"
+  - id: 89
+    name: ADJ Royal 3D II
+    label: Royal 3D II
+    type: projector
+    group: 5
+    number: 5
+    universe: 2
+    address: 317
+    channels:
+      - number: 1
+        name: Program
+        settings:
+          - number: 1
+            name: Blackout
+            value: "0"
+          - number: 2
+            name: Pattern 1
+            value: "45"
+          - number: 3
+            name: Pattern 2
+            value: "105"
+          - number: 4
+            name: Auto Show
+            value: "175"
+          - number: 5
+            name: Sound Active
+            value: "235"
+      - number: 2
+        name: Static Violet Laser
+        value: 0
+      - number: 3
+        name: Static Green Laser
+        value: 0
+      - number: 4
+        name: Rotate
+        settings:
+          - number: 1
+            name: Stop
+            value: "0"
+          - number: 2
+            name: Clockwise
+            value: "65"
+          - number: 3
+            name: Counter-Clockwise
+            value: "190"
+      - number: 5
+        name: Static Rotation 2
+        value: 0
+  - id: 90
+    name: GLP impression X4
+    label: impression X4
+    type: scanner
+    group: 3
+    number: 6
+    universe: 2
+    address: 322
+    channels:
+      - number: 1
+        name: Pan
+        maxdegrees: 255
+      - number: 2
+        name: Static Pan Fine
+        value: 0
+      - number: 3
+        name: Tilt
+        maxdegrees: 255
+      - number: 4
+        name: Static Tilt Fine
+        value: 0
+      - number: 5
+        name: Static Color Preset
+        value: 0
+      - number: 6
+        name: Red1
+        maxdegrees: 255
+      - number: 7
+        name: Green1
+        maxdegrees: 255
+      - number: 8
+        name: Blue1
+        maxdegrees: 255
+      - number: 9
+        name: White1
+        maxdegrees: 255
+      - number: 10
+        name: Shutter
+        settings:
+          - number: 1
+            name: Open
+            value: "255"
+          - number: 2
+            name: Strobe
+            value: "50"
+      - number: 11
+        name: Master
+        maxdegrees: 255
+      - number: 12
+        name: Static CTO
+        value: 0
+      - number: 13
+        name: Static Special
+        value: 0
+      - number: 14
+        name: Static Zoom
+        value: 128
+  - id: 91
+    name: Chauvet Kinta FX
+    label: Kinta FX
+    type: projector
+    group: 5
+    number: 6
+    universe: 2
+    address: 336
+    channels:
+      - number: 1
+        name: Program
+        settings:
+          - number: 1
+            name: Blackout
+            value: "0"
+          - number: 2
+            name: Derby Only
+            value: "15"
+          - number: 3
+            name: Laser Only
+            value: "35"
+          - number: 4
+            name: Strobe Only
+            value: "55"
+          - number: 5
+            name: Derby + Strobe
+            value: "75"
+          - number: 6
+            name: Derby + Laser
+            value: "95"
+          - number: 7
+            name: Laser + Strobe
+            value: "115"
+          - number: 8
+            name: All Effects
+            value: "135"
+          - number: 9
+            name: Auto Show
+            value: "175"
+          - number: 10
+            name: Sound Active
+            value: "225"
+      - number: 2
+        name: Color
+        settings:
+          - number: 1
+            name: Blackout
+            value: "0"
+          - number: 2
+            name: Red
+            value: "15"
+          - number: 3
+            name: Green
+            value: "30"
+          - number: 4
+            name: Blue
+            value: "45"
+          - number: 5
+            name: White
+            value: "60"
+          - number: 6
+            name: RGBW All
+            value: "180"
+          - number: 7
+            name: Auto Color
+            value: "225"
+      - number: 3
+        name: ProgramSpeed
+        settings:
+          - number: 1
+            name: Slow
+            value: "40"
+          - number: 2
+            name: Medium
+            value: "128"
+          - number: 3
+            name: Fast
+            value: "220"
+      - number: 4
+        name: Strobe
+        settings:
+          - number: 1
+            name: Open
+            value: "0"
+          - number: 2
+            name: Slow
+            value: "60"
+          - number: 3
+            name: Medium
+            value: "150"
+          - number: 4
+            name: Fast
+            value: "235"
+      - number: 5
+        name: Rotate
+        settings:
+          - number: 1
+            name: Stop
+            value: "0"
+          - number: 2
+            name: Clockwise
+            value: "65"
+          - number: 3
+            name: Counter-Clockwise
+            value: "190"
+      - number: 6
+        name: Static Laser
+        value: 0
+      - number: 7
+        name: Static Laser Strobe
+        value: 0
+      - number: 8
+        name: Static Laser Motor
+        value: 0
+      - number: 9
+        name: Static Strobe White
+        value: 0
+  - id: 92
+    name: Chauvet Mini Kinta IRC
+    label: Mini Kinta
+    type: projector
+    group: 5
+    number: 7
+    universe: 2
+    address: 345
+    channels:
+      - number: 1
+        name: Color
+        settings:
+          - number: 1
+            name: Blackout
+            value: "0"
+          - number: 2
+            name: Red
+            value: "15"
+          - number: 3
+            name: Green
+            value: "30"
+          - number: 4
+            name: Blue
+            value: "45"
+          - number: 5
+            name: White
+            value: "60"
+          - number: 6
+            name: RGBW All
+            value: "180"
+          - number: 7
+            name: Auto Color
+            value: "225"
+      - number: 2
+        name: Strobe
+        settings:
+          - number: 1
+            name: Open
+            value: "0"
+          - number: 2
+            name: Slow
+            value: "60"
+          - number: 3
+            name: Medium
+            value: "150"
+          - number: 4
+            name: Fast
+            value: "235"
+      - number: 3
+        name: Rotate
+        settings:
+          - number: 1
+            name: Stop
+            value: "0"
+          - number: 2
+            name: Clockwise
+            value: "65"
+          - number: 3
+            name: Counter-Clockwise
+            value: "190"
+      - number: 4
+        name: Program
+        settings:
+          - number: 1
+            name: Manual
+            value: "0"
+          - number: 2
+            name: Auto Show
+            value: "100"
+          - number: 3
+            name: Sound Active
+            value: "210"
+  - id: 93
+    name: Chauvet Scorpion Dual
+    label: Scorpion Dual
+    type: projector
+    group: 5
+    number: 8
+    universe: 2
+    address: 349
+    channels:
+      - number: 1
+        name: Program
+        settings:
+          - number: 1
+            name: Blackout
+            value: "0"
+          - number: 2
+            name: Auto Show
+            value: "75"
+          - number: 3
+            name: Sound Active
+            value: "150"
+          - number: 4
+            name: DMX Pattern
+            value: "220"
+      - number: 2
+        name: Static Laser Color
+        value: 0
+      - number: 3
+        name: Strobe
+        settings:
+          - number: 1
+            name: Open
+            value: "0"
+          - number: 2
+            name: Slow
+            value: "60"
+          - number: 3
+            name: Medium
+            value: "150"
+          - number: 4
+            name: Fast
+            value: "235"
+      - number: 4
+        name: Static Pattern Selection
+        value: 0
+      - number: 5
+        name: Static Zoom
+        value: 0
+      - number: 6
+        name: Static Y-Axis Rolling
+        value: 0
+      - number: 7
+        name: Static X-Axis Rolling
+        value: 0
+      - number: 8
+        name: Rotate
+        settings:
+          - number: 1
+            name: Stop
+            value: "0"
+          - number: 2
+            name: Clockwise
+            value: "65"
+          - number: 3
+            name: Counter-Clockwise
+            value: "190"
+      - number: 9
+        name: Static Pan Position
+        value: 128
+      - number: 10
+        name: Static Tilt Position
+        value: 128
+  - id: 94
+    name: Chauvet Wash FX Hex
+    label: Wash FX Hex
+    type: rgb
+    group: 1
+    number: 8
+    universe: 2
+    address: 359
+    channels:
+      - number: 1
+        name: Red1
+        maxdegrees: 255
+      - number: 2
+        name: Green1
+        maxdegrees: 255
+      - number: 3
+        name: Blue1
+        maxdegrees: 255
+      - number: 4
+        name: Static Amber
+        value: 0
+      - number: 5
+        name: White1
+        maxdegrees: 255
+      - number: 6
+        name: Static UV
+        value: 0
+  - id: 95
+    name: ADJ Quad Phase HP
+    label: Quad Phase HP
+    type: projector
+    group: 5
+    number: 1
+    universe: 2
+    address: 365
+    channels:
+      - number: 1
+        name: Color
+        settings:
+          - number: 1
+            name: Blackout
+            value: "0"
+          - number: 2
+            name: Red
+            value: "20"
+          - number: 3
+            name: Green
+            value: "40"
+          - number: 4
+            name: Blue
+            value: "60"
+          - number: 5
+            name: White
+            value: "80"
+          - number: 6
+            name: Red + Green
+            value: "100"
+          - number: 7
+            name: Green + Blue
+            value: "120"
+          - number: 8
+            name: Blue + White
+            value: "140"
+          - number: 9
+            name: RGBW All
+            value: "220"
+      - number: 2
+        name: Rotate
+        settings:
+          - number: 1
+            name: Stop
+            value: "0"
+          - number: 2
+            name: Clockwise
+            value: "65"
+          - number: 3
+            name: Counter-Clockwise
+            value: "190"
+      - number: 3
+        name: Strobe
+        settings:
+          - number: 1
+            name: Open
+            value: "0"
+          - number: 2
+            name: Slow
+            value: "60"
+          - number: 3
+            name: Medium
+            value: "150"
+          - number: 4
+            name: Fast
+            value: "235"
+      - number: 4
+        name: Master
+        maxdegrees: 255
+  - id: 96
+    name: ADJ Galaxian 3D
+    label: Galaxian 3D
+    type: projector
+    group: 5
+    number: 2
+    universe: 2
+    address: 369
+    channels:
+      - number: 1
+        name: Program
+        settings:
+          - number: 1
+            name: Blackout
+            value: "0"
+          - number: 2
+            name: Auto Show
+            value: "75"
+          - number: 3
+            name: Sound Active
+            value: "150"
+          - number: 4
+            name: Manual Laser
+            value: "220"
+      - number: 2
+        name: Static Red Laser
+        value: 0
+      - number: 3
+        name: Static Green Laser
+        value: 0
+      - number: 4
+        name: Rotate
+        settings:
+          - number: 1
+            name: Stop
+            value: "0"
+          - number: 2
+            name: Clockwise
+            value: "65"
+          - number: 3
+            name: Counter-Clockwise
+            value: "190"
+      - number: 5
+        name: Static Rotation 2
+        value: 0
+  - id: 97
+    name: Chauvet Scorpion Bar RG
+    label: Scorpion Bar
+    type: projector
+    group: 5
+    number: 3
+    universe: 2
+    address: 374
+    channels:
+      - number: 1
+        name: Program
+        settings:
+          - number: 1
+            name: Blackout
+            value: "0"
+          - number: 2
+            name: Auto Fast
+            value: "45"
+          - number: 3
+            name: Auto Slow
+            value: "95"
+          - number: 4
+            name: Sound Fast
+            value: "145"
+          - number: 5
+            name: Sound Slow
+            value: "195"
+          - number: 6
+            name: Random
+            value: "240"
+      - number: 2
+        name: Color
+        settings:
+          - number: 1
+            name: Red
+            value: "30"
+          - number: 2
+            name: Green
+            value: "95"
+          - number: 3
+            name: Yellow (R+G)
+            value: "160"
+          - number: 4
+            name: Auto Color
+            value: "225"
+      - number: 3
+        name: Strobe
+        settings:
+          - number: 1
+            name: Open
+            value: "0"
+          - number: 2
+            name: Slow
+            value: "60"
+          - number: 3
+            name: Medium
+            value: "150"
+          - number: 4
+            name: Fast
+            value: "235"
+      - number: 4
+        name: Rotate
+        settings:
+          - number: 1
+            name: Stop
+            value: "0"
+          - number: 2
+            name: Clockwise
+            value: "65"
+          - number: 3
+            name: Counter-Clockwise
+            value: "190"
+      - number: 5
+        name: ProgramSpeed
+        settings:
+          - number: 1
+            name: Slow
+            value: "40"
+          - number: 2
+            name: Medium
+            value: "128"
+          - number: 3
+            name: Fast
+            value: "220"
+      - number: 6
+        name: Static Laser 2 Motor
+        value: 0
+      - number: 7
+        name: Static Pattern Selection
+        value: 0
+      - number: 8
+        name: Static X-Axis Position
+        value: 128
+      - number: 9
+        name: Static Y-Axis Position
+        value: 128
+  - id: 98
+    name: ADJ Ultra Bar 12
+    label: Ultra Bar 12
+    type: rgb
+    group: 1
+    number: 1
+    universe: 2
+    address: 383
+    channels:
+      - number: 1
+        name: Red1
+        maxdegrees: 255
+      - number: 2
+        name: Green1
+        maxdegrees: 255
+      - number: 3
+        name: Blue1
+        maxdegrees: 255
+  - id: 99
+    name: BeamZ Fuze75S
+    label: Fuze75S
+    type: scanner
+    group: 3
+    number: 7
+    universe: 2
+    address: 386
+    channels:
+      - number: 1
+        name: Pan
+        maxdegrees: 255
+      - number: 2
+        name: Static Pan Fine
+        value: 0
+      - number: 3
+        name: Tilt
+        maxdegrees: 255
+      - number: 4
+        name: Static Tilt Fine
+        value: 0
+      - number: 5
+        name: Static Pan/Tilt Speed
+        value: 0
+      - number: 6
+        name: Master
+        maxdegrees: 255
+      - number: 7
+        name: Shutter
+        settings:
+          - number: 1
+            name: Open
+            value: "12"
+          - number: 2
+            name: Strobe
+            value: "75"
+      - number: 8
+        name: Color
+        settings:
+          - number: 1
+            name: White
+            value: "0"
+          - number: 2
+            name: Red
+            value: "12"
+          - number: 3
+            name: Orange
+            value: "24"
+          - number: 4
+            name: Yellow
+            value: "36"
+          - number: 5
+            name: Green
+            value: "48"
+          - number: 6
+            name: Blue
+            value: "60"
+          - number: 7
+            name: Light Blue
+            value: "72"
+          - number: 8
+            name: Pink
+            value: "84"
+      - number: 9
+        name: Gobo
+        settings:
+          - number: 1
+            name: Open
+            value: "0"
+            gobo: Open
+          - number: 2
+            name: Gobo 1 (Star Circle)
+            value: "12"
+            gobo: Star Circle
+          - number: 3
+            name: Gobo 2 (Triangle Holes)
+            value: "24"
+            gobo: Triangle Holes
+          - number: 4
+            name: Gobo 3 (Broken Ring)
+            value: "36"
+            gobo: Broken Ring
+          - number: 5
+            name: Gobo 4 (Sunburst)
+            value: "48"
+            gobo: Sunburst
+          - number: 6
+            name: Gobo 5 (Fan Blades)
+            value: "60"
+            gobo: Fan Blades
+          - number: 7
+            name: Gobo 6 (Spiral)
+            value: "72"
+            gobo: Spiral
+          - number: 8
+            name: Gobo 7 (Web Maze)
+            value: "84"
+            gobo: Web Maze
+      - number: 10
+        name: Static Gobo Rotation
+        value: 0
+      - number: 11
+        name: Static Prism
+        value: 0
+  - id: 100
+    name: BeamZ Pandora 1200 TTL
+    label: Pandora 1200
+    type: projector
+    group: 5
+    number: 4
+    universe: 2
+    address: 397
+    channels:
+      - number: 1
+        name: Program
+        settings:
+          - number: 1
+            name: Blackout
+            value: "0"
+          - number: 2
+            name: Auto Show
+            value: "75"
+          - number: 3
+            name: Sound Active
+            value: "150"
+          - number: 4
+            name: DMX Pattern
+            value: "220"
+      - number: 2
+        name: Static Pattern Group
+        value: 0
+      - number: 3
+        name: Static Pattern Selection
+        value: 0
+      - number: 4
+        name: Static Zoom
+        value: 0
+      - number: 5
+        name: Static X-Axis Rolling
+        value: 0
+      - number: 6
+        name: Static Y-Axis Rolling
+        value: 0
+      - number: 7
+        name: Rotate
+        settings:
+          - number: 1
+            name: Stop
+            value: "0"
+          - number: 2
+            name: Clockwise
+            value: "65"
+          - number: 3
+            name: Counter-Clockwise
+            value: "190"
+      - number: 8
+        name: Static Horizontal Position
+        value: 128
+      - number: 9
+        name: Static Vertical Position
+        value: 128
+      - number: 10
+        name: Static Laser Color
+        value: 0
+      - number: 11
+        name: Strobe
+        settings:
+          - number: 1
+            name: Open
+            value: "0"
+          - number: 2
+            name: Slow
+            value: "60"
+          - number: 3
+            name: Medium
+            value: "150"
+          - number: 4
+            name: Fast
+            value: "235"
+      - number: 12
+        name: ProgramSpeed
+        settings:
+          - number: 1
+            name: Slow
+            value: "40"
+          - number: 2
+            name: Medium
+            value: "128"
+          - number: 3
+            name: Fast
+            value: "220"

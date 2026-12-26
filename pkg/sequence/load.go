@@ -21,7 +21,7 @@ import (
 	"errors"
 	"os"
 
-	"github.com/go-yaml/yaml"
+	"go.yaml.in/yaml/v3"
 )
 
 // LoadSequences loads sequence configuration information.

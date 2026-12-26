@@ -107,6 +107,11 @@ type scanner struct {
 // which is the starting point for all scanner sequence steps.
 func GenerateScannerPattern(Coordinates []Coordinate, NumberFixtures int, requestedShift int, chase bool, scannerState []common.FixtureState) common.Pattern {
 
+	const maxScannerSlots = 8
+	if NumberFixtures > maxScannerSlots {
+		NumberFixtures = maxScannerSlots
+	}
+
 	NumberCoordinates := len(Coordinates)
 	if NumberCoordinates == 0 {
 		return common.Pattern{}

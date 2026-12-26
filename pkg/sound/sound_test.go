@@ -23,7 +23,6 @@ import (
 	"time"
 
 	"github.com/dhowlett99/dmxlights/pkg/common"
-	"github.com/gordonklaus/portaudio"
 )
 
 func Test_findLargest(t *testing.T) {
@@ -73,11 +72,9 @@ func TestSoundConfig_EnableSoundTrigger(t *testing.T) {
 	type fields struct {
 		deviceName      string
 		availableInputs []string
-		stream          *portaudio.Stream
 		SoundTriggers   []*common.Trigger
 		gainSelected    int
 		gainCounters    []int
-		inputChannels   []*portaudio.HostApiInfo
 		stopChannel     chan bool
 	}
 	type args struct {
@@ -182,11 +179,9 @@ func TestSoundConfig_DisableSoundTrigger(t *testing.T) {
 	type fields struct {
 		deviceName      string
 		availableInputs []string
-		stream          *portaudio.Stream
 		SoundTriggers   []*common.Trigger
 		gainSelected    int
 		gainCounters    []int
-		inputChannels   []*portaudio.HostApiInfo
 		stopChannel     chan bool
 	}
 	type args struct {

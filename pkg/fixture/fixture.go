@@ -33,7 +33,7 @@ import (
 	"github.com/dhowlett99/dmxlights/pkg/colors"
 	"github.com/dhowlett99/dmxlights/pkg/common"
 	"github.com/dhowlett99/dmxlights/pkg/dmx"
-	"github.com/go-yaml/yaml"
+	"go.yaml.in/yaml/v3"
 )
 
 const debug = false

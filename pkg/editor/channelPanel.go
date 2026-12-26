@@ -190,6 +190,15 @@ func NewChannelEditor(w fyne.Window, id int, channels []fixture.Channel, fp *Fix
 	scrollableChannelList := container.NewVScroll(cp.ChannelPanel)
 	scrollableSettingsList := container.NewVScroll(settingsPanel)
 
+	// Ensure every channel has a 1-based Number even if omitted in fixtures.yaml.
+	cp.ChannelList = make([]fixture.Channel, len(channels))
+	for idx, ch := range channels {
+		if ch.Number == 0 {
+			ch.Number = int16(idx + 1)
+		}
+		cp.ChannelList[idx] = ch
+	}
+
 	// Load fixture config button.
 	buttonLoadFixture := widget.NewButton("Load Fixture", func() {
 
@@ -472,14 +481,14 @@ func NewChannelPanel(thisFixture fixture.Fixture, channels []fixture.Channel, st
 				}
 			}
 
-			// Settings Button.
 			if i.Col == CHANNEL_SETTINGS {
 				showChannelsField(CHANNEL_SETTINGS, o)
 				o.(*fyne.Container).Objects[CHANNEL_SETTINGS].(*widget.Button).OnTapped = func() {
-					// Highlight this channel
 					cp.ChannelPanel.Select(i)
-					if cp.ChannelList != nil {
+					if cp.ChannelList != nil && i.Row < len(cp.ChannelList) {
 						st.ShowGobo = strings.Contains(strings.ToLower(cp.ChannelList[i.Row].Name), "gobo")
+						st.CurrentChannel = int(cp.ChannelList[i.Row].Number)
+						st.UpdateThisChannel = i.Row
 
 						// Get Existing Settings for channel.
 						st.SettingsList = populateChannelSettingList(cp.ChannelList, cp.ChannelList[i.Row].Number)
@@ -487,11 +496,7 @@ func NewChannelPanel(thisFixture fixture.Fixture, channels []fixture.Channel, st
 						if len(st.SettingsList) == 0 {
 							// Create new settings.
 							st.SettingsList = createNewChannelSettingList()
-							st.CurrentChannel = int(cp.ChannelList[i.Row].Number)
 							st.SettingsPanel.Hidden = false
-						} else {
-							// Edit existing settings.
-							st.CurrentChannel = int(cp.ChannelList[i.Row].Number)
 						}
 						st.updateGoboColumnWidth()
 						st.SettingsPanel.Refresh()
@@ -567,14 +572,20 @@ func createNewChannelSettingList() []fixture.Setting {
 // populateChannelSettingList returns a copy of the Settings slice for the channel
 // matching channelNumber, or nil if no matching channel is found.
 func populateChannelSettingList(channelList []fixture.Channel, channelNumber int16) []fixture.Setting {
-
 	if debug {
 		fmt.Printf("populateChannelSettingList\n")
 	}
 
 	for _, channel := range channelList {
 		if channelNumber == channel.Number {
-			return append([]fixture.Setting(nil), channel.Settings...)
+			out := make([]fixture.Setting, len(channel.Settings))
+			for idx, s := range channel.Settings {
+				if s.Number == 0 {
+					s.Number = idx + 1
+				}
+				out[idx] = s
+			}
+			return out
 		}
 	}
 	return nil

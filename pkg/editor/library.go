@@ -25,7 +25,7 @@ import (
 	"fyne.io/fyne/v2/dialog"
 	"fyne.io/fyne/v2/widget"
 	"github.com/dhowlett99/dmxlights/pkg/fixture"
-	"github.com/go-yaml/yaml"
+	"go.yaml.in/yaml/v3"
 )
 
 // showDirectoryPopup reads dirPath and displays its contents in a modal popup.

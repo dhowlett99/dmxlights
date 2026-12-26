@@ -4,6 +4,7 @@ import "fyne.io/fyne/v2"
 
 var GoboIconNames = []string{
 	"None",
+	// Existing ADJ Comscan LED Gobos
 	"Open (White)",
 	"Gobo 1 (Yellow Swirl)",
 	"Gobo 2 (Red Rose)",
@@ -13,10 +14,36 @@ var GoboIconNames = []string{
 	"Gobo 6 (Magenta Dots)",
 	"Gobo 7 (Light Blue Mesh)",
 	"Gobo 8 (Magenta/Blue Ring)",
+	// Standard & Claypaky Sharpy Library Gobos
+	"Open",
+	"Gobo 1 (Large Reducer)",
+	"Gobo 2 (Medium Reducer)",
+	"Gobo 3 (Small Reducer)",
+	"Gobo 4 (Micro Pinpoint)",
+	"Gobo 5 (Dot Ring)",
+	"Gobo 6 (Concentric Rings)",
+	"Gobo 7 (4-Dot Square)",
+	"Gobo 8 (Triangle Dots)",
+	"Gobo 9 (Starburst)",
+	"Gobo 10 (Slash Bars)",
+	"Gobo 11 (Turbine Blades)",
+	"Gobo 12 (Multi-Dot Cluster)",
+	"Tunnel",
+	"Fan Blades",
+	"Star Circle",
+	"Triangle Holes",
+	"Broken Ring",
+	"Spiral",
+	"Cross Bars",
+	"Sunburst",
+	"Web Maze",
+	"Shatter Shards",
+	"Wave Ribbons",
 }
 
 func GetGoboIcon(name string) fyne.Resource {
 	switch name {
+	// Existing ADJ Comscan LED Gobos
 	case "Open (White)":
 		return resourceComscanGobo0OpenSvg
 	case "Gobo 1 (Yellow Swirl)":
@@ -35,12 +62,62 @@ func GetGoboIcon(name string) fyne.Resource {
 		return resourceComscanGobo7LightBlueSvg
 	case "Gobo 8 (Magenta/Blue Ring)":
 		return resourceComscanGobo8SplitRingSvg
+
+	// Claypaky Sharpy Gobos
+	case "Open":
+		return resourceGoboOpenSvg
+	case "Gobo 1 (Large Reducer)":
+		return resourceSharpyGobo1LargeReducerSvg
+	case "Gobo 2 (Medium Reducer)":
+		return resourceSharpyGobo2MediumReducerSvg
+	case "Gobo 3 (Small Reducer)":
+		return resourceSharpyGobo3SmallReducerSvg
+	case "Gobo 4 (Micro Pinpoint)":
+		return resourceSharpyGobo4MicroPinpointSvg
+	case "Gobo 5 (Dot Ring)":
+		return resourceSharpyGobo5DotRingSvg
+	case "Gobo 6 (Concentric Rings)":
+		return resourceSharpyGobo6ConcentricRingsSvg
+	case "Gobo 7 (4-Dot Square)":
+		return resourceSharpyGobo7FourDotSquareSvg
+	case "Gobo 8 (Triangle Dots)":
+		return resourceSharpyGobo8TriangleDotsSvg
+	case "Gobo 9 (Starburst)":
+		return resourceSharpyGobo9StarburstSvg
+	case "Gobo 10 (Slash Bars)":
+		return resourceSharpyGobo10SlashBarsSvg
+	case "Gobo 11 (Turbine Blades)":
+		return resourceSharpyGobo11TurbineBladesSvg
+	case "Gobo 12 (Multi-Dot Cluster)":
+		return resourceSharpyGobo12MultiDotClusterSvg
+
+	// Standard Reusable Library Gobos (supports both bare & "Gobo N (...)" labels)
+	case "Tunnel", "Gobo 1 (Tunnel)", "Gobo 5 (Tunnel)", "Gobo 7 (Tunnel)":
+		return resourceGoboTunnelSvg
+	case "Fan Blades", "Gobo 2 (Fan Blades)", "Gobo 4 (Fan Blades)", "Gobo 5 (Fan Blades)":
+		return resourceGoboFanBladesSvg
+	case "Star Circle", "Gobo 1 (Star Circle)", "Gobo 2 (Star Circle)", "Gobo 3 (Star Circle)":
+		return resourceGoboStarCircleSvg
+	case "Triangle Holes", "Gobo 2 (Triangle Holes)", "Gobo 5 (Triangle Holes)":
+		return resourceGoboTriangleHolesSvg
+	case "Broken Ring", "Gobo 3 (Broken Ring)", "Gobo 4 (Broken Ring)":
+		return resourceGoboBrokenRingSvg
+	case "Spiral", "Gobo 6 (Spiral)", "Gobo 7 (Spiral)":
+		return resourceGoboSpiralSvg
+	case "Cross Bars", "Gobo 2 (Cross Bars)":
+		return resourceGoboCrossBarsSvg
+	case "Sunburst", "Gobo 3 (Sunburst)", "Gobo 4 (Sunburst)", "Gobo 7 (Sunburst)":
+		return resourceGoboSunburstSvg
+	case "Web Maze", "Gobo 1 (Web Maze)":
+		return resourceGoboWebMazeSvg
+	case "Shatter Shards", "Gobo 5 (Shatter Shards)", "Gobo 7 (Shatter Shards)":
+		return resourceGoboShatterShardsSvg
+	case "Wave Ribbons", "Gobo 6 (Wave Ribbons)":
+		return resourceGoboWaveRibbonsSvg
 	default:
 		return nil
 	}
 }
-
-// Keep the resourceComscanGobo0OpenSvg .. resourceComscanGobo8SplitRingSvg definitions from earlier here.
 
 // ComscanGobo represents a single slot on the ADJ Comscan LED color/gobo wheel.
 type ComscanGobo struct {
@@ -64,16 +141,18 @@ var ComscanGobos = []ComscanGobo{
 }
 
 func GoboResourceForDMX(dmxVal uint8) fyne.Resource {
-	idx := (dmxVal % 64) / 8
-	if int(idx) < len(ComscanGobos) {
-		return ComscanGobos[idx].Resource
+	v := dmxVal % 64
+	for _, g := range ComscanGobos {
+		if v >= g.DMXStart && v <= g.DMXEnd {
+			return g.Resource
+		}
 	}
 	return resourceComscanGobo0OpenSvg
 }
 
 var resourceComscanGobo0OpenSvg = &fyne.StaticResource{
 	StaticName: "comscan_gobo_0_open.svg",
-	StaticContent: []byte(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+	StaticContent: []byte(`<svg xmlns="http://w3.org" viewBox="0 0 100 100" width="100" height="100">
   <circle cx="50" cy="50" r="48" fill="#050507" stroke="#2b2b36" stroke-width="2"/>
   <circle cx="50" cy="50" r="44" fill="#ffffff"/>
 </svg>`),
@@ -81,7 +160,7 @@ var resourceComscanGobo0OpenSvg = &fyne.StaticResource{
 
 var resourceComscanGobo1YellowSvg = &fyne.StaticResource{
 	StaticName: "comscan_gobo_1_yellow.svg",
-	StaticContent: []byte(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+	StaticContent: []byte(`<svg xmlns="http://w3.org" viewBox="0 0 100 100" width="100" height="100">
   <defs><clipPath id="c1"><circle cx="50" cy="50" r="44"/></clipPath></defs>
   <circle cx="50" cy="50" r="48" fill="#050507" stroke="#2b2b36" stroke-width="2"/>
   <g clip-path="url(#c1)">
@@ -97,7 +176,7 @@ var resourceComscanGobo1YellowSvg = &fyne.StaticResource{
 
 var resourceComscanGobo2RedSvg = &fyne.StaticResource{
 	StaticName: "comscan_gobo_2_red.svg",
-	StaticContent: []byte(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+	StaticContent: []byte(`<svg xmlns="http://w3.org" viewBox="0 0 100 100" width="100" height="100">
   <defs><clipPath id="c2"><circle cx="50" cy="50" r="44"/></clipPath></defs>
   <circle cx="50" cy="50" r="48" fill="#050507" stroke="#2b2b36" stroke-width="2"/>
   <g clip-path="url(#c2)">
@@ -113,7 +192,7 @@ var resourceComscanGobo2RedSvg = &fyne.StaticResource{
 
 var resourceComscanGobo3GreenSvg = &fyne.StaticResource{
 	StaticName: "comscan_gobo_3_green.svg",
-	StaticContent: []byte(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+	StaticContent: []byte(`<svg xmlns="http://w3.org" viewBox="0 0 100 100" width="100" height="100">
   <defs><clipPath id="c3"><circle cx="50" cy="50" r="44"/></clipPath></defs>
   <circle cx="50" cy="50" r="48" fill="#050507" stroke="#2b2b36" stroke-width="2"/>
   <g clip-path="url(#c3)">
@@ -130,7 +209,7 @@ var resourceComscanGobo3GreenSvg = &fyne.StaticResource{
 
 var resourceComscanGobo4BlueSvg = &fyne.StaticResource{
 	StaticName: "comscan_gobo_4_blue.svg",
-	StaticContent: []byte(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+	StaticContent: []byte(`<svg xmlns="http://w3.org" viewBox="0 0 100 100" width="100" height="100">
   <defs><clipPath id="c4"><circle cx="50" cy="50" r="44"/></clipPath></defs>
   <circle cx="50" cy="50" r="48" fill="#050507" stroke="#2b2b36" stroke-width="2"/>
   <g clip-path="url(#c4)">
@@ -152,7 +231,7 @@ var resourceComscanGobo4BlueSvg = &fyne.StaticResource{
 
 var resourceComscanGobo5RGBSvg = &fyne.StaticResource{
 	StaticName: "comscan_gobo_5_rgb.svg",
-	StaticContent: []byte(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+	StaticContent: []byte(`<svg xmlns="http://w3.org" viewBox="0 0 100 100" width="100" height="100">
   <defs><clipPath id="c5"><circle cx="50" cy="50" r="44"/></clipPath></defs>
   <circle cx="50" cy="50" r="48" fill="#050507" stroke="#2b2b36" stroke-width="2"/>
   <g clip-path="url(#c5)">
@@ -171,7 +250,7 @@ var resourceComscanGobo5RGBSvg = &fyne.StaticResource{
 
 var resourceComscanGobo6MagentaSvg = &fyne.StaticResource{
 	StaticName: "comscan_gobo_6_magenta.svg",
-	StaticContent: []byte(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+	StaticContent: []byte(`<svg xmlns="http://w3.org" viewBox="0 0 100 100" width="100" height="100">
   <defs><clipPath id="c6"><circle cx="50" cy="50" r="44"/></clipPath></defs>
   <circle cx="50" cy="50" r="48" fill="#050507" stroke="#2b2b36" stroke-width="2"/>
   <g clip-path="url(#c6)">
@@ -198,7 +277,7 @@ var resourceComscanGobo6MagentaSvg = &fyne.StaticResource{
 
 var resourceComscanGobo7LightBlueSvg = &fyne.StaticResource{
 	StaticName: "comscan_gobo_7_lightblue.svg",
-	StaticContent: []byte(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+	StaticContent: []byte(`<svg xmlns="http://w3.org" viewBox="0 0 100 100" width="100" height="100">
   <defs><clipPath id="c7"><circle cx="50" cy="50" r="44"/></clipPath></defs>
   <circle cx="50" cy="50" r="48" fill="#050507" stroke="#2b2b36" stroke-width="2"/>
   <g clip-path="url(#c7)">
@@ -223,7 +302,7 @@ var resourceComscanGobo7LightBlueSvg = &fyne.StaticResource{
 
 var resourceComscanGobo8SplitRingSvg = &fyne.StaticResource{
 	StaticName: "comscan_gobo_8_splitring.svg",
-	StaticContent: []byte(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+	StaticContent: []byte(`<svg xmlns="http://w3.org" viewBox="0 0 100 100" width="100" height="100">
   <defs><clipPath id="c8"><circle cx="50" cy="50" r="44"/></clipPath></defs>
   <circle cx="50" cy="50" r="48" fill="#050507" stroke="#2b2b36" stroke-width="2"/>
   <g clip-path="url(#c8)">
@@ -232,5 +311,257 @@ var resourceComscanGobo8SplitRingSvg = &fyne.StaticResource{
     <circle cx="50" cy="50" r="33" fill="none" stroke="#050507" stroke-width="8"/>
     <circle cx="50" cy="50" r="10" fill="#050507"/>
   </g>
+</svg>`),
+}
+var resourceGoboOpenSvg = &fyne.StaticResource{
+	StaticName: "gobo_open.svg",
+	StaticContent: []byte(`<svg xmlns="http://w3.org" viewBox="0 0 100 100" width="100" height="100">
+  <circle cx="50" cy="50" r="48" fill="#050507" stroke="#2b2b36" stroke-width="2"/>
+  <circle cx="50" cy="50" r="40" fill="#ffffff"/>
+</svg>`),
+}
+
+var resourceSharpyGobo1LargeReducerSvg = &fyne.StaticResource{
+	StaticName: "sharpy_gobo_1_large_reducer.svg",
+	StaticContent: []byte(`<svg xmlns="http://w3.org" viewBox="0 0 100 100" width="100" height="100">
+  <circle cx="50" cy="50" r="48" fill="#050507" stroke="#2b2b36" stroke-width="2"/>
+  <circle cx="50" cy="50" r="32" fill="#ffffff"/>
+</svg>`),
+}
+
+var resourceSharpyGobo2MediumReducerSvg = &fyne.StaticResource{
+	StaticName: "sharpy_gobo_2_medium_reducer.svg",
+	StaticContent: []byte(`<svg xmlns="http://w3.org" viewBox="0 0 100 100" width="100" height="100">
+  <circle cx="50" cy="50" r="48" fill="#050507" stroke="#2b2b36" stroke-width="2"/>
+  <circle cx="50" cy="50" r="22" fill="#ffffff"/>
+</svg>`),
+}
+
+var resourceSharpyGobo3SmallReducerSvg = &fyne.StaticResource{
+	StaticName: "sharpy_gobo_3_small_reducer.svg",
+	StaticContent: []byte(`<svg xmlns="http://w3.org" viewBox="0 0 100 100" width="100" height="100">
+  <circle cx="50" cy="50" r="48" fill="#050507" stroke="#2b2b36" stroke-width="2"/>
+  <circle cx="50" cy="50" r="13" fill="#ffffff"/>
+</svg>`),
+}
+
+var resourceSharpyGobo4MicroPinpointSvg = &fyne.StaticResource{
+	StaticName: "sharpy_gobo_4_micro_pinpoint.svg",
+	StaticContent: []byte(`<svg xmlns="http://w3.org" viewBox="0 0 100 100" width="100" height="100">
+  <circle cx="50" cy="50" r="48" fill="#050507" stroke="#2b2b36" stroke-width="2"/>
+  <circle cx="50" cy="50" r="6" fill="#ffffff"/>
+</svg>`),
+}
+
+var resourceSharpyGobo5DotRingSvg = &fyne.StaticResource{
+	StaticName: "sharpy_gobo_5_dot_ring.svg",
+	StaticContent: []byte(`<svg xmlns="http://w3.org" viewBox="0 0 100 100" width="100" height="100">
+  <circle cx="50" cy="50" r="48" fill="#050507" stroke="#2b2b36" stroke-width="2"/>
+  <circle cx="50" cy="22" r="4.8" fill="#ffffff"/>
+  <circle cx="69.8" cy="30.2" r="4.8" fill="#ffffff"/>
+  <circle cx="78" cy="50" r="4.8" fill="#ffffff"/>
+  <circle cx="69.8" cy="69.8" r="4.8" fill="#ffffff"/>
+  <circle cx="50" cy="78" r="4.8" fill="#ffffff"/>
+  <circle cx="30.2" cy="69.8" r="4.8" fill="#ffffff"/>
+  <circle cx="22" cy="50" r="4.8" fill="#ffffff"/>
+  <circle cx="30.2" cy="30.2" r="4.8" fill="#ffffff"/>
+</svg>`),
+}
+
+var resourceSharpyGobo6ConcentricRingsSvg = &fyne.StaticResource{
+	StaticName: "sharpy_gobo_6_concentric_rings.svg",
+	StaticContent: []byte(`<svg xmlns="http://w3.org" viewBox="0 0 100 100" width="100" height="100">
+  <circle cx="50" cy="50" r="48" fill="#050507" stroke="#2b2b36" stroke-width="2"/>
+  <circle cx="50" cy="50" r="32" fill="none" stroke="#ffffff" stroke-width="5.5"/>
+  <circle cx="50" cy="50" r="18" fill="none" stroke="#ffffff" stroke-width="5.5"/>
+  <circle cx="50" cy="50" r="5.5" fill="#ffffff"/>
+</svg>`),
+}
+
+var resourceSharpyGobo7FourDotSquareSvg = &fyne.StaticResource{
+	StaticName: "sharpy_gobo_7_four_dot_square.svg",
+	StaticContent: []byte(`<svg xmlns="http://w3.org" viewBox="0 0 100 100" width="100" height="100">
+  <circle cx="50" cy="50" r="48" fill="#050507" stroke="#2b2b36" stroke-width="2"/>
+  <circle cx="34" cy="34" r="7" fill="#ffffff"/>
+  <circle cx="66" cy="34" r="7" fill="#ffffff"/>
+  <circle cx="34" cy="66" r="7" fill="#ffffff"/>
+  <circle cx="66" cy="66" r="7" fill="#ffffff"/>
+</svg>`),
+}
+
+var resourceSharpyGobo8TriangleDotsSvg = &fyne.StaticResource{
+	StaticName: "sharpy_gobo_8_triangle_dots.svg",
+	StaticContent: []byte(`<svg xmlns="http://w3.org" viewBox="0 0 100 100" width="100" height="100">
+  <circle cx="50" cy="50" r="48" fill="#050507" stroke="#2b2b36" stroke-width="2"/>
+  <circle cx="50" cy="26" r="7" fill="#ffffff"/>
+  <circle cx="29" cy="63" r="7" fill="#ffffff"/>
+  <circle cx="71" cy="63" r="7" fill="#ffffff"/>
+</svg>`),
+}
+
+var resourceSharpyGobo9StarburstSvg = &fyne.StaticResource{
+	StaticName: "sharpy_gobo_9_starburst.svg",
+	StaticContent: []byte(`<svg xmlns="http://w3.org" viewBox="0 0 100 100" width="100" height="100">
+  <circle cx="50" cy="50" r="48" fill="#050507" stroke="#2b2b36" stroke-width="2"/>
+  <polygon points="50,14 56,40 82,34 61,50 82,66 56,60 50,86 44,60 18,66 39,50 18,34 44,40" fill="#ffffff"/>
+</svg>`),
+}
+
+var resourceSharpyGobo10SlashBarsSvg = &fyne.StaticResource{
+	StaticName: "sharpy_gobo_10_slash_bars.svg",
+	StaticContent: []byte(`<svg xmlns="http://w3.org" viewBox="0 0 100 100" width="100" height="100">
+  <circle cx="50" cy="50" r="48" fill="#050507" stroke="#2b2b36" stroke-width="2"/>
+  <g transform="rotate(-35 50 50)">
+    <rect x="24" y="28" width="52" height="7" rx="3.5" fill="#ffffff"/>
+    <rect x="20" y="46.5" width="60" height="7" rx="3.5" fill="#ffffff"/>
+    <rect x="24" y="65" width="52" height="7" rx="3.5" fill="#ffffff"/>
+  </g>
+</svg>`),
+}
+
+var resourceSharpyGobo11TurbineBladesSvg = &fyne.StaticResource{
+	StaticName: "sharpy_gobo_11_turbine_blades.svg",
+	StaticContent: []byte(`<svg xmlns="http://w3.org" viewBox="0 0 100 100" width="100" height="100">
+  <circle cx="50" cy="50" r="48" fill="#050507" stroke="#2b2b36" stroke-width="2"/>
+  <g fill="#ffffff">
+    <path d="M50,50 L44,18 C53,17 60,21 61,29 Z"/>
+    <path d="M50,50 L77,33 C83,41 81,49 75,53 Z"/>
+    <path d="M50,50 L72,74 C66,81 58,83 52,77 Z"/>
+    <path d="M50,50 L28,74 C20,67 20,59 26,53 Z"/>
+    <path d="M50,50 L23,33 C28,25 36,21 42,26 Z"/>
+  </g>
+  <circle cx="50" cy="50" r="6.5" fill="#050507"/>
+</svg>`),
+}
+
+var resourceSharpyGobo12MultiDotClusterSvg = &fyne.StaticResource{
+	StaticName: "sharpy_gobo_12_multi_dot_cluster.svg",
+	StaticContent: []byte(`<svg xmlns="http://w3.org" viewBox="0 0 100 100" width="100" height="100">
+  <circle cx="50" cy="50" r="48" fill="#050507" stroke="#2b2b36" stroke-width="2"/>
+  <circle cx="50" cy="50" r="5.5" fill="#ffffff"/>
+  <circle cx="50" cy="28" r="4.8" fill="#ffffff"/>
+  <circle cx="69" cy="39" r="4.8" fill="#ffffff"/>
+  <circle cx="69" cy="61" r="4.8" fill="#ffffff"/>
+  <circle cx="50" cy="72" r="4.8" fill="#ffffff"/>
+  <circle cx="31" cy="61" r="4.8" fill="#ffffff"/>
+  <circle cx="31" cy="39" r="4.8" fill="#ffffff"/>
+  <circle cx="39" cy="20" r="3.2" fill="#ffffff"/>
+  <circle cx="61" cy="20" r="3.2" fill="#ffffff"/>
+  <circle cx="80" cy="50" r="3.2" fill="#ffffff"/>
+  <circle cx="61" cy="80" r="3.2" fill="#ffffff"/>
+  <circle cx="39" cy="80" r="3.2" fill="#ffffff"/>
+  <circle cx="20" cy="50" r="3.2" fill="#ffffff"/>
+</svg>`),
+}
+var resourceGoboTunnelSvg = &fyne.StaticResource{
+	StaticName: "gobo_tunnel.svg",
+	StaticContent: []byte(`<svg xmlns="http://w3.org" viewBox="0 0 100 100" width="100" height="100">
+  <circle cx="50" cy="50" r="48" fill="#050507" stroke="#2b2b36" stroke-width="2"/>
+  <circle cx="50" cy="50" r="33" fill="none" stroke="#ffffff" stroke-width="4.5"/>
+  <circle cx="50" cy="50" r="22" fill="none" stroke="#ffffff" stroke-width="4.5"/>
+  <circle cx="50" cy="50" r="11" fill="none" stroke="#ffffff" stroke-width="4.5"/>
+</svg>`),
+}
+
+var resourceGoboFanBladesSvg = &fyne.StaticResource{
+	StaticName: "gobo_fan_blades.svg",
+	StaticContent: []byte(`<svg xmlns="http://w3.org" viewBox="0 0 100 100" width="100" height="100">
+  <circle cx="50" cy="50" r="48" fill="#050507" stroke="#2b2b36" stroke-width="2"/>
+  <g fill="#ffffff">
+    <path d="M50,50 L39,17 A34,34 0 0,1 61,17 Z"/>
+    <path d="M50,50 L78,33 A34,34 0 0,1 81,55 Z"/>
+    <path d="M50,50 L70,77 A34,34 0 0,1 50,84 Z"/>
+    <path d="M50,50 L30,77 A34,34 0 0,1 19,55 Z"/>
+    <path d="M50,50 L22,33 A34,34 0 0,1 39,17 Z"/>
+  </g>
+</svg>`),
+}
+
+var resourceGoboStarCircleSvg = &fyne.StaticResource{
+	StaticName: "gobo_star_circle.svg",
+	StaticContent: []byte(`<svg xmlns="http://w3.org" viewBox="0 0 100 100" width="100" height="100">
+  <circle cx="50" cy="50" r="48" fill="#050507" stroke="#2b2b36" stroke-width="2"/>
+  <circle cx="50" cy="22" r="4.8" fill="#ffffff"/>
+  <circle cx="69.8" cy="30.2" r="4.8" fill="#ffffff"/>
+  <circle cx="78" cy="50" r="4.8" fill="#ffffff"/>
+  <circle cx="69.8" cy="69.8" r="4.8" fill="#ffffff"/>
+  <circle cx="50" cy="78" r="4.8" fill="#ffffff"/>
+  <circle cx="30.2" cy="69.8" r="4.8" fill="#ffffff"/>
+  <circle cx="22" cy="50" r="4.8" fill="#ffffff"/>
+  <circle cx="30.2" cy="30.2" r="4.8" fill="#ffffff"/>
+  <circle cx="50" cy="50" r="6.5" fill="#ffffff"/>
+</svg>`),
+}
+
+var resourceGoboTriangleHolesSvg = &fyne.StaticResource{
+	StaticName: "gobo_triangle_holes.svg",
+	StaticContent: []byte(`<svg xmlns="http://w3.org" viewBox="0 0 100 100" width="100" height="100">
+  <circle cx="50" cy="50" r="48" fill="#050507" stroke="#2b2b36" stroke-width="2"/>
+  <polygon points="50,22 42,38 58,38" fill="#ffffff"/>
+  <polygon points="27,64 41,55 34,70" fill="#ffffff"/>
+  <polygon points="73,64 59,55 66,70" fill="#ffffff"/>
+</svg>`),
+}
+
+var resourceGoboBrokenRingSvg = &fyne.StaticResource{
+	StaticName: "gobo_broken_ring.svg",
+	StaticContent: []byte(`<svg xmlns="http://w3.org" viewBox="0 0 100 100" width="100" height="100">
+  <circle cx="50" cy="50" r="48" fill="#050507" stroke="#2b2b36" stroke-width="2"/>
+  <circle cx="50" cy="50" r="28" fill="none" stroke="#ffffff" stroke-width="6" stroke-dasharray="22 12"/>
+</svg>`),
+}
+
+var resourceGoboSpiralSvg = &fyne.StaticResource{
+	StaticName: "gobo_spiral.svg",
+	StaticContent: []byte(`<svg xmlns="http://w3.org" viewBox="0 0 100 100" width="100" height="100">
+  <circle cx="50" cy="50" r="48" fill="#050507" stroke="#2b2b36" stroke-width="2"/>
+  <path d="M50,50 C53,45 59,48 58,55 C55,62 44,62 39,55 C33,44 41,30 53,28 C69,27 78,41 75,56 C72,73 55,83 38,77" fill="none" stroke="#ffffff" stroke-width="5.5" stroke-linecap="round"/>
+</svg>`),
+}
+
+var resourceGoboCrossBarsSvg = &fyne.StaticResource{
+	StaticName: "gobo_cross_bars.svg",
+	StaticContent: []byte(`<svg xmlns="http://w3.org" viewBox="0 0 100 100" width="100" height="100">
+  <circle cx="50" cy="50" r="48" fill="#050507" stroke="#2b2b36" stroke-width="2"/>
+  <rect x="45" y="18" width="10" height="64" rx="3" fill="#ffffff"/>
+  <rect x="18" y="45" width="64" height="10" rx="3" fill="#ffffff"/>
+</svg>`),
+}
+
+var resourceGoboSunburstSvg = &fyne.StaticResource{
+	StaticName: "gobo_sunburst.svg",
+	StaticContent: []byte(`<svg xmlns="http://w3.org" viewBox="0 0 100 100" width="100" height="100">
+  <circle cx="50" cy="50" r="48" fill="#050507" stroke="#2b2b36" stroke-width="2"/>
+  <polygon points="50,15 55,39 75,25 61,45 85,50 61,55 75,75 55,61 50,85 45,61 25,75 39,55 15,50 39,45 25,25 45,39" fill="#ffffff"/>
+</svg>`),
+}
+
+var resourceGoboWebMazeSvg = &fyne.StaticResource{
+	StaticName: "gobo_web_maze.svg",
+	StaticContent: []byte(`<svg xmlns="http://w3.org" viewBox="0 0 100 100" width="100" height="100">
+  <circle cx="50" cy="50" r="48" fill="#050507" stroke="#2b2b36" stroke-width="2"/>
+  <polygon points="50,18 77,34 77,66 50,82 23,66 23,34" fill="none" stroke="#ffffff" stroke-width="4.5"/>
+  <polygon points="50,33 64,41.5 64,58.5 50,67 36,58.5 36,41.5" fill="none" stroke="#ffffff" stroke-width="4"/>
+</svg>`),
+}
+
+var resourceGoboShatterShardsSvg = &fyne.StaticResource{
+	StaticName: "gobo_shatter_shards.svg",
+	StaticContent: []byte(`<svg xmlns="http://w3.org" viewBox="0 0 100 100" width="100" height="100">
+  <circle cx="50" cy="50" r="48" fill="#050507" stroke="#2b2b36" stroke-width="2"/>
+  <polygon points="31,25 50,34 39,48" fill="#ffffff"/>
+  <polygon points="59,22 75,39 56,44" fill="#ffffff"/>
+  <polygon points="23,56 44,56 34,75" fill="#ffffff"/>
+  <polygon points="55,55 77,59 64,78" fill="#ffffff"/>
+</svg>`),
+}
+
+var resourceGoboWaveRibbonsSvg = &fyne.StaticResource{
+	StaticName: "gobo_wave_ribbons.svg",
+	StaticContent: []byte(`<svg xmlns="http://w3.org" viewBox="0 0 100 100" width="100" height="100">
+  <circle cx="50" cy="50" r="48" fill="#050507" stroke="#2b2b36" stroke-width="2"/>
+  <path d="M22,34 Q36,22 50,34 T78,34" fill="none" stroke="#ffffff" stroke-width="5.5" stroke-linecap="round"/>
+  <path d="M22,50 Q36,38 50,50 T78,50" fill="none" stroke="#ffffff" stroke-width="5.5" stroke-linecap="round"/>
+  <path d="M22,66 Q36,54 50,66 T78,66" fill="none" stroke="#ffffff" stroke-width="5.5" stroke-linecap="round"/>
 </svg>`),
 }
