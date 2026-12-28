@@ -950,3 +950,90 @@ func TestRemoveEmptyActions(t *testing.T) {
 		t.Errorf("Actions = %+v, want only [Color, Gobo]", actions)
 	}
 }
+
+func TestCheckForDuplicateName_EnforcesUniqueNamesAcrossAllRows(t *testing.T) {
+	// Unique names across physical fixtures and switches -> valid.
+	valid := &fixture.Fixtures{
+		Fixtures: []fixture.Fixture{
+			{ID: 1, Name: "FOH PAR 1", Label: "PAR1", Type: "rgb"},
+			{ID: 2, Name: "Switch 1", Label: "PAR1", Type: "switch"},
+			{ID: 3, Name: "Switch 2", Label: "PAR1", Type: "switch"},
+		},
+	}
+	fp := FixturesPanel{NameEntryError: make(map[int]bool)}
+	if reports, err := checkForDuplicateName(valid, fp); err != nil {
+		t.Fatalf("expected unique names to pass, got err=%v reports=%v", err, reports)
+	}
+
+	// Duplicate name between a physical fixture and a switch -> error.
+	dupSwitchName := &fixture.Fixtures{
+		Fixtures: []fixture.Fixture{
+			{ID: 1, Name: "FOH PAR 1", Label: "PAR1", Type: "rgb"},
+			{ID: 2, Name: "FOH PAR 1", Label: "PAR1", Type: "switch"},
+		},
+	}
+	fp = FixturesPanel{NameEntryError: make(map[int]bool)}
+	reports, err := checkForDuplicateName(dupSwitchName, fp)
+	if err == nil {
+		t.Fatalf("expected duplicate name error when switch shares name with fixture, got nil")
+	}
+	if !fp.NameEntryError[1] || !fp.NameEntryError[2] || len(reports) == 0 {
+		t.Errorf("expected NameEntryError on IDs 1 and 2, got errMap=%v reports=%v", fp.NameEntryError, reports)
+	}
+
+	// Duplicate name between two switches -> error.
+	dupTwoSwitches := &fixture.Fixtures{
+		Fixtures: []fixture.Fixture{
+			{ID: 1, Name: "Switch 1", Label: "PAR1", Type: "switch"},
+			{ID: 2, Name: "Switch 1", Label: "PAR2", Type: "switch"},
+		},
+	}
+	fp = FixturesPanel{NameEntryError: make(map[int]bool)}
+	if _, err := checkForDuplicateName(dupTwoSwitches, fp); err == nil {
+		t.Fatalf("expected duplicate name error between two switches, got nil")
+	}
+
+	// Empty or whitespace-only name -> error.
+	emptyName := &fixture.Fixtures{
+		Fixtures: []fixture.Fixture{
+			{ID: 1, Name: "   ", Label: "SW1", Type: "switch"},
+		},
+	}
+	fp = FixturesPanel{NameEntryError: make(map[int]bool)}
+	if _, err := checkForDuplicateName(emptyName, fp); err == nil || !fp.NameEntryError[1] {
+		t.Fatalf("expected empty name error on ID 1, got err=%v errMap=%v", err, fp.NameEntryError)
+	}
+}
+
+func TestCheckForDuplicateLabel_IgnoresSwitches(t *testing.T) {
+	// Switch sharing "PAR1" with a physical fixture -> valid.
+	sharedWithSwitch := &fixture.Fixtures{
+		Fixtures: []fixture.Fixture{
+			{ID: 1, Name: "FOH PAR 1", Label: "PAR1", Type: "rgb"},
+			{ID: 2, Name: "FOH PAR 2", Label: "PAR2", Type: "rgb"},
+			{ID: 3, Name: "Switch 1", Label: "PAR1", Type: "switch"},
+			{ID: 4, Name: "Switch 2", Label: "PAR1", Type: "switch"},
+		},
+	}
+	fp := FixturesPanel{LabelEntryError: make(map[int]bool)}
+	if reports, err := checkForDuplicateLabel(sharedWithSwitch, fp); err != nil {
+		t.Fatalf("expected shared switch/fixture label to pass, got err=%v reports=%v", err, reports)
+	}
+
+	// Two physical fixtures sharing "PAR1" -> error.
+	dupPhysicalLabels := &fixture.Fixtures{
+		Fixtures: []fixture.Fixture{
+			{ID: 1, Name: "FOH PAR 1", Label: "PAR1", Type: "rgb"},
+			{ID: 2, Name: "FOH PAR 2", Label: "PAR1", Type: "rgb"},
+			{ID: 3, Name: "Switch 1", Label: "PAR1", Type: "switch"},
+		},
+	}
+	fp = FixturesPanel{LabelEntryError: make(map[int]bool)}
+	reports, err := checkForDuplicateLabel(dupPhysicalLabels, fp)
+	if err == nil {
+		t.Fatalf("expected duplicate label error between physical fixtures, got nil")
+	}
+	if !fp.LabelEntryError[1] || !fp.LabelEntryError[2] || fp.LabelEntryError[3] || len(reports) == 0 {
+		t.Errorf("expected LabelEntryError only on physical IDs 1 & 2 (not switch ID 3), got errMap=%v reports=%v", fp.LabelEntryError, reports)
+	}
+}
