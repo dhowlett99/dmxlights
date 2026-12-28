@@ -266,27 +266,7 @@ func NewFixturePanel(this *buttons.CurrentState, sequences []*common.Sequence, w
 	fp.FixturePanel = widget.NewTableWithHeaders(
 		// Function to find length of this table.
 		func() (int, int) {
-			if fp.UpdateChannels {
-				fp.FixtureList[fp.UpdateThisFixture].Channels = fp.UpdatedChannelsList
-				fp.UpdateChannels = false
-			}
-			if fp.UpdateStates {
-				fp.FixtureList[fp.UpdateThisFixture].States = fp.UpdatedStatesList
-				fp.UpdateStates = false
-			}
-			if fp.UpdateUseFixture {
-				address := fixture.GetFadeValuesFixtureAddressByName(fp.UseFixture, fixturesConfig)
-				data[fp.UpdateThisFixture][FIXTURE_ADDRESS] = address
-				fp.FixtureList[fp.UpdateThisFixture].UseFixture = fp.UseFixture
-				dmx, _ := strconv.Atoi(address)
-				fp.FixtureList[fp.UpdateThisFixture].Address = int16(dmx)
-				fp.UpdateUseFixture = false
-			}
-			if fp.UpdateDescription {
-				fp.FixtureList[fp.UpdateThisFixture].Description = fp.Description
-				fp.UpdateDescription = false
-			}
-
+			fp.flushPendingUpdates(&data, fixturesConfig)
 			return len(data), len(data[0])
 		},
 
@@ -619,6 +599,7 @@ func NewFixturePanel(this *buttons.CurrentState, sequences []*common.Sequence, w
 				btn := rowContainer.Objects[FIXTURE_CHANNELS].(*widget.Button)
 				btn.SetText(data[i.Row][i.Col])
 				btn.OnTapped = func() {
+					fp.flushPendingUpdates(&data, fixturesConfig)
 					draftConfig := &fixture.Fixtures{Fixtures: fp.FixtureList}
 					var modal *widget.PopUp
 					if fp.FixtureList[i.Row].Type == "switch" {
@@ -673,6 +654,7 @@ func NewFixturePanel(this *buttons.CurrentState, sequences []*common.Sequence, w
 		}
 
 		restoreFixtureFocus()
+		fp.flushPendingUpdates(&data, fixturesConfig)
 		fp.FixtureList = removeEmptyActions(fp.FixtureList)
 		fixturesConfig.Fixtures = fp.FixtureList
 		fixture.PopulateFixturesInfo(fixturesConfig)
@@ -1583,4 +1565,29 @@ func removeEmptyActions(fixtureList []fixture.Fixture) []fixture.Fixture {
 		newFixtureList = append(newFixtureList, newFixture)
 	}
 	return newFixtureList
+}
+
+func (fp *FixturesPanel) flushPendingUpdates(data *[][]string, fixturesConfig *fixture.Fixtures) {
+	if fp.UpdateChannels {
+		fp.FixtureList[fp.UpdateThisFixture].Channels = fp.UpdatedChannelsList
+		fp.UpdateChannels = false
+	}
+	if fp.UpdateStates {
+		fp.FixtureList[fp.UpdateThisFixture].States = fp.UpdatedStatesList
+		fp.UpdateStates = false
+	}
+	if fp.UpdateUseFixture {
+		address := fixture.GetFadeValuesFixtureAddressByName(fp.UseFixture, fixturesConfig)
+		if data != nil && fp.UpdateThisFixture < len(*data) {
+			(*data)[fp.UpdateThisFixture][FIXTURE_ADDRESS] = address
+		}
+		fp.FixtureList[fp.UpdateThisFixture].UseFixture = fp.UseFixture
+		dmx, _ := strconv.Atoi(address)
+		fp.FixtureList[fp.UpdateThisFixture].Address = int16(dmx)
+		fp.UpdateUseFixture = false
+	}
+	if fp.UpdateDescription {
+		fp.FixtureList[fp.UpdateThisFixture].Description = fp.Description
+		fp.UpdateDescription = false
+	}
 }

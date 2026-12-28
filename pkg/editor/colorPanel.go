@@ -40,6 +40,7 @@ type ColorPanel struct {
 	ActionNumber     int
 	Rectanges        []*canvas.Rectangle // Display rectangles.
 	Modal            *widget.PopUp
+	OnColorsSaved    func()
 }
 
 type Button struct {
@@ -126,15 +127,14 @@ func NewColorPickerPanel() *ColorPanel {
 	black.container = container.NewStack(black.rectangle, black.check)
 	cp.Buttons["Black"] = black
 
-	colors := []string{}
 	ok := widget.NewButton("OK", func() {
-		// Now tell the Actions panel to update
-		cp.ColorSelection = strings.Join(colors, ",")
-		cp.UpdateColors = true
-		cp.UpdateThisAction = cp.ActionNumber
-
 		// Set the Rectangle display and update the color selection string.
 		SetFromCheckState(&cp)
+		cp.UpdateColors = true
+		cp.UpdateThisAction = cp.ActionNumber
+		if cp.OnColorsSaved != nil {
+			cp.OnColorsSaved()
+		}
 		cp.Modal.Hide()
 	})
 

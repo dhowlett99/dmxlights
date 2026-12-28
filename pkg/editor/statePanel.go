@@ -196,7 +196,8 @@ func NewStatesEditor(w fyne.Window, fixtureID int, useFixtureName string, fp *Fi
 	}
 
 	// Populate State settings.
-	statesList := thisFixture.States
+	statesList := make([]fixture.State, len(thisFixture.States))
+	copy(statesList, thisFixture.States)
 
 	// Store the current states incase we cancel changes.
 	savedStates := append(statesList[:0:0], statesList...)
@@ -212,8 +213,8 @@ func NewStatesEditor(w fyne.Window, fixtureID int, useFixtureName string, fp *Fi
 	StatesPanel = sp.StatePanel
 
 	ap.OnActionUpdated = func() {
-		if ap.UpdateActions && ap.UpdateThisAction >= 0 && ap.UpdateThisAction < len(sp.StatesList) {
-			sp.StatesList[ap.UpdateThisAction].Actions = ap.ActionsList
+		if ap.UpdateActions && ap.CurrentState >= 0 && ap.CurrentState < len(sp.StatesList) {
+			sp.StatesList[ap.CurrentState].Actions = ap.ActionsList
 			ap.UpdateActions = false
 		}
 	}
@@ -301,27 +302,35 @@ func NewStatesEditor(w fyne.Window, fixtureID int, useFixtureName string, fp *Fi
 		if cleanupKeys != nil {
 			cleanupKeys()
 		}
-
-		// Populate the fixture used by this switch.
-		fp.UseFixture = useInput.Selected
-		fp.UpdateThisFixture = thisFixture.ID - 1
-		fp.UpdateUseFixture = true
-
-		// Insert updated fixture into fixtures.
-		newFixtures := fixture.Fixtures{}
-		for fixtureNumber, fixture := range fixturesConfig.Fixtures {
-			if fixture.ID == fixtureID {
-				// Insert new states into fixture above us, in the fixture selection panel.
-				fp.UpdateStates = true
-				fp.UpdateThisFixture = fixtureNumber
-				// Update our copy of the state list.
-				fp.UpdatedStatesList = ClearNoneActions(sp.StatesList)
-				newFixtures.Fixtures = append(newFixtures.Fixtures, thisFixture)
-			} else {
-				newFixtures.Fixtures = append(newFixtures.Fixtures, fixture)
+		// Flush any pending action edits into the active state.
+		if ap.CurrentState >= 0 && ap.CurrentState < len(sp.StatesList) && len(ap.ActionsList) > 0 {
+			sp.StatesList[ap.CurrentState].Actions = ap.ActionsList
+			ap.UpdateActions = false
+		}
+		// Flush any pending settings edits into the active state.
+		if st.UpdateSettings && st.CurrentChannel > 0 && st.CurrentChannel <= len(sp.StatesList) {
+			sp.StatesList[st.CurrentChannel-1].Settings = st.SettingsList
+			st.UpdateSettings = false
+		}
+		// Find the matching fixture index by ID.
+		targetIdx := thisFixture.ID - 1
+		for idx, f := range fp.FixtureList {
+			if f.ID == fixtureID {
+				targetIdx = idx
+				break
 			}
 		}
-
+		cleanedStates := ClearNoneActions(sp.StatesList)
+		// Apply directly onto fp.FixtureList AND set update flags.
+		if targetIdx >= 0 && targetIdx < len(fp.FixtureList) {
+			fp.FixtureList[targetIdx].UseFixture = useInput.Selected
+			fp.FixtureList[targetIdx].States = cleanedStates
+		}
+		fp.UseFixture = useInput.Selected
+		fp.UpdateThisFixture = targetIdx
+		fp.UpdateUseFixture = true
+		fp.UpdateStates = true
+		fp.UpdatedStatesList = cleanedStates
 		modal.Hide()
 		if doClose != nil {
 			fyne.Do(doClose)
@@ -527,12 +536,12 @@ func NewStatePanel(statesList []fixture.State, ap *ActionPanel, st *SettingsPane
 	sp.StatePanel = widget.NewTable(
 		// Function to find length.
 		func() (int, int) {
-			if ap.UpdateActions {
-				sp.StatesList[ap.UpdateThisAction].Actions = ap.ActionsList
+			if ap.UpdateActions && ap.CurrentState >= 0 && ap.CurrentState < len(sp.StatesList) {
+				sp.StatesList[ap.CurrentState].Actions = ap.ActionsList
 				ap.UpdateActions = false
 			}
-			if st.UpdateSettings {
-				sp.StatesList[st.UpdateThisChannel].Settings = st.SettingsList
+			if st.UpdateSettings && st.CurrentChannel > 0 && st.CurrentChannel <= len(sp.StatesList) {
+				sp.StatesList[st.CurrentChannel-1].Settings = st.SettingsList
 				st.UpdateSettings = false
 			}
 
@@ -672,6 +681,11 @@ func NewStatePanel(statesList []fixture.State, ap *ActionPanel, st *SettingsPane
 				ap.ErrorPanel.PopupOnlyOnce = false
 				showStatesField(STATE_ACTIONS, o)
 				o.(*fyne.Container).Objects[STATE_ACTIONS].(*widget.Button).OnTapped = func() {
+					// Flush any edits from the previously selected state before switching states.
+					if ap.UpdateActions && ap.CurrentState >= 0 && ap.CurrentState < len(sp.StatesList) {
+						sp.StatesList[ap.CurrentState].Actions = ap.ActionsList
+						ap.UpdateActions = false
+					}
 					// Highlight this channel
 					sp.StatePanel.Select(thisState)
 					if sp.StatesList != nil {
@@ -679,11 +693,11 @@ func NewStatePanel(statesList []fixture.State, ap *ActionPanel, st *SettingsPane
 						index := sp.StatesList[thisState.Row].Number - 1
 						data = updateStatesArray(sp.StatesList)
 						ap.ActionsList = sp.StatesList[index].Actions
-
 						// If the settings are empty create a new set of settings.
 						if len(ap.ActionsList) == 0 {
 							// Create new settings.
 							ap.ActionsList = append(ap.ActionsList, CreateActionsList(sp.StatesList, thisState.Row))
+							sp.StatesList[index].Actions = ap.ActionsList
 						}
 					}
 					ap.CurrentState = int(sp.StatesList[thisState.Row].Number - 1)
@@ -758,7 +772,6 @@ func updateStateItem(states []fixture.State, id int, newState fixture.State) []f
 	if debug {
 		fmt.Printf("updateStateItem\n")
 	}
-
 	newStates := []fixture.State{}
 	for _, state := range states {
 		if state.Number == id {
@@ -782,15 +795,12 @@ func addState(states []fixture.State, id int) (outItems []fixture.State) {
 	newItem := fixture.State{}
 	newItem.Number = id + 1
 	newItem.Name = "New"
-
 	var added bool // Only add once.
-
+	if len(states) == 0 {
+		newItem.Number = 1
+		return []fixture.State{newItem}
+	}
 	for no, item := range states {
-		// Add at the start of an empty list.
-		if len(states) == 0 && !added {
-			newStates = append(newStates, newItem)
-			added = true
-		}
 		// Insert at this position.
 		if item.Number == id+1 && !added {
 			newStates = append(newStates, newItem)

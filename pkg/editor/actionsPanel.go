@@ -161,6 +161,9 @@ func NewActionsPanel(w fyne.Window, actionsList []fixture.Action, fixtureInfo fi
 	ap.ActionGoboSpeedOptions = []string{"Slow", "Medium", "Fast"}
 
 	cp := NewColorPickerPanel()
+	cp.OnColorsSaved = func() {
+		ap.Refresh()
+	}
 
 	modeSelect := common.NewFocusSelect(ap.ActionModeOptions, func(value string) {}, dimSaveButton)
 	colorBtn := widget.NewButton("Select", func() {})
@@ -246,6 +249,14 @@ func NewActionsPanel(w fyne.Window, actionsList []fixture.Action, fixtureInfo fi
 		fieldsGrid,
 	)
 
+	notifyUpdated := func() {
+		ap.UpdateActions = true
+		ap.UpdateThisAction = ap.CurrentState
+		if ap.OnActionUpdated != nil {
+			ap.OnActionUpdated()
+		}
+	}
+
 	setColorBoxSizes(colorRects, cp)
 	ap.refreshForm = func() {
 		if len(ap.ActionsList) == 0 {
@@ -253,14 +264,12 @@ func NewActionsPanel(w fyne.Window, actionsList []fixture.Action, fixtureInfo fi
 		}
 		i := 0
 
-		if cp.UpdateColors && cp.UpdateThisAction < len(ap.ActionsList) {
-			newAction := createCopyOfAction(ap, cp.UpdateThisAction)
+		if cp.UpdateColors && i < len(ap.ActionsList) {
+			newAction := createCopyOfAction(ap, i)
 			newAction.Colors = strings.Split(cp.ColorSelection, ",")
-			ap.ActionsList = updateAction(ap.CurrentStateName, ap.ActionsList, ap.ActionsList[cp.UpdateThisAction].Number, newAction)
-			ap.UpdateActions = true
-			ap.OnActionUpdated()
-			ap.UpdateThisAction = ap.CurrentState
+			ap.ActionsList = updateAction(ap.CurrentStateName, ap.ActionsList, ap.ActionsList[i].Number, newAction)
 			cp.UpdateColors = false
+			notifyUpdated()
 		}
 
 		mode := ap.ActionsList[i].Mode
@@ -277,15 +286,13 @@ func NewActionsPanel(w fyne.Window, actionsList []fixture.Action, fixtureInfo fi
 				newAction := createBlankAction(ap, i)
 				newAction.Mode = value
 				ap.ActionsList = updateAction(ap.CurrentStateName, ap.ActionsList, ap.ActionsList[i].Number, newAction)
-				ap.UpdateActions = true
-				ap.UpdateThisAction = ap.CurrentState
+				notifyUpdated()
 
 			case "Static", "Chase":
 				newAction := createCopyOfAction(ap, i)
 				newAction.Mode = value
 				ap.ActionsList = updateAction(ap.CurrentStateName, ap.ActionsList, ap.ActionsList[i].Number, newAction)
-				ap.UpdateActions = true
-				ap.UpdateThisAction = ap.CurrentState
+				notifyUpdated()
 
 			case "Control":
 				newAction := createBlankAction(ap, i)
@@ -296,8 +303,7 @@ func NewActionsPanel(w fyne.Window, actionsList []fixture.Action, fixtureInfo fi
 				newAction.Program = ap.ActionsList[i].Program
 				newAction.ProgramSpeed = ap.ActionsList[i].ProgramSpeed
 				ap.ActionsList = updateAction(ap.CurrentStateName, ap.ActionsList, ap.ActionsList[i].Number, newAction)
-				ap.UpdateActions = true
-				ap.UpdateThisAction = ap.CurrentState
+				notifyUpdated()
 			}
 
 			if ap.ActionsPanel != nil {
@@ -331,8 +337,7 @@ func NewActionsPanel(w fyne.Window, actionsList []fixture.Action, fixtureInfo fi
 			newAction := createCopyOfAction(ap, i)
 			newAction.DimmerAction = value
 			ap.ActionsList = updateAction(ap.CurrentStateName, ap.ActionsList, ap.ActionsList[i].Number, newAction)
-			ap.UpdateActions = true
-			ap.UpdateThisAction = ap.CurrentState
+			notifyUpdated()
 			if restoreActionFocus != nil {
 				fyne.Do(restoreActionFocus)
 			}
@@ -345,8 +350,7 @@ func NewActionsPanel(w fyne.Window, actionsList []fixture.Action, fixtureInfo fi
 			newAction := createCopyOfAction(ap, i)
 			newAction.Fade = value
 			ap.ActionsList = updateAction(ap.CurrentStateName, ap.ActionsList, ap.ActionsList[i].Number, newAction)
-			ap.UpdateActions = true
-			ap.UpdateThisAction = ap.CurrentState
+			notifyUpdated()
 			if restoreActionFocus != nil {
 				fyne.Do(restoreActionFocus)
 			}
@@ -359,8 +363,7 @@ func NewActionsPanel(w fyne.Window, actionsList []fixture.Action, fixtureInfo fi
 			newAction := createCopyOfAction(ap, i)
 			newAction.Size = value
 			ap.ActionsList = updateAction(ap.CurrentStateName, ap.ActionsList, ap.ActionsList[i].Number, newAction)
-			ap.UpdateActions = true
-			ap.UpdateThisAction = ap.CurrentState
+			notifyUpdated()
 			if restoreActionFocus != nil {
 				fyne.Do(restoreActionFocus)
 			}
@@ -373,8 +376,7 @@ func NewActionsPanel(w fyne.Window, actionsList []fixture.Action, fixtureInfo fi
 			newAction := createCopyOfAction(ap, i)
 			newAction.Speed = value
 			ap.ActionsList = updateAction(ap.CurrentStateName, ap.ActionsList, ap.ActionsList[i].Number, newAction)
-			ap.UpdateActions = true
-			ap.UpdateThisAction = ap.CurrentState
+			notifyUpdated()
 			if restoreActionFocus != nil {
 				fyne.Do(restoreActionFocus)
 			}
@@ -400,8 +402,7 @@ func NewActionsPanel(w fyne.Window, actionsList []fixture.Action, fixtureInfo fi
 			newAction := createCopyOfAction(ap, i)
 			newAction.Rotate = value
 			ap.ActionsList = updateAction(ap.CurrentStateName, ap.ActionsList, ap.ActionsList[i].Number, newAction)
-			ap.UpdateActions = true
-			ap.UpdateThisAction = ap.CurrentState
+			notifyUpdated()
 			fieldsGrid.Refresh()
 			actionBox.Refresh()
 			if ap.ActionsPanel != nil {
@@ -419,8 +420,7 @@ func NewActionsPanel(w fyne.Window, actionsList []fixture.Action, fixtureInfo fi
 			newAction := createCopyOfAction(ap, i)
 			newAction.RotateSpeed = value
 			ap.ActionsList = updateAction(ap.CurrentStateName, ap.ActionsList, ap.ActionsList[i].Number, newAction)
-			ap.UpdateActions = true
-			ap.UpdateThisAction = ap.CurrentState
+			notifyUpdated()
 			if restoreActionFocus != nil {
 				fyne.Do(restoreActionFocus)
 			}
@@ -434,13 +434,11 @@ func NewActionsPanel(w fyne.Window, actionsList []fixture.Action, fixtureInfo fi
 			newAction := createCopyOfAction(ap, i)
 			newAction.Program = value
 			ap.ActionsList = updateAction(ap.CurrentStateName, ap.ActionsList, ap.ActionsList[i].Number, newAction)
-			ap.UpdateActions = true
-			ap.UpdateThisAction = ap.CurrentState
+			notifyUpdated()
 			if restoreActionFocus != nil {
 				fyne.Do(restoreActionFocus)
 			}
 		}
-
 		// Program Speed
 		progSpeedSelect.OnChanged = nil
 		progSpeedSelect.SetSelected(ap.ActionsList[i].ProgramSpeed)
@@ -448,13 +446,11 @@ func NewActionsPanel(w fyne.Window, actionsList []fixture.Action, fixtureInfo fi
 			newAction := createCopyOfAction(ap, i)
 			newAction.ProgramSpeed = value
 			ap.ActionsList = updateAction(ap.CurrentStateName, ap.ActionsList, ap.ActionsList[i].Number, newAction)
-			ap.UpdateActions = true
-			ap.UpdateThisAction = ap.CurrentState
+			notifyUpdated()
 			if restoreActionFocus != nil {
 				fyne.Do(restoreActionFocus)
 			}
 		}
-
 		// Strobe
 		strobeSelect.OnChanged = nil
 		strobeSelect.SetSelected(ap.ActionsList[i].Strobe)
@@ -462,8 +458,7 @@ func NewActionsPanel(w fyne.Window, actionsList []fixture.Action, fixtureInfo fi
 			newAction := createCopyOfAction(ap, i)
 			newAction.Strobe = value
 			ap.ActionsList = updateAction(ap.CurrentStateName, ap.ActionsList, ap.ActionsList[i].Number, newAction)
-			ap.UpdateActions = true
-			ap.UpdateThisAction = ap.CurrentState
+			notifyUpdated()
 			if restoreActionFocus != nil {
 				fyne.Do(restoreActionFocus)
 			}
@@ -473,7 +468,6 @@ func NewActionsPanel(w fyne.Window, actionsList []fixture.Action, fixtureInfo fi
 		goboSelect.Options = ap.ActionGoboOptions
 		goboSelect.OnChanged = nil
 		goboSelect.SetSelected(ap.ActionsList[i].Gobo)
-
 		if ap.ActionsList[i].Gobo == "Auto" && fields[ACTIONS_GOBO].control.Visible() {
 			fields[ACTIONS_GOBO_SPEED].Show()
 		} else {
@@ -495,8 +489,7 @@ func NewActionsPanel(w fyne.Window, actionsList []fixture.Action, fixtureInfo fi
 			newAction := createCopyOfAction(ap, i)
 			newAction.Gobo = value
 			ap.ActionsList = updateAction(ap.CurrentStateName, ap.ActionsList, ap.ActionsList[i].Number, newAction)
-			ap.UpdateActions = true
-			ap.UpdateThisAction = ap.CurrentState
+			notifyUpdated()
 			fieldsGrid.Refresh()
 			actionBox.Refresh()
 			if ap.ActionsPanel != nil {
@@ -514,8 +507,7 @@ func NewActionsPanel(w fyne.Window, actionsList []fixture.Action, fixtureInfo fi
 			newAction := createCopyOfAction(ap, i)
 			newAction.GoboSpeed = value
 			ap.ActionsList = updateAction(ap.CurrentStateName, ap.ActionsList, ap.ActionsList[i].Number, newAction)
-			ap.UpdateActions = true
-			ap.UpdateThisAction = ap.CurrentState
+			notifyUpdated()
 			if restoreActionFocus != nil {
 				fyne.Do(restoreActionFocus)
 			}
@@ -525,6 +517,7 @@ func NewActionsPanel(w fyne.Window, actionsList []fixture.Action, fixtureInfo fi
 	ap.refreshForm()
 	return &ap
 }
+
 func popupGoboErrorMessage(myWindow fyne.Window, ap ActionPanel, errorPanel *ErrorPanel, fixturesConfig *fixture.Fixtures, dimSaveButton func(), restoreActionFocus func()) {
 	if dimSaveButton != nil {
 		dimSaveButton()
