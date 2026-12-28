@@ -5,8 +5,11 @@ import (
 	"testing"
 
 	"fyne.io/fyne/v2"
+	"fyne.io/fyne/v2/canvas"
+	"fyne.io/fyne/v2/container"
 	"fyne.io/fyne/v2/test"
 	"fyne.io/fyne/v2/widget"
+	"github.com/dhowlett99/dmxlights/pkg/colors"
 	"github.com/dhowlett99/dmxlights/pkg/common"
 	"github.com/dhowlett99/dmxlights/pkg/fixture"
 )
@@ -215,4 +218,63 @@ func findButtonByText(obj fyne.CanvasObject, label string) *widget.Button {
 		}
 	}
 	return nil
+}
+
+func TestColorPanel_SetFromCheckStateAndSetRectangleColorsFromString(t *testing.T) {
+	app := test.NewApp()
+	t.Cleanup(app.Quit)
+
+	cp := NewColorPickerPanel()
+	rectsContainer := container.NewHBox()
+	for i := 0; i < 10; i++ {
+		rectsContainer.Add(canvas.NewRectangle(colors.White))
+	}
+	setColorBoxSizes(rectsContainer, cp)
+
+	// 1. Check Red, Green, and Blue out of order -> SetFromCheckState should return
+	//    canonical color order ("Red,Green,Blue") and update the first 3 swatch rectangles.
+	cp.Buttons["Blue"].check.Checked = true
+	cp.Buttons["Red"].check.Checked = true
+	cp.Buttons["Green"].check.Checked = true
+
+	SetFromCheckState(cp)
+
+	if cp.ColorSelection != "Red,Green,Blue" {
+		t.Errorf("ColorSelection = %q, want %q", cp.ColorSelection, "Red,Green,Blue")
+	}
+
+	wantSelected := []string{"Red", "Green", "Blue"}
+	for idx, name := range wantSelected {
+		wantRGBA := common.ConvertRGBtoRGBA(common.GetRGBColorByName(name))
+		if cp.Rectanges[idx].FillColor != wantRGBA {
+			t.Errorf("Rectanges[%d].FillColor = %v, want %v (%s)", idx, cp.Rectanges[idx].FillColor, wantRGBA, name)
+		}
+	}
+	for idx := 3; idx < 10; idx++ {
+		if cp.Rectanges[idx].FillColor != colors.White {
+			t.Errorf("Rectanges[%d].FillColor = %v, want White", idx, cp.Rectanges[idx].FillColor)
+		}
+	}
+
+	// 2. SetRectangleColorsFromString resets previous checkboxes and loads the new color list.
+	SetRectangleColorsFromString(cp, []string{"Cyan", "Pink", "Off"})
+
+	if cp.Buttons["Red"].check.Checked || cp.Buttons["Green"].check.Checked || cp.Buttons["Blue"].check.Checked {
+		t.Errorf("expected previous Red/Green/Blue checkboxes to be cleared")
+	}
+	if !cp.Buttons["Cyan"].check.Checked || !cp.Buttons["Pink"].check.Checked {
+		t.Errorf("expected Cyan and Pink checkboxes to be checked")
+	}
+
+	wantCyan := common.ConvertRGBtoRGBA(common.GetRGBColorByName("Cyan"))
+	wantPink := common.ConvertRGBtoRGBA(common.GetRGBColorByName("Pink"))
+	if cp.Rectanges[0].FillColor != wantCyan {
+		t.Errorf("Rectanges[0].FillColor = %v, want Cyan (%v)", cp.Rectanges[0].FillColor, wantCyan)
+	}
+	if cp.Rectanges[1].FillColor != wantPink {
+		t.Errorf("Rectanges[1].FillColor = %v, want Pink (%v)", cp.Rectanges[1].FillColor, wantPink)
+	}
+	if cp.Rectanges[2].FillColor != colors.White {
+		t.Errorf("Rectanges[2].FillColor = %v, want White for 'Off'", cp.Rectanges[2].FillColor)
+	}
 }
