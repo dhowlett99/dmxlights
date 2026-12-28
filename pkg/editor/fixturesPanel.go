@@ -258,6 +258,10 @@ func NewFixturePanel(this *buttons.CurrentState, sequences []*common.Sequence, w
 		fp.FixtureList = append(fp.FixtureList, newItem)
 	}
 
+	// Snapshot original fixtures so Cancel rolls back any in-memory edits or deletions.
+	originalFixtures := make([]fixture.Fixture, len(fixturesConfig.Fixtures))
+	copy(originalFixtures, fixturesConfig.Fixtures)
+
 	// Create a new fixtures list.
 	fp.FixturePanel = widget.NewTableWithHeaders(
 		// Function to find length of this table.
@@ -391,7 +395,7 @@ func NewFixturePanel(this *buttons.CurrentState, sequences []*common.Sequence, w
 				sel.Selected = data[i.Row][i.Col]
 				sel.Refresh()
 				sel.OnChanged = func(value string) {
-					fp.handleTypeChanged(i, value, &data, fixturesConfig, restoreFixtureFocus)
+					fp.handleTypeChanged(i, value, &data, restoreFixtureFocus)
 				}
 
 			// Update fixture group.
@@ -453,7 +457,7 @@ func NewFixturePanel(this *buttons.CurrentState, sequences []*common.Sequence, w
 					labelSelect.Show()
 
 					fixturesConfig.Fixtures = fp.FixtureList
-					options := getSwitchLabelOptions(fixturesConfig, data[i.Row][i.Col])
+					options := getSwitchLabelOptions(fp.FixtureList, data[i.Row][i.Col])
 					labelSelect.OnChanged = nil
 					labelSelect.Options = options
 
@@ -615,26 +619,27 @@ func NewFixturePanel(this *buttons.CurrentState, sequences []*common.Sequence, w
 				btn := rowContainer.Objects[FIXTURE_CHANNELS].(*widget.Button)
 				btn.SetText(data[i.Row][i.Col])
 				btn.OnTapped = func() {
-					fixturesConfig.Fixtures = fp.FixtureList
+					draftConfig := &fixture.Fixtures{Fixtures: fp.FixtureList}
 					var modal *widget.PopUp
 					if fp.FixtureList[i.Row].Type == "switch" {
 						useFixture := fp.FixtureList[i.Row].UseFixture
 						if useFixture == "" {
 							useFixture = fp.FixtureList[i.Row].Label
 						}
-						modal, err = NewStatesEditor(fixturePanel, fp.FixtureList[i.Row].ID, useFixture, &fp, fixturesConfig, restoreFixtureFocus)
+						modal, err = NewStatesEditor(fixturePanel, fp.FixtureList[i.Row].ID, useFixture, &fp, draftConfig, restoreFixtureFocus)
 						if err != nil {
 							fmt.Printf("config not found for Group %d and Fixture %d  - %s\n", fp.FixtureList[i.Row].Group, fp.FixtureList[i.Row].Number, err)
 							return
 						}
 					} else {
 						modal, err = NewChannelEditor(fixturePanel, fp.FixtureList[i.Row].ID, fp.FixtureList[i.Row].Channels, &fp,
-							groupConfig, fixturesConfig, restoreFixtureFocus)
+							groupConfig, draftConfig, restoreFixtureFocus)
 						if err != nil {
 							fmt.Printf("config not found for Group %d and Fixture %d  - %s\n", fp.FixtureList[i.Row].Group, fp.FixtureList[i.Row].Number, err)
 							return
 						}
 					}
+
 					buttonSave.Importance = widget.MediumImportance
 					buttonSave.Refresh()
 					modal.Show()
@@ -712,6 +717,8 @@ func NewFixturePanel(this *buttons.CurrentState, sequences []*common.Sequence, w
 	buttonSave = widget.NewButton("OK", doSave)
 	restoreFixtureFocus = common.BindPrimaryActionFocus(fixturePanel, buttonSave)
 	doCancel := func() {
+		fixturesConfig.Fixtures = make([]fixture.Fixture, len(originalFixtures))
+		copy(fixturesConfig.Fixtures, originalFixtures)
 		restoreFixtureFocus()
 		fixturePanel.Close()
 	}
@@ -725,7 +732,7 @@ func NewFixturePanel(this *buttons.CurrentState, sequences []*common.Sequence, w
 	return fixturePanel, nil
 }
 
-func getSwitchLabelOptions(fixtures *fixture.Fixtures, currentLabel string) []string {
+func getSwitchLabelOptions(fixtures []fixture.Fixture, currentLabel string) []string {
 	seen := make(map[string]bool)
 	var options []string
 
@@ -737,12 +744,12 @@ func getSwitchLabelOptions(fixtures *fixture.Fixtures, currentLabel string) []st
 	}
 
 	add(currentLabel)
-	for _, f := range fixtures.Fixtures {
+	for _, f := range fixtures {
 		if f.Type == "switch" {
 			add(f.Label)
 		}
 	}
-	for _, f := range fixtures.Fixtures {
+	for _, f := range fixtures {
 		if f.Type != "switch" {
 			add(f.Label)
 		}
@@ -771,7 +778,6 @@ func (fp *FixturesPanel) handleTypeChanged(
 	i widget.TableCellID,
 	value string,
 	data *[][]string,
-	fixturesConfig *fixture.Fixtures,
 	restoreFocus func(),
 ) {
 	if (*data)[i.Row][FIXTURE_ID] == fmt.Sprintf("%d", fp.FixtureList[i.Row].ID) {
@@ -789,8 +795,7 @@ func (fp *FixturesPanel) handleTypeChanged(
 				newFixture.Label = fmt.Sprintf("SW%d", num)
 			}
 			if newFixture.UseFixture == "" {
-				fixturesConfig.Fixtures = fp.FixtureList
-				available := GetFixtureLabelsForSwitches(fixturesConfig)
+				available := GetFixtureLabelsForSwitches(fp.FixtureList)
 				if len(available) > 0 {
 					newFixture.UseFixture = available[0]
 				}
@@ -1136,15 +1141,15 @@ func checkForNoOverlap(fixtures *fixture.Fixtures, fp FixturesPanel) ([]string, 
 	return reports, err
 }
 
-func GetFixtureLabelsForSwitches(fixtures *fixture.Fixtures) []string {
+func GetFixtureLabelsForSwitches(fixtures []fixture.Fixture) []string {
 	if debug {
 		fmt.Printf("GetFixtureLabelsForSwitches\n")
 	}
 
 	fixturesAvailable := []string{}
-	for _, fixture := range fixtures.Fixtures {
-		if fixture.Type != "switch" {
-			fixturesAvailable = append(fixturesAvailable, fixture.Label)
+	for _, f := range fixtures {
+		if f.Type != "switch" {
+			fixturesAvailable = append(fixturesAvailable, f.Label)
 		}
 	}
 	return fixturesAvailable

@@ -653,10 +653,10 @@ func newTestFixturesPanel(t *testing.T) (*FixturesPanel, [][]string, *fixture.Fi
 }
 
 func TestHandleTypeChanged_ToSwitchInitializesStatesAndTargetLabel(t *testing.T) {
-	fp, data, fixturesConfig, _, _, _ := newTestFixturesPanel(t)
+	fp, data, _, _, _, _ := newTestFixturesPanel(t)
 
 	// Convert row 1 (Claypaky Sharpy, scanner) into a switch.
-	fp.handleTypeChanged(widget.TableCellID{Row: 1, Col: FIXTURE_TYPE}, "switch", &data, fixturesConfig, nil)
+	fp.handleTypeChanged(widget.TableCellID{Row: 1, Col: FIXTURE_TYPE}, "switch", &data, nil)
 
 	got := fp.FixtureList[1]
 	if got.Type != "switch" {
@@ -665,27 +665,40 @@ func TestHandleTypeChanged_ToSwitchInitializesStatesAndTargetLabel(t *testing.T)
 	if len(got.States) != 1 || got.States[0].Name != "New" {
 		t.Fatalf("States = %+v, want 1 default 'New' state", got.States)
 	}
-	if got.Label != "Wash1" || got.UseFixture != "Wash1" {
-		t.Errorf("Label=%q UseFixture=%q, want both %q", got.Label, got.UseFixture, "Wash1")
+	// Existing Label ("Sharpy") is preserved while UseFixture targets the first non-switch fixture ("Wash1").
+	if got.Label != "Sharpy" {
+		t.Errorf("Label = %q, want %q", got.Label, "Sharpy")
+	}
+	if got.UseFixture != "Wash1" {
+		t.Errorf("UseFixture = %q, want %q", got.UseFixture, "Wash1")
 	}
 	if data[1][FIXTURE_CHANNELS] != "States ->" {
 		t.Errorf("data[1][FIXTURE_CHANNELS] = %q, want %q", data[1][FIXTURE_CHANNELS], "States ->")
 	}
+
+	// Converting a fixture with an empty Label defaults Label to "SW<Number>".
+	fp.FixtureList[0].Label = ""
+	data[0][FIXTURE_LABEL] = ""
+	fp.handleTypeChanged(widget.TableCellID{Row: 0, Col: FIXTURE_TYPE}, "switch", &data, nil)
+
+	if fp.FixtureList[0].Label != "SW1" {
+		t.Errorf("empty Label defaulted to %q, want %q", fp.FixtureList[0].Label, "SW1")
+	}
 }
 
-func TestHandleSwitchLabelChanged_UpdatesLabelAndUseFixture(t *testing.T) {
+func TestHandleSwitchLabelChanged_UpdatesLabelOnly(t *testing.T) {
 	fp, data, _, _, _, _ := newTestFixturesPanel(t)
 
-	fp.handleSwitchLabelChanged(widget.TableCellID{Row: 2, Col: FIXTURE_LABEL}, "Sharpy", &data, nil)
+	fp.handleSwitchLabelChanged(widget.TableCellID{Row: 2, Col: FIXTURE_LABEL}, "SW1 DiscoBall", &data, nil)
 
-	if fp.FixtureList[2].Label != "Sharpy" {
-		t.Errorf("Label = %q, want %q", fp.FixtureList[2].Label, "Sharpy")
+	if fp.FixtureList[2].Label != "SW1 DiscoBall" {
+		t.Errorf("Label = %q, want %q", fp.FixtureList[2].Label, "SW1 DiscoBall")
 	}
-	if fp.FixtureList[2].UseFixture != "Sharpy" {
-		t.Errorf("UseFixture = %q, want %q", fp.FixtureList[2].UseFixture, "Sharpy")
+	if fp.FixtureList[2].UseFixture != "Wash1" {
+		t.Errorf("UseFixture = %q, want %q (unchanged)", fp.FixtureList[2].UseFixture, "Wash1")
 	}
-	if data[2][FIXTURE_LABEL] != "Sharpy" {
-		t.Errorf("data[2][FIXTURE_LABEL] = %q, want %q", data[2][FIXTURE_LABEL], "Sharpy")
+	if data[2][FIXTURE_LABEL] != "SW1 DiscoBall" {
+		t.Errorf("data[2][FIXTURE_LABEL] = %q, want %q", data[2][FIXTURE_LABEL], "SW1 DiscoBall")
 	}
 }
 

@@ -84,7 +84,7 @@ func NewStatesEditor(w fyne.Window, fixtureID int, useFixtureName string, fp *Fi
 	}
 
 	// Generate a list of functions that switches can use.
-	fixturesAvailable := GetFixtureLabelsForSwitches(fixturesConfig)
+	fixturesAvailable := GetFixtureLabelsForSwitches(fp.FixtureList)
 
 	// Title.
 	title := widget.NewLabel(fmt.Sprintf("ID:%d Edit Switch States for Switch %d", thisFixture.ID, thisFixture.Number))
