@@ -13,7 +13,7 @@
 // GNU General Public License for more details.
 
 // You should have received a copy of the GNU General Public License
-// along with this program.  If not, see <http://www.gnu.org/licenses/>.
+// along with this program.  If not, see <http://gnu.org>.
 
 package editor
 
@@ -84,17 +84,13 @@ const (
 	FIXTURE_CHANNELS
 )
 
-// Convert the list of fixtures to an array of strings containing an array of strings with
-// the values from each fixture.
-// This is done once when the fixture panel is loaded and the fixture info comes from the fixtures.yaml
+// makeArray converts the list of fixtures to a 2D string slice for the table.
 func makeArray(fixtures *fixture.Fixtures) [][]string {
-
 	if debug {
 		fmt.Printf("makeArray\n")
 	}
 	var data = [][]string{}
 
-	// scan the fixtures structure for the selected fixture.
 	for _, f := range fixtures.Fixtures {
 		iconVal := f.Icon
 		if iconVal == "" {
@@ -122,10 +118,8 @@ func makeArray(fixtures *fixture.Fixtures) [][]string {
 	return data
 }
 
-// updateArray is called by either add or delete fixture, and takes the fixture data and
-// updates the data array used by the panel's table.
+// updateArray rebuilds the table data slice from the current fixture slice.
 func updateArray(fixtures []fixture.Fixture) [][]string {
-
 	if debug {
 		fmt.Printf("updateArray\n")
 	}
@@ -310,7 +304,7 @@ func NewFixturePanel(this *buttons.CurrentState, sequences []*common.Sequence, w
 
 				// Create ID
 				widget.NewLabel("id"), // ID.
-				common.NewFocusSelect(fp.TypeOptions, func(value string) {}, dimSaveButton),   // Type rgb, scanner or switch.
+				common.NewFocusSelect(fp.TypeOptions, func(value string) {}, dimSaveButton),   // Type.
 				common.NewFocusSelect(fp.GroupOptions, func(value string) {}, dimSaveButton),  // Group Number.
 				common.NewFocusSelect(fp.NumberOptions, func(value string) {}, dimSaveButton), // Fixture Number.
 
@@ -379,143 +373,76 @@ func NewFixturePanel(this *buttons.CurrentState, sequences []*common.Sequence, w
 
 		// Function to update items in this table.
 		func(i widget.TableCellID, o fyne.CanvasObject) {
-
 			// Hide all field types.
 			hideAllFields(o)
+			rowContainer := o.(*fyne.Container)
 
 			// Update Fixture ID.
-			if i.Col == FIXTURE_ID {
+			switch i.Col {
+			case FIXTURE_ID:
 				showField(FIXTURE_ID, o)
-				o.(*fyne.Container).Objects[FIXTURE_ID].(*widget.Label).SetText(data[i.Row][i.Col])
-			}
+				rowContainer.Objects[FIXTURE_ID].(*widget.Label).SetText(data[i.Row][i.Col])
 
 			// Update Fixture Type.
-			if i.Col == FIXTURE_TYPE {
+			case FIXTURE_TYPE:
 				showField(FIXTURE_TYPE, o)
-				o.(*fyne.Container).Objects[FIXTURE_TYPE].(*common.FocusSelect).OnChanged = nil
-				o.(*fyne.Container).Objects[FIXTURE_TYPE].(*common.FocusSelect).Selected = data[i.Row][i.Col]
-				o.(*fyne.Container).Objects[FIXTURE_TYPE].(*common.FocusSelect).Refresh()
-				o.(*fyne.Container).Objects[FIXTURE_TYPE].(*common.FocusSelect).OnChanged = func(value string) {
-					if data[i.Row][FIXTURE_ID] == fmt.Sprintf("%d", fp.FixtureList[i.Row].ID) {
-						newFixture := makeNewFixture(data, i, FIXTURE_TYPE, value, fp.FixtureList)
-						if newFixture.Type == "switch" {
-							if len(newFixture.States) == 0 {
-								newFixture.Channels = []fixture.Channel{}
-								newFixture.States = []fixture.State{
-									{
-										Number: 1,
-										Name:   "New",
-									},
-								}
-							}
-							fixturesConfig.Fixtures = fp.FixtureList
-							available := GetFixtureLabelsForSwitches(fixturesConfig)
-							if len(available) > 0 {
-								newFixture.Label = available[0]
-								newFixture.UseFixture = available[0]
-							}
-						}
-
-						fp.FixtureList = UpdateFixture(fp.FixtureList, fp.FixtureList[i.Row].ID, newFixture)
-						data = updateArray(fp.FixtureList)
-						fp.FixturePanel.Refresh()
-
-						// Set the next step button.
-						o.(*fyne.Container).Objects[FIXTURE_CHANNELS].(*widget.Button).SetText(findNextStep(newFixture.Type))
-						o.(*fyne.Container).Objects[FIXTURE_CHANNELS].(*widget.Button).Refresh()
-
-					}
-					if restoreFixtureFocus != nil {
-						fyne.Do(restoreFixtureFocus)
-					}
+				sel := rowContainer.Objects[FIXTURE_TYPE].(*common.FocusSelect)
+				sel.OnChanged = nil
+				sel.Selected = data[i.Row][i.Col]
+				sel.Refresh()
+				sel.OnChanged = func(value string) {
+					fp.handleTypeChanged(i, value, &data, fixturesConfig, restoreFixtureFocus)
 				}
-			}
 
-			// Update Fixture Group.
-			if i.Col == FIXTURE_GROUP {
+			// Update fixture group.
+			case FIXTURE_GROUP:
 				showField(FIXTURE_GROUP, o)
-				o.(*fyne.Container).Objects[FIXTURE_GROUP].(*common.FocusSelect).OnChanged = nil
-				o.(*fyne.Container).Objects[FIXTURE_GROUP].(*common.FocusSelect).Options = fp.GroupOptions
-				o.(*fyne.Container).Objects[FIXTURE_GROUP].(*common.FocusSelect).SetSelected(getGroupName(groupConfig, data[i.Row][i.Col]))
-				o.(*fyne.Container).Objects[FIXTURE_GROUP].(*common.FocusSelect).OnChanged = func(groupName string) {
-					newFixture := makeNewFixture(data, i, FIXTURE_GROUP, getGroupFromName(groupConfig, groupName), fp.FixtureList)
-					fp.FixtureList = UpdateFixture(fp.FixtureList, fp.FixtureList[i.Row].ID, newFixture)
-					data = updateArray(fp.FixtureList)
-					if restoreFixtureFocus != nil {
-						fyne.Do(restoreFixtureFocus)
-					}
+				sel := rowContainer.Objects[FIXTURE_GROUP].(*common.FocusSelect)
+				sel.OnChanged = nil
+				sel.Options = fp.GroupOptions
+				sel.SetSelected(getGroupName(groupConfig, data[i.Row][i.Col]))
+				sel.OnChanged = func(groupName string) {
+					fp.handleGroupChanged(i, groupName, &data, groupConfig, restoreFixtureFocus)
 				}
-			}
 
-			// Update Fixture Number.
-			if i.Col == FIXTURE_NUMBER {
+			// Update fixture number.
+			case FIXTURE_NUMBER:
 				showField(FIXTURE_NUMBER, o)
-				o.(*fyne.Container).Objects[FIXTURE_NUMBER].(*common.FocusSelect).OnChanged = nil
-				o.(*fyne.Container).Objects[FIXTURE_NUMBER].(*common.FocusSelect).SetSelected(data[i.Row][i.Col])
-				o.(*fyne.Container).Objects[FIXTURE_NUMBER].(*common.FocusSelect).OnChanged = func(value string) {
-					newFixture := makeNewFixture(data, i, FIXTURE_NUMBER, value, fp.FixtureList)
-					fp.FixtureList = UpdateFixture(fp.FixtureList, fp.FixtureList[i.Row].ID, newFixture)
-					data = updateArray(fp.FixtureList)
-					if restoreFixtureFocus != nil {
-						fyne.Do(restoreFixtureFocus)
-					}
+				sel := rowContainer.Objects[FIXTURE_NUMBER].(*common.FocusSelect)
+				sel.OnChanged = nil
+				sel.SetSelected(data[i.Row][i.Col])
+				sel.PlaceHolder = "X"
+				sel.OnChanged = func(value string) {
+					fp.handleNumberChanged(i, value, &data, restoreFixtureFocus)
 				}
-				o.(*fyne.Container).Objects[FIXTURE_NUMBER].(*common.FocusSelect).PlaceHolder = "X"
-			}
 
-			// Update Fixture Name.
-			if i.Col == FIXTURE_NAME {
+			// Update fixture name.
+			case FIXTURE_NAME:
 				showField(FIXTURE_NAME, o)
-				o.(*fyne.Container).Objects[FIXTURE_NAME].(*fyne.Container).Objects[TEXT].(*common.FocusEntry).OnSubmitted = nil
-				o.(*fyne.Container).Objects[FIXTURE_NAME].(*fyne.Container).Objects[TEXT].(*common.FocusEntry).OnSubmitted = func(string) {
+				cell := rowContainer.Objects[FIXTURE_NAME].(*fyne.Container)
+				rect := cell.Objects[RECTANGLE].(*canvas.Rectangle)
+				entry := cell.Objects[TEXT].(*common.FocusEntry)
+
+				if fp.NameEntryError[fp.FixtureList[i.Row].ID] {
+					rect.FillColor = colors.Red
+				} else {
+					rect.FillColor = colors.White
+				}
+				entry.OnSubmitted = func(string) {
 					if restoreFixtureFocus != nil {
 						fyne.Do(restoreFixtureFocus)
 					}
 				}
-				if fp.NameEntryError[fp.FixtureList[i.Row].ID] {
-					o.(*fyne.Container).Objects[FIXTURE_NAME].(*fyne.Container).Objects[RECTANGLE].(*canvas.Rectangle).FillColor = colors.Red
-				} else {
-					o.(*fyne.Container).Objects[FIXTURE_NAME].(*fyne.Container).Objects[RECTANGLE].(*canvas.Rectangle).FillColor = colors.White
+				entry.OnChanged = nil
+				entry.SetText(data[i.Row][i.Col])
+				entry.PlaceHolder = "Name"
+				entry.OnChanged = func(value string) {
+					fp.handleNameChanged(i, value, entry, &data, popupErrorPanel, buttonSave, reports)
 				}
-				o.(*fyne.Container).Objects[FIXTURE_NAME].(*fyne.Container).Objects[TEXT].(*common.FocusEntry).OnChanged = nil
-				o.(*fyne.Container).Objects[FIXTURE_NAME].(*fyne.Container).Objects[TEXT].(*common.FocusEntry).SetText(data[i.Row][i.Col])
-				o.(*fyne.Container).Objects[FIXTURE_NAME].(*fyne.Container).Objects[TEXT].(*common.FocusEntry).OnChanged = func(value string) {
-					if value != "" {
-						o.(*fyne.Container).Objects[FIXTURE_NAME].(*fyne.Container).Objects[TEXT].(*common.FocusEntry).FocusGained()
-						newFixture := makeNewFixture(data, i, FIXTURE_NAME, value, fp.FixtureList)
-						fp.FixtureList = UpdateFixture(fp.FixtureList, fp.FixtureList[i.Row].ID, newFixture)
-						data = updateArray(fp.FixtureList)
 
-						for row := 0; row < len(data); row++ {
-							fp.NameEntryError[row] = false
-						}
-
-						err := checkTextEntry(value)
-						if err != nil {
-							fp.NameEntryError[fp.FixtureList[i.Row].ID] = true
-							fp.FixturePanel.Refresh()
-							popupErrorPanel.Content.(*fyne.Container).Objects[0].(*widget.Label).Text = "Name Entry Error"
-							popupErrorPanel.Content.(*fyne.Container).Objects[1].(*widget.Label).Text = err.Error()
-							popupErrorPanel.Content.(*fyne.Container).Objects[2].(*widget.Label).Text = strings.Join(reports, "\n")
-							o.(*fyne.Container).Objects[FIXTURE_NAME].(*fyne.Container).Objects[TEXT].(*common.FocusEntry).SetText(data[i.Row][i.Col])
-							fp.FixtureList[i.Row].Name = data[i.Row][i.Col]
-							popupErrorPanel.Show()
-							buttonSave.Disable()
-							buttonSave.Importance = widget.MediumImportance
-							buttonSave.Refresh()
-						} else {
-							fp.NameEntryError[fp.FixtureList[i.Row].ID] = false
-							fp.FixturePanel.Refresh()
-							buttonSave.Enable()
-						}
-					}
-				}
-				o.(*fyne.Container).Objects[FIXTURE_NAME].(*fyne.Container).Objects[TEXT].(*common.FocusEntry).PlaceHolder = "Name"
-			}
-
-			// Fixture Label (dropdown of target fixtures when Type == "switch", text entry otherwise).
-			if i.Col == FIXTURE_LABEL {
-				labelContainer := o.(*fyne.Container).Objects[FIXTURE_LABEL].(*fyne.Container)
+			// Update fixture label.
+			case FIXTURE_LABEL:
+				labelContainer := rowContainer.Objects[FIXTURE_LABEL].(*fyne.Container)
 				labelBg := labelContainer.Objects[RECTANGLE].(*canvas.Rectangle)
 				labelEntry := labelContainer.Objects[TEXT].(*common.FocusEntry)
 				labelSelect := labelContainer.Objects[2].(*common.FocusSelect)
@@ -541,195 +468,105 @@ func NewFixturePanel(this *buttons.CurrentState, sequences []*common.Sequence, w
 					if !valid && len(options) > 0 {
 						current = options[0]
 						newFixture := makeNewFixture(data, i, FIXTURE_LABEL, current, fp.FixtureList)
-						fp.FixtureList = UpdateFixture(fp.FixtureList, fp.FixtureList[i.Row].ID, newFixture)
-						data = updateArray(fp.FixtureList)
+						fp.syncFixtureList(&data, newFixture)
 					}
 					labelSelect.SetSelected(current)
-
 					labelSelect.OnChanged = func(value string) {
-						newFixture := makeNewFixture(data, i, FIXTURE_LABEL, value, fp.FixtureList)
-						fp.FixtureList = UpdateFixture(fp.FixtureList, fp.FixtureList[i.Row].ID, newFixture)
-						data = updateArray(fp.FixtureList)
-						fp.FixturePanel.Refresh()
-						if restoreFixtureFocus != nil {
-							fyne.Do(restoreFixtureFocus)
-						}
+						fp.handleSwitchLabelChanged(i, value, &data, restoreFixtureFocus)
 					}
 				} else {
 					labelSelect.Hide()
 					labelBg.Show()
 					labelEntry.Show()
 
-					labelEntry.OnSubmitted = nil
-					labelEntry.OnSubmitted = func(string) {
-						if restoreFixtureFocus != nil {
-							fyne.Do(restoreFixtureFocus)
-						}
-					}
 					if fp.LabelEntryError[fp.FixtureList[i.Row].ID] {
 						labelBg.FillColor = colors.Red
 					} else {
 						labelBg.FillColor = colors.White
 					}
+					labelEntry.OnSubmitted = func(string) {
+						if restoreFixtureFocus != nil {
+							fyne.Do(restoreFixtureFocus)
+						}
+					}
 					labelEntry.OnChanged = nil
 					labelEntry.SetText(data[i.Row][i.Col])
 					labelEntry.OnChanged = func(value string) {
-						labelEntry.FocusGained()
-						newFixture := makeNewFixture(data, i, FIXTURE_LABEL, value, fp.FixtureList)
-						fp.FixtureList = UpdateFixture(fp.FixtureList, fp.FixtureList[i.Row].ID, newFixture)
-						data = updateArray(fp.FixtureList)
-
-						for row := 0; row < len(data); row++ {
-							fp.LabelEntryError[row] = false
-						}
-
-						err := checkTextEntry(value)
-						if err != nil {
-							fp.LabelEntryError[fp.FixtureList[i.Row].ID] = true
-							fp.FixturePanel.Refresh()
-							popupErrorPanel.Content.(*fyne.Container).Objects[0].(*widget.Label).Text = "Label Entry Error"
-							popupErrorPanel.Content.(*fyne.Container).Objects[1].(*widget.Label).Text = err.Error()
-							popupErrorPanel.Content.(*fyne.Container).Objects[2].(*widget.Label).Text = strings.Join(reports, "\n")
-							labelEntry.SetText(data[i.Row][i.Col])
-							fp.FixtureList[i.Row].Label = data[i.Row][i.Col]
-							popupErrorPanel.Show()
-							buttonSave.Disable()
-							buttonSave.Importance = widget.MediumImportance
-							buttonSave.Refresh()
-						} else {
-							fp.LabelEntryError[fp.FixtureList[i.Row].ID] = false
-							fp.FixturePanel.Refresh()
-							buttonSave.Enable()
-						}
+						fp.handleTextLabelChanged(i, value, labelEntry, &data, popupErrorPanel, buttonSave, reports)
 					}
 				}
-			}
 
-			// Update Fixture Universe.
-			if i.Col == FIXTURE_UNIVERSE {
+			// Update fixture universe.
+			case FIXTURE_UNIVERSE:
 				showField(FIXTURE_UNIVERSE, o)
-				o.(*fyne.Container).Objects[FIXTURE_UNIVERSE].(*fyne.Container).Objects[RECTANGLE].(*canvas.Rectangle).FillColor = colors.White
-				o.(*fyne.Container).Objects[FIXTURE_UNIVERSE].(*fyne.Container).Objects[TEXT].(*common.FocusSelect).OnChanged = nil
+				cell := rowContainer.Objects[FIXTURE_UNIVERSE].(*fyne.Container)
+				cell.Objects[RECTANGLE].(*canvas.Rectangle).FillColor = colors.White
+				sel := cell.Objects[TEXT].(*common.FocusSelect)
+				sel.OnChanged = nil
 				uniVal := data[i.Row][i.Col]
 				if uniVal != "1" && uniVal != "2" {
 					uniVal = "1"
 				}
-				o.(*fyne.Container).Objects[FIXTURE_UNIVERSE].(*fyne.Container).Objects[TEXT].(*common.FocusSelect).SetSelected(uniVal)
-				o.(*fyne.Container).Objects[FIXTURE_UNIVERSE].(*fyne.Container).Objects[TEXT].(*common.FocusSelect).OnChanged = func(val string) {
-					fp.FixtureList = UpdateFixture(fp.FixtureList, fp.FixtureList[i.Row].ID, makeNewFixture(data, i, FIXTURE_UNIVERSE, val, fp.FixtureList))
-					data = updateArray(fp.FixtureList)
-					if restoreFixtureFocus != nil {
-						fyne.Do(restoreFixtureFocus)
-					}
+				sel.SetSelected(uniVal)
+				sel.OnChanged = func(val string) {
+					fp.handleUniverseChanged(i, val, &data, restoreFixtureFocus)
 				}
-			}
 
-			// Update Fixture DMX Address.
-			if i.Col == FIXTURE_ADDRESS {
+			// Update fixture address.
+			case FIXTURE_ADDRESS:
 				showField(FIXTURE_ADDRESS, o)
-				o.(*fyne.Container).Objects[FIXTURE_ADDRESS].(*fyne.Container).Objects[TEXT].(*common.FocusEntry).OnSubmitted = nil
-				o.(*fyne.Container).Objects[FIXTURE_ADDRESS].(*fyne.Container).Objects[TEXT].(*common.FocusEntry).OnSubmitted = func(string) {
+				cell := rowContainer.Objects[FIXTURE_ADDRESS].(*fyne.Container)
+				rect := cell.Objects[RECTANGLE].(*canvas.Rectangle)
+				entry := cell.Objects[TEXT].(*common.FocusEntry)
+
+				if fp.DMXAddressEntryError[fp.FixtureList[i.Row].ID] {
+					rect.FillColor = colors.Red
+				} else {
+					rect.FillColor = colors.White
+				}
+				entry.OnSubmitted = func(string) {
 					if restoreFixtureFocus != nil {
 						fyne.Do(restoreFixtureFocus)
 					}
 				}
-				if fp.DMXAddressEntryError[fp.FixtureList[i.Row].ID] {
-					o.(*fyne.Container).Objects[FIXTURE_ADDRESS].(*fyne.Container).Objects[RECTANGLE].(*canvas.Rectangle).FillColor = colors.Red
-				} else {
-					o.(*fyne.Container).Objects[FIXTURE_ADDRESS].(*fyne.Container).Objects[RECTANGLE].(*canvas.Rectangle).FillColor = colors.White
-				}
-				o.(*fyne.Container).Objects[FIXTURE_ADDRESS].(*fyne.Container).Objects[TEXT].(*common.FocusEntry).OnChanged = nil
-				o.(*fyne.Container).Objects[FIXTURE_ADDRESS].(*fyne.Container).Objects[TEXT].(*common.FocusEntry).OnSubmitted = nil
-				o.(*fyne.Container).Objects[FIXTURE_ADDRESS].(*fyne.Container).Objects[TEXT].(*common.FocusEntry).SetText(data[i.Row][i.Col])
-				o.(*fyne.Container).Objects[FIXTURE_ADDRESS].(*fyne.Container).Objects[TEXT].(*common.FocusEntry).OnChanged = func(value string) {
-					if value != "" {
-						o.(*fyne.Container).Objects[FIXTURE_ADDRESS].(*fyne.Container).Objects[TEXT].(*common.FocusEntry).FocusGained()
-						o.(*fyne.Container).Objects[FIXTURE_ADDRESS].(*fyne.Container).Objects[RECTANGLE].(*canvas.Rectangle).FillColor = colors.White
-						newFixture := makeNewFixture(data, i, FIXTURE_ADDRESS, value, fp.FixtureList)
-						fp.FixtureList = UpdateFixture(fp.FixtureList, fp.FixtureList[i.Row].ID, newFixture)
-						data = updateArray(fp.FixtureList)
-						for row := 0; row < len(data); row++ {
-							fp.DMXAddressEntryError[row] = false
-						}
-						err := checkDMXAddress(value)
-						if err != nil {
-							fp.DMXAddressEntryError[fp.FixtureList[i.Row].ID] = true
-							fp.FixturePanel.Refresh()
-							popupErrorPanel.Content.(*fyne.Container).Objects[0].(*widget.Label).Text = "DMX Entry Error"
-							popupErrorPanel.Content.(*fyne.Container).Objects[1].(*widget.Label).Text = err.Error()
-							popupErrorPanel.Content.(*fyne.Container).Objects[2].(*widget.Label).Text = strings.Join(reports, "\n")
-							o.(*fyne.Container).Objects[FIXTURE_ADDRESS].(*fyne.Container).Objects[TEXT].(*common.FocusEntry).SetText(data[i.Row][i.Col])
-							address, _ := strconv.Atoi(data[i.Row][i.Col])
-							fp.FixtureList[i.Row].Address = int16(address)
-							popupErrorPanel.Show()
-							buttonSave.Disable()
-							buttonSave.Importance = widget.MediumImportance
-							buttonSave.Refresh()
-						} else {
-							fp.DMXAddressEntryError[fp.FixtureList[i.Row].ID] = false
-							fp.FixturePanel.Refresh()
-							buttonSave.Enable()
-							buttonSave.Importance = widget.HighImportance
-							buttonSave.Refresh()
-						}
-					}
+				entry.OnChanged = nil
+				entry.SetText(data[i.Row][i.Col])
+				entry.OnChanged = func(value string) {
+					fp.handleAddressChanged(i, value, rect, entry, &data, popupErrorPanel, buttonSave, reports)
 				}
 				if data[i.Row][FIXTURE_TYPE] == "switch" {
-					o.(*fyne.Container).Objects[FIXTURE_ADDRESS].(*fyne.Container).Objects[TEXT].(*common.FocusEntry).Disable()
+					entry.Disable()
 				} else {
-					o.(*fyne.Container).Objects[FIXTURE_ADDRESS].(*fyne.Container).Objects[TEXT].(*common.FocusEntry).Enable()
+					entry.Enable()
 				}
-			}
-			// Update Fixture Description.
-			if i.Col == FIXTURE_DESCRIPTION {
+
+			// Update fixture description.
+			case FIXTURE_DESCRIPTION:
 				showField(FIXTURE_DESCRIPTION, o)
-				o.(*fyne.Container).Objects[FIXTURE_DESCRIPTION].(*fyne.Container).Objects[TEXT].(*common.FocusEntry).OnSubmitted = nil
-				o.(*fyne.Container).Objects[FIXTURE_DESCRIPTION].(*fyne.Container).Objects[TEXT].(*common.FocusEntry).OnSubmitted = func(string) {
+				cell := rowContainer.Objects[FIXTURE_DESCRIPTION].(*fyne.Container)
+				rect := cell.Objects[RECTANGLE].(*canvas.Rectangle)
+				entry := cell.Objects[TEXT].(*common.FocusEntry)
+
+				if fp.DescriptionEntryError[fp.FixtureList[i.Row].ID] {
+					rect.FillColor = colors.Red
+				} else {
+					rect.FillColor = colors.White
+				}
+				entry.OnSubmitted = func(string) {
 					if restoreFixtureFocus != nil {
 						fyne.Do(restoreFixtureFocus)
 					}
 				}
-				if fp.DescriptionEntryError[fp.FixtureList[i.Row].ID] {
-					o.(*fyne.Container).Objects[FIXTURE_DESCRIPTION].(*fyne.Container).Objects[RECTANGLE].(*canvas.Rectangle).FillColor = colors.Red
-				} else {
-					o.(*fyne.Container).Objects[FIXTURE_DESCRIPTION].(*fyne.Container).Objects[RECTANGLE].(*canvas.Rectangle).FillColor = colors.White
+				entry.OnChanged = nil
+				entry.SetText(data[i.Row][i.Col])
+				entry.OnChanged = func(value string) {
+					fp.handleDescriptionChanged(i, value, entry, &data, popupErrorPanel, buttonSave, reports)
 				}
-				o.(*fyne.Container).Objects[FIXTURE_DESCRIPTION].(*fyne.Container).Objects[TEXT].(*common.FocusEntry).OnChanged = nil
-				o.(*fyne.Container).Objects[FIXTURE_DESCRIPTION].(*fyne.Container).Objects[TEXT].(*common.FocusEntry).SetText(data[i.Row][i.Col])
-				o.(*fyne.Container).Objects[FIXTURE_DESCRIPTION].(*fyne.Container).Objects[TEXT].(*common.FocusEntry).OnChanged = func(value string) {
-					o.(*fyne.Container).Objects[FIXTURE_DESCRIPTION].(*fyne.Container).Objects[TEXT].(*common.FocusEntry).FocusGained()
-					newFixture := makeNewFixture(data, i, FIXTURE_DESCRIPTION, value, fp.FixtureList)
-					fp.FixtureList = UpdateFixture(fp.FixtureList, fp.FixtureList[i.Row].ID, newFixture)
-					data = updateArray(fp.FixtureList)
-					for row := 0; row < len(data); row++ {
-						fp.DescriptionEntryError[row] = false
-					}
-					err := checkTextEntry(value)
-					if err != nil {
-						fp.DescriptionEntryError[fp.FixtureList[i.Row].ID] = true
-						fp.FixturePanel.Refresh()
-						popupErrorPanel.Content.(*fyne.Container).Objects[0].(*widget.Label).Text = "Description Entry Error"
-						popupErrorPanel.Content.(*fyne.Container).Objects[1].(*widget.Label).Text = err.Error()
-						popupErrorPanel.Content.(*fyne.Container).Objects[2].(*widget.Label).Text = strings.Join(reports, "\n")
-						o.(*fyne.Container).Objects[FIXTURE_DESCRIPTION].(*fyne.Container).Objects[TEXT].(*common.FocusEntry).SetText(data[i.Row][i.Col])
-						fp.FixtureList[i.Row].Description = data[i.Row][i.Col]
-						popupErrorPanel.Show()
-						buttonSave.Disable()
-						buttonSave.Importance = widget.MediumImportance
-						buttonSave.Refresh()
-					} else {
-						fp.DescriptionEntryError[fp.FixtureList[i.Row].ID] = false
-						fp.FixturePanel.Refresh()
-						buttonSave.Enable()
-					}
-				}
-			}
-			// Update Fixture Icon selector + live preview.
-			if i.Col == FIXTURE_ICON {
+
+			// Update fixture icon.
+			case FIXTURE_ICON:
 				showField(FIXTURE_ICON, o)
-				iconCell := o.(*fyne.Container).Objects[FIXTURE_ICON].(*fyne.Container)
-				// In container.NewBorder(nil, nil, nil, rightPreview, centerSelect),
-				// Objects[0] is centerSelect, Objects[1] is rightPreview.
+				iconCell := rowContainer.Objects[FIXTURE_ICON].(*fyne.Container)
 				iconSelect := iconCell.Objects[0].(*common.FocusSelect)
 				previewStack := iconCell.Objects[1].(*fyne.Container)
 				previewImg := previewStack.Objects[1].(*fyne.Container).Objects[0].(*canvas.Image)
@@ -741,41 +578,23 @@ func NewFixturePanel(this *buttons.CurrentState, sequences []*common.Sequence, w
 
 				updatePreview := func(name string) {
 					res := icons.GetFixtureIcon(name)
-					if res == nil {
-						previewImg.Resource = nil
-						previewImg.Hidden = true
-					} else {
-						previewImg.Resource = res
-						previewImg.Hidden = false
-					}
+					previewImg.Resource = res
+					previewImg.Hidden = (res == nil)
 					previewImg.Refresh()
 				}
 
 				iconSelect.OnChanged = nil
 				iconSelect.SetSelected(iconVal)
 				updatePreview(iconVal)
-
 				iconSelect.OnChanged = func(val string) {
-					updatePreview(val)
-					storedIcon := val
-					if val == "None" {
-						storedIcon = ""
-					}
-					newFixture := makeNewFixture(data, i, FIXTURE_ICON, storedIcon, fp.FixtureList)
-					fp.FixtureList = UpdateFixture(fp.FixtureList, fp.FixtureList[i.Row].ID, newFixture)
-					data = updateArray(fp.FixtureList)
-					if restoreFixtureFocus != nil {
-						fyne.Do(restoreFixtureFocus)
-					}
+					fp.handleIconChanged(i, val, updatePreview, &data, restoreFixtureFocus)
 				}
-			}
 
-			// Update Fixture Delete Button.
-			if i.Col == FIXTURE_DELETE {
+			case FIXTURE_DELETE:
 				showField(FIXTURE_DELETE, o)
-				o.(*fyne.Container).Objects[FIXTURE_DELETE].(*widget.Button).OnTapped = nil
-				o.(*fyne.Container).Objects[FIXTURE_DELETE].(*widget.Button).SetText(data[i.Row][i.Col])
-				o.(*fyne.Container).Objects[FIXTURE_DELETE].(*widget.Button).OnTapped = func() {
+				btn := rowContainer.Objects[FIXTURE_DELETE].(*widget.Button)
+				btn.SetText(data[i.Row][i.Col])
+				btn.OnTapped = func() {
 					fp.FixtureList = deleteFixture(fp.FixtureList, fp.FixtureList[i.Row].ID)
 					data = updateArray(fp.FixtureList)
 					fp.FixturePanel.Refresh()
@@ -783,14 +602,12 @@ func NewFixturePanel(this *buttons.CurrentState, sequences []*common.Sequence, w
 						fyne.Do(restoreFixtureFocus)
 					}
 				}
-			}
 
-			// Update Fixture Add Button.
-			if i.Col == FIXTURE_ADD {
+			case FIXTURE_ADD:
 				showField(FIXTURE_ADD, o)
-				o.(*fyne.Container).Objects[FIXTURE_ADD].(*widget.Button).OnTapped = nil
-				o.(*fyne.Container).Objects[FIXTURE_ADD].(*widget.Button).SetText(data[i.Row][i.Col])
-				o.(*fyne.Container).Objects[FIXTURE_ADD].(*widget.Button).OnTapped = func() {
+				btn := rowContainer.Objects[FIXTURE_ADD].(*widget.Button)
+				btn.SetText(data[i.Row][i.Col])
+				btn.OnTapped = func() {
 					fp.FixtureList = addFixture(fp.FixtureList, fp.FixtureList[i.Row].ID)
 					data = updateArray(fp.FixtureList)
 					fp.FixturePanel.Refresh()
@@ -798,14 +615,13 @@ func NewFixturePanel(this *buttons.CurrentState, sequences []*common.Sequence, w
 						fyne.Do(restoreFixtureFocus)
 					}
 				}
-			}
 
-			// Updsate Fixture Channels or States Button.
-			if i.Col == FIXTURE_CHANNELS {
+			// Update the next step button, can select channels or switch states.
+			case FIXTURE_CHANNELS:
 				showField(FIXTURE_CHANNELS, o)
-				o.(*fyne.Container).Objects[FIXTURE_CHANNELS].(*widget.Button).OnTapped = nil
-				o.(*fyne.Container).Objects[FIXTURE_CHANNELS].(*widget.Button).SetText(data[i.Row][i.Col])
-				o.(*fyne.Container).Objects[FIXTURE_CHANNELS].(*widget.Button).OnTapped = func() {
+				btn := rowContainer.Objects[FIXTURE_CHANNELS].(*widget.Button)
+				btn.SetText(data[i.Row][i.Col])
+				btn.OnTapped = func() {
 					fixturesConfig.Fixtures = fp.FixtureList
 					var modal *widget.PopUp
 					if fp.FixtureList[i.Row].Type == "switch" {
@@ -813,7 +629,7 @@ func NewFixturePanel(this *buttons.CurrentState, sequences []*common.Sequence, w
 						if useFixture == "" {
 							useFixture = fp.FixtureList[i.Row].Label
 						}
-						modal, err = NewStatesEditor(fixturePanel, fp.FixtureList[i.Row].ID, fp.FixtureList[i.Row].UseFixture, &fp, fixturesConfig, restoreFixtureFocus)
+						modal, err = NewStatesEditor(fixturePanel, fp.FixtureList[i.Row].ID, useFixture, &fp, fixturesConfig, restoreFixtureFocus)
 						if err != nil {
 							fmt.Printf("config not found for Group %d and Fixture %d  - %s\n", fp.FixtureList[i.Row].Group, fp.FixtureList[i.Row].Number, err)
 							return
@@ -834,40 +650,33 @@ func NewFixturePanel(this *buttons.CurrentState, sequences []*common.Sequence, w
 			}
 		},
 	)
-	// Add headers
+
 	fp.FixturePanel.ShowHeaderColumn = false
 	fp.FixturePanel.CreateHeader = headerCreate
 	fp.FixturePanel.UpdateHeader = headerUpdate
 
-	fp.FixturePanel.SetColumnWidth(0, 40)   // Id
-	fp.FixturePanel.SetColumnWidth(1, 100)  // Type
-	fp.FixturePanel.SetColumnWidth(2, 100)  // Sequence Number
-	fp.FixturePanel.SetColumnWidth(3, 59)   // Fixture Number
-	fp.FixturePanel.SetColumnWidth(4, 150)  // Name
-	fp.FixturePanel.SetColumnWidth(5, 150)  // Label
-	fp.FixturePanel.SetColumnWidth(6, 80)   // Universe
-	fp.FixturePanel.SetColumnWidth(7, 50)   // DMX Address
-	fp.FixturePanel.SetColumnWidth(8, 220)  // Description
-	fp.FixturePanel.SetColumnWidth(9, 175)  // Fixture Icon
-	fp.FixturePanel.SetColumnWidth(10, 20)  // Delete Button
-	fp.FixturePanel.SetColumnWidth(11, 20)  // Add Button
-	fp.FixturePanel.SetColumnWidth(12, 130) // Channels Button
+	fp.FixturePanel.SetColumnWidth(0, 40)
+	fp.FixturePanel.SetColumnWidth(1, 100)
+	fp.FixturePanel.SetColumnWidth(2, 100)
+	fp.FixturePanel.SetColumnWidth(3, 59)
+	fp.FixturePanel.SetColumnWidth(4, 150)
+	fp.FixturePanel.SetColumnWidth(5, 150)
+	fp.FixturePanel.SetColumnWidth(6, 80)
+	fp.FixturePanel.SetColumnWidth(7, 50)
+	fp.FixturePanel.SetColumnWidth(8, 220)
+	fp.FixturePanel.SetColumnWidth(9, 175)
+	fp.FixturePanel.SetColumnWidth(10, 20)
+	fp.FixturePanel.SetColumnWidth(11, 20)
+	fp.FixturePanel.SetColumnWidth(12, 130)
 
-	// Save button.
 	doSave := func() {
 		if buttonSave != nil && buttonSave.Disabled() {
 			return
 		}
 
 		restoreFixtureFocus()
-
-		// Remove any empty "None" actions from fixture list.
 		fp.FixtureList = removeEmptyActions(fp.FixtureList)
-
-		// Insert updated fixture into fixtures.
 		fixturesConfig.Fixtures = fp.FixtureList
-
-		// Re-populate the fixture info based on the new state of fixtures.
 		fixture.PopulateFixturesInfo(fixturesConfig)
 
 		for _, sequence := range sequences {
@@ -883,82 +692,298 @@ func NewFixturePanel(this *buttons.CurrentState, sequences []*common.Sequence, w
 		override.CreateOverrides(this.SwitchSequenceNumber, fixturesConfig, switchOverrides)
 		buttons.FullClear(this, sequences, fixturesConfig, commandChannels, eventsForLaunchpad, guiButtons)
 		fixture.RefreshSequenceIcons(fixturesConfig, guiButtons)
-
-		// Check DMX addresses don't overlap.
 		reports, err = checkForNoOverlap(fixturesConfig, fp)
 		if err != nil {
 			fmt.Printf("DMX Address %s:%s \n", err, strings.Join(reports, "\n"))
 			fp.FixturePanel.Refresh()
-			popupErrorPanel.Content.(*fyne.Container).Objects[0].(*widget.Label).Text = "DMX Address"
-			popupErrorPanel.Content.(*fyne.Container).Objects[1].(*widget.Label).Text = err.Error()
-			popupErrorPanel.Content.(*fyne.Container).Objects[2].(*widget.Label).Text = strings.Join(reports, "\n")
-			popupErrorPanel.Show()
-			buttonSave.Disable()
-			buttonSave.Importance = widget.MediumImportance
-			buttonSave.Refresh()
-
+			fp.showValidationError(popupErrorPanel, buttonSave, "DMX Address", err.Error(), reports)
 			return
 		}
-
-		// Check Name is not duplicated.
 		reports, err = checkForDuplicateName(fixturesConfig, fp)
 		if err != nil {
 			fmt.Printf("Name Duplicated %s:%s \n", err, strings.Join(reports, "\n"))
 			fp.FixturePanel.Refresh()
-			popupErrorPanel.Content.(*fyne.Container).Objects[0].(*widget.Label).Text = "Name Duplicated "
-			popupErrorPanel.Content.(*fyne.Container).Objects[1].(*widget.Label).Text = err.Error()
-			popupErrorPanel.Content.(*fyne.Container).Objects[2].(*widget.Label).Text = strings.Join(reports, "\n")
-			popupErrorPanel.Show()
-			// Disable the save button.
-			buttonSave.Disable()
-			buttonSave.Importance = widget.MediumImportance
-			buttonSave.Refresh()
+			fp.showValidationError(popupErrorPanel, buttonSave, "Name Duplicated ", err.Error(), reports)
 			return
 		}
-
-		// Check Label is not duplicated.
 		reports, err = checkForDuplicateLabel(fixturesConfig, fp)
 		if err != nil {
 			fmt.Printf("Label Duplicated %s:%s \n", err, strings.Join(reports, "\n"))
 			fp.FixturePanel.Refresh()
-			popupErrorPanel.Content.(*fyne.Container).Objects[0].(*widget.Label).Text = "Label Duplicated "
-			popupErrorPanel.Content.(*fyne.Container).Objects[1].(*widget.Label).Text = err.Error()
-			popupErrorPanel.Content.(*fyne.Container).Objects[2].(*widget.Label).Text = strings.Join(reports, "\n")
-			popupErrorPanel.Show()
-			// Disable the save button.
-			buttonSave.Disable()
-			buttonSave.Importance = widget.MediumImportance
-			buttonSave.Refresh()
+			fp.showValidationError(popupErrorPanel, buttonSave, "Label Duplicated ", err.Error(), reports)
 			return
 		}
-
-		// All checks passed: enable button and close window cleanly
 		buttonSave.Enable()
 		fixturePanel.Close()
 	}
 	buttonSave = widget.NewButton("OK", doSave)
 	restoreFixtureFocus = common.BindPrimaryActionFocus(fixturePanel, buttonSave)
-
-	// Cancel button.
 	doCancel := func() {
 		restoreFixtureFocus()
 		fixturePanel.Close()
 	}
 	buttonCancel := widget.NewButton("Cancel", doCancel)
-
 	saveCancel := container.NewHBox(layout.NewSpacer(), buttonCancel, buttonSave)
-
 	main := container.NewBorder(title, nil, nil, nil, fp.FixturePanel)
 	content := container.NewBorder(nil, saveCancel, nil, nil, main)
-
 	fixturePanel.SetContent(content)
-
 	cleanupKeys := common.BindKeyboard(fixturePanel.Canvas(), doCancel, doSave)
 	fixturePanel.SetOnClosed(cleanupKeys)
-
 	return fixturePanel, nil
 }
+func (fp *FixturesPanel) syncFixtureList(data *[][]string, newFixture fixture.Fixture) {
+	fp.FixtureList = UpdateFixture(fp.FixtureList, newFixture.ID, newFixture)
+	*data = updateArray(fp.FixtureList)
+}
 
+func (fp *FixturesPanel) showValidationError(popup *widget.PopUp, saveBtn *widget.Button, title, msg string, reports []string) {
+	c := popup.Content.(*fyne.Container)
+	c.Objects[0].(*widget.Label).Text = title
+	c.Objects[1].(*widget.Label).Text = msg
+	c.Objects[2].(*widget.Label).Text = strings.Join(reports, "\n")
+	popup.Show()
+
+	saveBtn.Disable()
+	saveBtn.Importance = widget.MediumImportance
+	saveBtn.Refresh()
+}
+
+func (fp *FixturesPanel) handleTypeChanged(
+	i widget.TableCellID,
+	value string,
+	data *[][]string,
+	fixturesConfig *fixture.Fixtures,
+	restoreFocus func(),
+) {
+	if (*data)[i.Row][FIXTURE_ID] == fmt.Sprintf("%d", fp.FixtureList[i.Row].ID) {
+		newFixture := makeNewFixture(*data, i, FIXTURE_TYPE, value, fp.FixtureList)
+		if newFixture.Type == "switch" {
+			if len(newFixture.States) == 0 {
+				newFixture.Channels = []fixture.Channel{}
+				newFixture.States = []fixture.State{{Number: 1, Name: "New"}}
+			}
+			fixturesConfig.Fixtures = fp.FixtureList
+			available := GetFixtureLabelsForSwitches(fixturesConfig)
+			if len(available) > 0 {
+				newFixture.Label = available[0]
+				newFixture.UseFixture = available[0]
+			}
+		}
+		fp.syncFixtureList(data, newFixture)
+		fp.FixturePanel.Refresh()
+	}
+	if restoreFocus != nil {
+		fyne.Do(restoreFocus)
+	}
+}
+
+func (fp *FixturesPanel) handleGroupChanged(
+	i widget.TableCellID,
+	groupName string,
+	data *[][]string,
+	groupConfig *fixture.Groups,
+	restoreFocus func(),
+) {
+	newFixture := makeNewFixture(*data, i, FIXTURE_GROUP, getGroupFromName(groupConfig, groupName), fp.FixtureList)
+	fp.syncFixtureList(data, newFixture)
+	if restoreFocus != nil {
+		fyne.Do(restoreFocus)
+	}
+}
+
+func (fp *FixturesPanel) handleNumberChanged(
+	i widget.TableCellID,
+	value string,
+	data *[][]string,
+	restoreFocus func(),
+) {
+	newFixture := makeNewFixture(*data, i, FIXTURE_NUMBER, value, fp.FixtureList)
+	fp.syncFixtureList(data, newFixture)
+	if restoreFocus != nil {
+		fyne.Do(restoreFocus)
+	}
+}
+
+func (fp *FixturesPanel) handleNameChanged(
+	i widget.TableCellID,
+	value string,
+	entry *common.FocusEntry,
+	data *[][]string,
+	popup *widget.PopUp,
+	saveBtn *widget.Button,
+	reports []string,
+) {
+	if value == "" {
+		return
+	}
+	entry.FocusGained()
+	newFixture := makeNewFixture(*data, i, FIXTURE_NAME, value, fp.FixtureList)
+	fp.syncFixtureList(data, newFixture)
+
+	for row := 0; row < len(*data); row++ {
+		fp.NameEntryError[row] = false
+	}
+
+	if err := checkTextEntry(value); err != nil {
+		fp.NameEntryError[fp.FixtureList[i.Row].ID] = true
+		fp.FixturePanel.Refresh()
+		entry.SetText((*data)[i.Row][i.Col])
+		fp.FixtureList[i.Row].Name = (*data)[i.Row][i.Col]
+		fp.showValidationError(popup, saveBtn, "Name Entry Error", err.Error(), reports)
+		return
+	}
+
+	fp.NameEntryError[fp.FixtureList[i.Row].ID] = false
+	fp.FixturePanel.Refresh()
+	saveBtn.Enable()
+}
+
+func (fp *FixturesPanel) handleSwitchLabelChanged(
+	i widget.TableCellID,
+	value string,
+	data *[][]string,
+	restoreFocus func(),
+) {
+	newFixture := makeNewFixture(*data, i, FIXTURE_LABEL, value, fp.FixtureList)
+	fp.syncFixtureList(data, newFixture)
+	fp.FixturePanel.Refresh()
+	if restoreFocus != nil {
+		fyne.Do(restoreFocus)
+	}
+}
+
+func (fp *FixturesPanel) handleTextLabelChanged(
+	i widget.TableCellID,
+	value string,
+	entry *common.FocusEntry,
+	data *[][]string,
+	popup *widget.PopUp,
+	saveBtn *widget.Button,
+	reports []string,
+) {
+	entry.FocusGained()
+	newFixture := makeNewFixture(*data, i, FIXTURE_LABEL, value, fp.FixtureList)
+	fp.syncFixtureList(data, newFixture)
+
+	for row := 0; row < len(*data); row++ {
+		fp.LabelEntryError[row] = false
+	}
+
+	if err := checkTextEntry(value); err != nil {
+		fp.LabelEntryError[fp.FixtureList[i.Row].ID] = true
+		fp.FixturePanel.Refresh()
+		entry.SetText((*data)[i.Row][i.Col])
+		fp.FixtureList[i.Row].Label = (*data)[i.Row][i.Col]
+		fp.showValidationError(popup, saveBtn, "Label Entry Error", err.Error(), reports)
+		return
+	}
+
+	fp.LabelEntryError[fp.FixtureList[i.Row].ID] = false
+	fp.FixturePanel.Refresh()
+	saveBtn.Enable()
+}
+
+func (fp *FixturesPanel) handleUniverseChanged(
+	i widget.TableCellID,
+	val string,
+	data *[][]string,
+	restoreFocus func(),
+) {
+	newFixture := makeNewFixture(*data, i, FIXTURE_UNIVERSE, val, fp.FixtureList)
+	fp.syncFixtureList(data, newFixture)
+	if restoreFocus != nil {
+		fyne.Do(restoreFocus)
+	}
+}
+
+func (fp *FixturesPanel) handleAddressChanged(
+	i widget.TableCellID,
+	value string,
+	rect *canvas.Rectangle,
+	entry *common.FocusEntry,
+	data *[][]string,
+	popup *widget.PopUp,
+	saveBtn *widget.Button,
+	reports []string,
+) {
+	if value == "" {
+		return
+	}
+	entry.FocusGained()
+	rect.FillColor = colors.White
+	newFixture := makeNewFixture(*data, i, FIXTURE_ADDRESS, value, fp.FixtureList)
+	fp.syncFixtureList(data, newFixture)
+
+	for row := 0; row < len(*data); row++ {
+		fp.DMXAddressEntryError[row] = false
+	}
+
+	if err := checkDMXAddress(value); err != nil {
+		fp.DMXAddressEntryError[fp.FixtureList[i.Row].ID] = true
+		fp.FixturePanel.Refresh()
+		entry.SetText((*data)[i.Row][i.Col])
+		address, _ := strconv.Atoi((*data)[i.Row][i.Col])
+		fp.FixtureList[i.Row].Address = int16(address)
+		fp.showValidationError(popup, saveBtn, "DMX Entry Error", err.Error(), reports)
+		return
+	}
+
+	fp.DMXAddressEntryError[fp.FixtureList[i.Row].ID] = false
+	fp.FixturePanel.Refresh()
+	saveBtn.Enable()
+	saveBtn.Importance = widget.HighImportance
+	saveBtn.Refresh()
+}
+
+func (fp *FixturesPanel) handleDescriptionChanged(
+	i widget.TableCellID,
+	value string,
+	entry *common.FocusEntry,
+	data *[][]string,
+	popup *widget.PopUp,
+	saveBtn *widget.Button,
+	reports []string,
+) {
+	entry.FocusGained()
+	newFixture := makeNewFixture(*data, i, FIXTURE_DESCRIPTION, value, fp.FixtureList)
+	fp.syncFixtureList(data, newFixture)
+
+	for row := 0; row < len(*data); row++ {
+		fp.DescriptionEntryError[row] = false
+	}
+
+	if err := checkTextEntry(value); err != nil {
+		fp.DescriptionEntryError[fp.FixtureList[i.Row].ID] = true
+		fp.FixturePanel.Refresh()
+		entry.SetText((*data)[i.Row][i.Col])
+		fp.FixtureList[i.Row].Description = (*data)[i.Row][i.Col]
+		fp.showValidationError(popup, saveBtn, "Description Entry Error", err.Error(), reports)
+		return
+	}
+
+	fp.DescriptionEntryError[fp.FixtureList[i.Row].ID] = false
+	fp.FixturePanel.Refresh()
+	saveBtn.Enable()
+}
+
+func (fp *FixturesPanel) handleIconChanged(
+	i widget.TableCellID,
+	val string,
+	updatePreview func(string),
+	data *[][]string,
+	restoreFocus func(),
+) {
+	updatePreview(val)
+	storedIcon := val
+	if val == "None" {
+		storedIcon = ""
+	}
+	newFixture := makeNewFixture(*data, i, FIXTURE_ICON, storedIcon, fp.FixtureList)
+	fp.syncFixtureList(data, newFixture)
+	if restoreFocus != nil {
+		fyne.Do(restoreFocus)
+	}
+}
 func findNextStep(value string) (nextStep string) {
 	if value == "switch" {
 		nextStep = "States ->"
@@ -1004,7 +1029,6 @@ func getGroupName(groupConfig *fixture.Groups, groupNumber string) string {
 }
 
 func checkForDuplicateName(fixtures *fixture.Fixtures, fp FixturesPanel) ([]string, error) {
-
 	if debug {
 		fmt.Printf("checkForDuplicateName\n")
 	}
@@ -1017,14 +1041,12 @@ func checkForDuplicateName(fixtures *fixture.Fixtures, fp FixturesPanel) ([]stri
 			if fixture.Type != "switch" && fixture.ID != testfixture.ID {
 				if len(strings.TrimSpace(fixture.Name)) == 0 {
 					fp.NameEntryError[fixture.ID] = true
-					// We have an empty name
 					err = fmt.Errorf("empty name")
 					reports = append(reports, fmt.Sprintf("empty name on fixture ID %d and ID %d with name %s", fixture.ID, testfixture.ID, fixture.Name))
 					return reports, err
 				}
 				if fixture.Name == testfixture.Name {
 					fp.NameEntryError[fixture.ID] = true
-					// We have an duplicate name
 					err = fmt.Errorf("duplicate names")
 					reports = append(reports, fmt.Sprintf("duplicate names on fixture ID %d and ID %d with name %s", fixture.ID, testfixture.ID, fixture.Name))
 				}
@@ -1035,7 +1057,6 @@ func checkForDuplicateName(fixtures *fixture.Fixtures, fp FixturesPanel) ([]stri
 }
 
 func checkForDuplicateLabel(fixtures *fixture.Fixtures, fp FixturesPanel) ([]string, error) {
-
 	if debug {
 		fmt.Printf("checkForDuplicateLabel\n")
 	}
@@ -1048,7 +1069,6 @@ func checkForDuplicateLabel(fixtures *fixture.Fixtures, fp FixturesPanel) ([]str
 			if fixture.Type != "switch" && fixture.ID != testfixture.ID {
 				if fixture.Label == testfixture.Label {
 					fp.LabelEntryError[fixture.ID] = true
-					// We have an duplicate label
 					err = fmt.Errorf("duplicate labels")
 					reports = append(reports, fmt.Sprintf("duplicate label on fixture ID %d and ID %d with label %s", fixture.ID, testfixture.ID, fixture.Label))
 				}
@@ -1059,7 +1079,6 @@ func checkForDuplicateLabel(fixtures *fixture.Fixtures, fp FixturesPanel) ([]str
 }
 
 func checkForNoOverlap(fixtures *fixture.Fixtures, fp FixturesPanel) ([]string, error) {
-
 	if debug {
 		fmt.Printf("checkForNoOverlap\n")
 	}
@@ -1077,11 +1096,9 @@ func checkForNoOverlap(fixtures *fixture.Fixtures, fp FixturesPanel) ([]string, 
 			if u2 < 1 {
 				u2 = 1
 			}
-			// Only check for overlapping addresses when both fixtures are on the same universe
 			if f.Type != "switch" && testfixture.Type != "switch" && f.ID != testfixture.ID && u1 == u2 {
 				if checkOverlap(int(f.Address), int(f.Address)+len(f.Channels), int(testfixture.Address), int(testfixture.Address)+len(testfixture.Channels)) {
 					fp.DMXAddressEntryError[f.ID] = true
-					// We have an overlapping DMX address.
 					err = fmt.Errorf("overlapping DMX Address")
 					reports = append(reports, fmt.Sprintf("overlapping DMX Address on Universe %d: fixture %s with fixture %s", u1, f.Name, testfixture.Name))
 					return reports, err
@@ -1093,7 +1110,6 @@ func checkForNoOverlap(fixtures *fixture.Fixtures, fp FixturesPanel) ([]string, 
 }
 
 func GetFixtureLabelsForSwitches(fixtures *fixture.Fixtures) []string {
-
 	if debug {
 		fmt.Printf("GetFixtureLabelsForSwitches\n")
 	}
@@ -1108,7 +1124,6 @@ func GetFixtureLabelsForSwitches(fixtures *fixture.Fixtures) []string {
 }
 
 func UpdateFixture(fixtures []fixture.Fixture, id int, newItem fixture.Fixture) []fixture.Fixture {
-
 	if debug {
 		fmt.Printf("UpdateFixture\n")
 	}
@@ -1116,17 +1131,14 @@ func UpdateFixture(fixtures []fixture.Fixture, id int, newItem fixture.Fixture) 
 	newFixtures := []fixture.Fixture{}
 	for _, fixture := range fixtures {
 		if fixture.ID == id {
-			// update the settings information.
 			newFixtures = append(newFixtures, newItem)
 		} else {
-			// just add what was there before.
 			newFixtures = append(newFixtures, fixture)
 		}
 	}
 	return newFixtures
 }
 
-// checkOverlap
 func checkOverlap(aStart int, aEnd int, bStart int, bEnd int) bool {
 	if debug {
 		fmt.Printf("checkOverlap\n")
@@ -1135,7 +1147,6 @@ func checkOverlap(aStart int, aEnd int, bStart int, bEnd int) bool {
 }
 
 func checkDMXAddress(value string) error {
-
 	if len(strings.TrimSpace(value)) == 0 || len(value) == 0 {
 		return fmt.Errorf("DMX error, value is empty")
 	}
@@ -1154,30 +1165,22 @@ func checkDMXAddress(value string) error {
 }
 
 func checkDMXValue(value string) error {
-
 	if len(strings.TrimSpace(value)) == 0 || len(value) == 0 {
 		return fmt.Errorf("DMX Value error, value is empty")
 	}
 
-	// Filter out any characters and special characters.
 	var IsRangeOrNumber = regexp.MustCompile(`^[0-9\-]+$`).MatchString
 	if !IsRangeOrNumber(value) {
 		return fmt.Errorf("DMX Value error, must only numbers, ranges can be specified e.g. 10-20")
 	}
 
-	// No check the numbers in a range.
 	if strings.Contains(value, "-") {
-		// We've found a range of values.
-		// Find the start value
 		numbers := strings.Split(value, "-")
 
-		// Now apply the range depending on the speed
-		// Check the start of the range.
 		err := checkDMXnumber(numbers[0])
 		if err != nil {
 			return err
 		}
-		// Check the stop value of the range.
 		if numbers[1] != "" {
 			err = checkDMXnumber(numbers[1])
 			if err != nil {
@@ -1185,12 +1188,10 @@ func checkDMXValue(value string) error {
 			}
 		}
 
-		// Check the range makes sense.
 		if numbers[1] < numbers[0] && numbers[1] != "" {
 			return fmt.Errorf("second value in range must be greater than first")
 		}
 	} else {
-		// Check the single value (no range case).
 		err := checkDMXnumber(value)
 		if err != nil {
 			return err
@@ -1200,7 +1201,6 @@ func checkDMXValue(value string) error {
 }
 
 func checkDMXnumber(value string) error {
-
 	if debug {
 		fmt.Printf("checkDMXnumber: checking value %s\n", value)
 	}
@@ -1223,7 +1223,6 @@ func checkDMXnumber(value string) error {
 }
 
 func checkTextEntry(value string) error {
-
 	if debug {
 		fmt.Printf("checkTextEntry %s\n", value)
 	}
@@ -1243,10 +1242,7 @@ func checkTextEntry(value string) error {
 	return nil
 }
 
-// addFixture inserts a new default fixture immediately after the fixture with the given ID
-// and re-indexes all fixture IDs sequentially.
 func addFixture(fixtures []fixture.Fixture, id int) []fixture.Fixture {
-
 	if debug {
 		fmt.Printf("AddFixture\n")
 	}
@@ -1284,7 +1280,6 @@ func addFixture(fixtures []fixture.Fixture, id int) []fixture.Fixture {
 		}
 	}
 
-	// Append at the end if the target ID wasn't found.
 	if !added {
 		newFixture.ID = len(outItems) + 1
 		outItems = append(outItems, newFixture)
@@ -1293,10 +1288,7 @@ func addFixture(fixtures []fixture.Fixture, id int) []fixture.Fixture {
 	return outItems
 }
 
-// deleteFixture removes the fixture with the given ID, re-indexes the remaining IDs sequentially,
-// and creates a default placeholder fixture if the list becomes empty.
 func deleteFixture(fixtureList []fixture.Fixture, id int) []fixture.Fixture {
-
 	if debug {
 		fmt.Printf("DeleteFixture\n")
 	}
@@ -1310,7 +1302,6 @@ func deleteFixture(fixtureList []fixture.Fixture, id int) []fixture.Fixture {
 	}
 
 	if len(outItems) == 0 {
-		// Create a default fixture with one default channel.
 		emptyValue := int16(0)
 		outItems = append(outItems, fixture.Fixture{
 			ID:          1,
@@ -1336,7 +1327,6 @@ func deleteFixture(fixtureList []fixture.Fixture, id int) []fixture.Fixture {
 }
 
 func hideAllFields(o fyne.CanvasObject) {
-
 	if debug {
 		fmt.Printf("hideAllFields\n")
 	}
@@ -1364,7 +1354,6 @@ func hideAllFields(o fyne.CanvasObject) {
 }
 
 func showField(field int, o fyne.CanvasObject) {
-
 	if debug {
 		fmt.Printf("showField\n")
 	}
@@ -1404,17 +1393,12 @@ func showField(field int, o fyne.CanvasObject) {
 		c.Objects[FIXTURE_CHANNELS].Show()
 	}
 }
-
 func makeNewFixture(data [][]string, i widget.TableCellID, field int, value string, fixtureList []fixture.Fixture) fixture.Fixture {
-
 	if debug {
 		fmt.Printf("makeNewFixture\n")
 	}
-
-	// Set up all the default values.
 	newFixture := fixture.Fixture{}
 	newFixture.ID, _ = strconv.Atoi(data[i.Row][FIXTURE_ID])
-
 	newFixture.Type = data[i.Row][FIXTURE_TYPE]
 	newFixture.Label = data[i.Row][FIXTURE_LABEL]
 	newFixture.Name = data[i.Row][FIXTURE_NAME]
@@ -1432,50 +1416,37 @@ func makeNewFixture(data [][]string, i widget.TableCellID, field int, value stri
 	newFixture.Universe = universe
 	address, _ := strconv.Atoi(data[i.Row][FIXTURE_ADDRESS])
 	newFixture.Address = int16(address)
-
-	// Set up the pointers to further data.
 	newFixture.Channels = fixtureList[i.Row].Channels
 	newFixture.States = fixtureList[i.Row].States
 	newFixture.FixtureInfo = fixtureList[i.Row].FixtureInfo
 	newFixture.UseFixture = fixtureList[i.Row].UseFixture
-
-	// Now setup the new selected value.
 	switch {
 	case field == FIXTURE_ID:
 		id, _ := strconv.Atoi(value)
 		newFixture.ID = id
-
 	case field == FIXTURE_TYPE:
 		newFixture.Type = value
-
 	case field == FIXTURE_GROUP:
 		group, _ := strconv.Atoi(value)
 		newFixture.Group = group
-
 	case field == FIXTURE_NUMBER:
 		number, _ := strconv.Atoi(value)
 		newFixture.Number = number
-
 	case field == FIXTURE_NAME:
 		newFixture.Name = value
-
 	case field == FIXTURE_LABEL:
 		newFixture.Label = value
 		if newFixture.Type == "switch" {
 			newFixture.UseFixture = value
 		}
-
 	case field == FIXTURE_UNIVERSE:
 		universe, _ := strconv.Atoi(value)
 		newFixture.Universe = universe
-
 	case field == FIXTURE_ADDRESS:
 		address, _ := strconv.Atoi(value)
 		newFixture.Address = int16(address)
-
 	case field == FIXTURE_DESCRIPTION:
 		newFixture.Description = value
-
 	case field == FIXTURE_ICON:
 		if value == "None" {
 			newFixture.Icon = ""
@@ -1497,7 +1468,6 @@ func headerCreate() fyne.CanvasObject {
 	h.SetText("000")
 	return h
 }
-
 func headerUpdate(id widget.TableCellID, o fyne.CanvasObject) {
 	header := o.(*ActiveHeader)
 	header.TextStyle.Bold = true
@@ -1532,24 +1502,17 @@ func headerUpdate(id widget.TableCellID, o fyne.CanvasObject) {
 		header.SetText("Select")
 	}
 }
-
 func (h *ActiveHeader) Tapped(_ *fyne.PointEvent) {
 	if h.OnTapped != nil {
 		h.OnTapped()
 	}
 }
-
 func (h *ActiveHeader) TappedSecondary(_ *fyne.PointEvent) {
 }
-
 func removeEmptyActions(fixtureList []fixture.Fixture) []fixture.Fixture {
-
 	var newFixtureList []fixture.Fixture
-
 	for _, f := range fixtureList {
-
 		newFixture := fixture.Fixture{}
-
 		newFixture.ID = f.ID
 		newFixture.Name = f.Name
 		newFixture.Label = f.Label
@@ -1561,14 +1524,10 @@ func removeEmptyActions(fixtureList []fixture.Fixture) []fixture.Fixture {
 		newFixture.Universe = f.Universe
 		newFixture.Address = f.Address
 		newFixture.Channels = f.Channels
-
 		newFixture.FixtureInfo = f.FixtureInfo
 		newFixture.UseFixture = f.UseFixture
-
 		newStates := []fixture.State{}
-
 		for _, state := range f.States {
-
 			newState := fixture.State{}
 			newActions := []fixture.Action{}
 			for _, action := range state.Actions {
@@ -1576,7 +1535,6 @@ func removeEmptyActions(fixtureList []fixture.Fixture) []fixture.Fixture {
 					newActions = append(newActions, action)
 				}
 			}
-
 			newState.Name = state.Name
 			newState.Number = state.Number
 			newState.Label = state.Label
@@ -1585,13 +1543,10 @@ func removeEmptyActions(fixtureList []fixture.Fixture) []fixture.Fixture {
 			newState.Actions = newActions
 			newState.Settings = state.Settings
 			newState.Flash = state.Flash
-
 			newStates = append(newStates, newState)
-
 		}
 		newFixture.States = newStates
 		newFixtureList = append(newFixtureList, newFixture)
-
 	}
 	return newFixtureList
 }

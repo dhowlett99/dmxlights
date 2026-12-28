@@ -21,6 +21,13 @@ import (
 	"reflect"
 	"testing"
 
+	"fyne.io/fyne/v2"
+	"fyne.io/fyne/v2/canvas"
+	"fyne.io/fyne/v2/container"
+	"fyne.io/fyne/v2/test"
+	"fyne.io/fyne/v2/widget"
+	"github.com/dhowlett99/dmxlights/pkg/colors"
+	"github.com/dhowlett99/dmxlights/pkg/common"
 	"github.com/dhowlett99/dmxlights/pkg/fixture"
 )
 
@@ -474,7 +481,7 @@ func makeTestChannels(count int) []fixture.Channel {
 	return channels
 }
 
-func TestCheckForNoOverlap(t *testing.T) {
+func TestCheckForNoOverlap2(t *testing.T) {
 	tests := []struct {
 		name          string
 		fixtures      []fixture.Fixture
@@ -552,5 +559,381 @@ func TestCheckForNoOverlap(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+func newTestFixturesPanel(t *testing.T) (*FixturesPanel, [][]string, *fixture.Fixtures, *fixture.Groups, *widget.PopUp, *widget.Button) {
+	t.Helper()
+	app := test.NewApp()
+	t.Cleanup(app.Quit)
+
+	win := test.NewWindow(widget.NewLabel("test"))
+	t.Cleanup(win.Close)
+
+	fixturesConfig := &fixture.Fixtures{
+		Fixtures: []fixture.Fixture{
+			{
+				ID:          1,
+				Type:        "rgb",
+				Group:       1,
+				Number:      1,
+				Name:        "Front Wash 1",
+				Label:       "Wash1",
+				Universe:    1,
+				Address:     1,
+				Description: "Front RGB Wash",
+				Icon:        "LED Par",
+				Channels:    []fixture.Channel{{Number: 1, Name: "Red1"}},
+			},
+			{
+				ID:          2,
+				Type:        "scanner",
+				Group:       3,
+				Number:      1,
+				Name:        "Claypaky Sharpy",
+				Label:       "Sharpy",
+				Universe:    1,
+				Address:     10,
+				Description: "Beam Moving Head",
+				Icon:        "Moving Head",
+				Channels:    []fixture.Channel{{Number: 1, Name: "Pan"}},
+			},
+			{
+				ID:          3,
+				Type:        "switch",
+				Group:       2,
+				Number:      1,
+				Name:        "Switch 1",
+				Label:       "Wash1",
+				UseFixture:  "Wash1",
+				Universe:    1,
+				Address:     0,
+				Description: "Switch Control",
+				States:      []fixture.State{{Number: 1, Name: "New"}},
+			},
+		},
+	}
+
+	groupConfig := &fixture.Groups{
+		Groups: []fixture.Group{
+			{Number: "1", Name: "Wash"},
+			{Number: "2", Name: "Switch"},
+			{Number: "3", Name: "Scanner"},
+		},
+	}
+
+	data := makeArray(fixturesConfig)
+
+	fp := &FixturesPanel{
+		Fixtures:              fixturesConfig,
+		FixtureList:           append([]fixture.Fixture(nil), fixturesConfig.Fixtures...),
+		DMXAddressEntryError:  make(map[int]bool),
+		NameEntryError:        make(map[int]bool),
+		LabelEntryError:       make(map[int]bool),
+		DescriptionEntryError: make(map[int]bool),
+	}
+
+	fp.FixturePanel = widget.NewTable(
+		func() (int, int) { return len(data), len(data[0]) },
+		func() fyne.CanvasObject { return widget.NewLabel("") },
+		func(widget.TableCellID, fyne.CanvasObject) {},
+	)
+
+	popup := widget.NewModalPopUp(
+		container.NewVBox(
+			widget.NewLabel("Title"),
+			widget.NewLabel("Message"),
+			widget.NewLabel("Report"),
+		),
+		win.Canvas(),
+	)
+	saveBtn := widget.NewButton("OK", func() {})
+
+	return fp, data, fixturesConfig, groupConfig, popup, saveBtn
+}
+
+func TestHandleTypeChanged_ToSwitchInitializesStatesAndTargetLabel(t *testing.T) {
+	fp, data, fixturesConfig, _, _, _ := newTestFixturesPanel(t)
+
+	// Convert row 1 (Claypaky Sharpy, scanner) into a switch.
+	fp.handleTypeChanged(widget.TableCellID{Row: 1, Col: FIXTURE_TYPE}, "switch", &data, fixturesConfig, nil)
+
+	got := fp.FixtureList[1]
+	if got.Type != "switch" {
+		t.Fatalf("Type = %q, want %q", got.Type, "switch")
+	}
+	if len(got.States) != 1 || got.States[0].Name != "New" {
+		t.Fatalf("States = %+v, want 1 default 'New' state", got.States)
+	}
+	if got.Label != "Wash1" || got.UseFixture != "Wash1" {
+		t.Errorf("Label=%q UseFixture=%q, want both %q", got.Label, got.UseFixture, "Wash1")
+	}
+	if data[1][FIXTURE_CHANNELS] != "States ->" {
+		t.Errorf("data[1][FIXTURE_CHANNELS] = %q, want %q", data[1][FIXTURE_CHANNELS], "States ->")
+	}
+}
+
+func TestHandleSwitchLabelChanged_UpdatesLabelAndUseFixture(t *testing.T) {
+	fp, data, _, _, _, _ := newTestFixturesPanel(t)
+
+	fp.handleSwitchLabelChanged(widget.TableCellID{Row: 2, Col: FIXTURE_LABEL}, "Sharpy", &data, nil)
+
+	if fp.FixtureList[2].Label != "Sharpy" {
+		t.Errorf("Label = %q, want %q", fp.FixtureList[2].Label, "Sharpy")
+	}
+	if fp.FixtureList[2].UseFixture != "Sharpy" {
+		t.Errorf("UseFixture = %q, want %q", fp.FixtureList[2].UseFixture, "Sharpy")
+	}
+	if data[2][FIXTURE_LABEL] != "Sharpy" {
+		t.Errorf("data[2][FIXTURE_LABEL] = %q, want %q", data[2][FIXTURE_LABEL], "Sharpy")
+	}
+}
+
+func TestHandleGroupNumberAndUniverseChanged(t *testing.T) {
+	fp, data, _, groupConfig, _, _ := newTestFixturesPanel(t)
+
+	fp.handleGroupChanged(widget.TableCellID{Row: 0, Col: FIXTURE_GROUP}, "Scanner", &data, groupConfig, nil)
+	if fp.FixtureList[0].Group != 3 || data[0][FIXTURE_GROUP] != "3" {
+		t.Errorf("Group = %d (data=%q), want 3", fp.FixtureList[0].Group, data[0][FIXTURE_GROUP])
+	}
+
+	fp.handleNumberChanged(widget.TableCellID{Row: 0, Col: FIXTURE_NUMBER}, "5", &data, nil)
+	if fp.FixtureList[0].Number != 5 || data[0][FIXTURE_NUMBER] != "5" {
+		t.Errorf("Number = %d (data=%q), want 5", fp.FixtureList[0].Number, data[0][FIXTURE_NUMBER])
+	}
+
+	fp.handleUniverseChanged(widget.TableCellID{Row: 0, Col: FIXTURE_UNIVERSE}, "2", &data, nil)
+	if fp.FixtureList[0].Universe != 2 || data[0][FIXTURE_UNIVERSE] != "2" {
+		t.Errorf("Universe = %d (data=%q), want 2", fp.FixtureList[0].Universe, data[0][FIXTURE_UNIVERSE])
+	}
+}
+
+func TestHandleNameChanged_ValidAndInvalid(t *testing.T) {
+	fp, data, _, _, popup, saveBtn := newTestFixturesPanel(t)
+	entry := common.NewFocusEntry(func() {}, nil)
+
+	// Invalid characters should set NameEntryError and disable saveBtn.
+	fp.handleNameChanged(widget.TableCellID{Row: 0, Col: FIXTURE_NAME}, "Bad@Name!", entry, &data, popup, saveBtn, nil)
+	if !fp.NameEntryError[1] {
+		t.Errorf("expected NameEntryError[1] = true for invalid name")
+	}
+	if !saveBtn.Disabled() {
+		t.Errorf("expected saveBtn to be disabled on invalid name")
+	}
+
+	// Valid name should clear error and re-enable saveBtn.
+	fp.handleNameChanged(widget.TableCellID{Row: 0, Col: FIXTURE_NAME}, "Front Wash A", entry, &data, popup, saveBtn, nil)
+	if fp.NameEntryError[1] {
+		t.Errorf("expected NameEntryError[1] = false for valid name")
+	}
+	if saveBtn.Disabled() {
+		t.Errorf("expected saveBtn to be enabled on valid name")
+	}
+	if fp.FixtureList[0].Name != "Front Wash A" {
+		t.Errorf("Name = %q, want %q", fp.FixtureList[0].Name, "Front Wash A")
+	}
+}
+
+func TestHandleTextLabelAndDescriptionChanged(t *testing.T) {
+	fp, data, _, _, popup, saveBtn := newTestFixturesPanel(t)
+	entry := common.NewFocusEntry(func() {}, nil)
+
+	// Invalid text label disables save button.
+	fp.handleTextLabelChanged(widget.TableCellID{Row: 0, Col: FIXTURE_LABEL}, "Bad#Label", entry, &data, popup, saveBtn, nil)
+	if !fp.LabelEntryError[1] || !saveBtn.Disabled() {
+		t.Errorf("expected LabelEntryError[1]=true and saveBtn disabled")
+	}
+
+	// Valid text label clears error.
+	fp.handleTextLabelChanged(widget.TableCellID{Row: 0, Col: FIXTURE_LABEL}, "Wash_1", entry, &data, popup, saveBtn, nil)
+	if fp.LabelEntryError[1] || saveBtn.Disabled() || fp.FixtureList[0].Label != "Wash_1" {
+		t.Errorf("expected valid label 'Wash_1' with error cleared, got label=%q err=%v", fp.FixtureList[0].Label, fp.LabelEntryError[1])
+	}
+
+	// Invalid description disables save button.
+	fp.handleDescriptionChanged(widget.TableCellID{Row: 0, Col: FIXTURE_DESCRIPTION}, "", entry, &data, popup, saveBtn, nil)
+	if !fp.DescriptionEntryError[1] || !saveBtn.Disabled() {
+		t.Errorf("expected DescriptionEntryError[1]=true and saveBtn disabled")
+	}
+
+	// Valid description clears error.
+	fp.handleDescriptionChanged(widget.TableCellID{Row: 0, Col: FIXTURE_DESCRIPTION}, "Updated Wash Desc", entry, &data, popup, saveBtn, nil)
+	if fp.DescriptionEntryError[1] || saveBtn.Disabled() || fp.FixtureList[0].Description != "Updated Wash Desc" {
+		t.Errorf("expected valid description with error cleared, got desc=%q err=%v", fp.FixtureList[0].Description, fp.DescriptionEntryError[1])
+	}
+}
+
+func TestHandleAddressChanged_ValidAndOutOfRange(t *testing.T) {
+	fp, data, _, _, popup, saveBtn := newTestFixturesPanel(t)
+	rect := canvas.NewRectangle(colors.White)
+	entry := common.NewFocusEntry(func() {}, nil)
+
+	// Out-of-range DMX address (> 512) sets error and disables saveBtn.
+	fp.handleAddressChanged(widget.TableCellID{Row: 0, Col: FIXTURE_ADDRESS}, "999", rect, entry, &data, popup, saveBtn, nil)
+	if !fp.DMXAddressEntryError[1] || !saveBtn.Disabled() {
+		t.Errorf("expected DMXAddressEntryError[1]=true and saveBtn disabled for address 999")
+	}
+
+	// Valid DMX address updates Address and re-enables saveBtn.
+	fp.handleAddressChanged(widget.TableCellID{Row: 0, Col: FIXTURE_ADDRESS}, "42", rect, entry, &data, popup, saveBtn, nil)
+	if fp.DMXAddressEntryError[1] || saveBtn.Disabled() {
+		t.Errorf("expected valid address 42 to clear error and enable saveBtn")
+	}
+	if fp.FixtureList[0].Address != 42 || data[0][FIXTURE_ADDRESS] != "42" {
+		t.Errorf("Address = %d (data=%q), want 42", fp.FixtureList[0].Address, data[0][FIXTURE_ADDRESS])
+	}
+}
+
+func TestHandleIconChanged_SetsAndClearsIcon(t *testing.T) {
+	fp, data, _, _, _, _ := newTestFixturesPanel(t)
+	previewed := ""
+	updatePreview := func(name string) { previewed = name }
+
+	fp.handleIconChanged(widget.TableCellID{Row: 0, Col: FIXTURE_ICON}, "LED Bar (4 Dots)", updatePreview, &data, nil)
+	if fp.FixtureList[0].Icon != "LED Bar (4 Dots)" || previewed != "LED Bar (4 Dots)" {
+		t.Errorf("Icon=%q previewed=%q, want 'LED Bar (4 Dots)'", fp.FixtureList[0].Icon, previewed)
+	}
+
+	fp.handleIconChanged(widget.TableCellID{Row: 0, Col: FIXTURE_ICON}, "None", updatePreview, &data, nil)
+	if fp.FixtureList[0].Icon != "" || data[0][FIXTURE_ICON] != "None" {
+		t.Errorf("Icon=%q data=%q, want empty stored icon and 'None' display", fp.FixtureList[0].Icon, data[0][FIXTURE_ICON])
+	}
+}
+
+func TestAddAndDeleteFixture(t *testing.T) {
+	initial := []fixture.Fixture{
+		{ID: 1, Name: "First", Type: "rgb"},
+		{ID: 2, Name: "Second", Type: "scanner"},
+	}
+
+	// Insert after ID 1 and verify sequential ID re-indexing.
+	afterAdd := addFixture(initial, 1)
+	if len(afterAdd) != 3 {
+		t.Fatalf("len(afterAdd) = %d, want 3", len(afterAdd))
+	}
+	if afterAdd[0].Name != "First" || afterAdd[1].Name != "Fixture 2" || afterAdd[2].Name != "Second" {
+		t.Errorf("unexpected order after addFixture: %+v", afterAdd)
+	}
+	for idx, f := range afterAdd {
+		if f.ID != idx+1 {
+			t.Errorf("afterAdd[%d].ID = %d, want %d", idx, f.ID, idx+1)
+		}
+	}
+
+	// Delete middle fixture (ID 2) and verify IDs re-index to 1..2.
+	afterDel := deleteFixture(afterAdd, 2)
+	if len(afterDel) != 2 {
+		t.Fatalf("len(afterDel) = %d, want 2", len(afterDel))
+	}
+	if afterDel[0].ID != 1 || afterDel[0].Name != "First" || afterDel[1].ID != 2 || afterDel[1].Name != "Second" {
+		t.Errorf("unexpected fixtures after deleteFixture: %+v", afterDel)
+	}
+
+	// Deleting the final remaining fixture creates a default placeholder fixture.
+	single := deleteFixture(afterDel[:1], 1)
+	if len(single) != 1 || single[0].ID != 1 || single[0].Name != "Fixture 1" {
+		t.Errorf("expected default placeholder fixture when deleting last item, got %+v", single)
+	}
+}
+
+func TestCheckForNoOverlap(t *testing.T) {
+	fp := FixturesPanel{
+		DMXAddressEntryError: make(map[int]bool),
+	}
+
+	// Non-overlapping on Universe 1 (ch 1..3 and ch 4..6) + overlapping address on Universe 2 (ch 1..4) -> valid.
+	validFixtures := &fixture.Fixtures{
+		Fixtures: []fixture.Fixture{
+			{
+				ID:       1,
+				Name:     "Par 1",
+				Type:     "rgb",
+				Universe: 1,
+				Address:  1,
+				Channels: make([]fixture.Channel, 3),
+			},
+			{
+				ID:       2,
+				Name:     "Par 2",
+				Type:     "rgb",
+				Universe: 1,
+				Address:  4,
+				Channels: make([]fixture.Channel, 3),
+			},
+			{
+				ID:       3,
+				Name:     "Par U2",
+				Type:     "rgb",
+				Universe: 2,
+				Address:  1,
+				Channels: make([]fixture.Channel, 4),
+			},
+			{
+				ID:       4,
+				Name:     "Switch 1",
+				Type:     "switch",
+				Universe: 1,
+				Address:  1,
+			},
+		},
+	}
+
+	reports, err := checkForNoOverlap(validFixtures, fp)
+	if err != nil {
+		t.Fatalf("expected no overlap error, got %v (reports=%v)", err, reports)
+	}
+
+	// Overlapping on Universe 1 (Par 1 occupies 1..3, Par 3 starts at 3) -> error.
+	overlappingFixtures := &fixture.Fixtures{
+		Fixtures: []fixture.Fixture{
+			validFixtures.Fixtures[0],
+			{
+				ID:       5,
+				Name:     "Par Overlap",
+				Type:     "rgb",
+				Universe: 1,
+				Address:  3,
+				Channels: make([]fixture.Channel, 3),
+			},
+		},
+	}
+
+	reports, err = checkForNoOverlap(overlappingFixtures, fp)
+	if err == nil {
+		t.Fatalf("expected overlap error, got nil")
+	}
+	if !fp.DMXAddressEntryError[1] || len(reports) == 0 {
+		t.Errorf("expected DMXAddressEntryError[1]=true and non-empty report, got errMap=%v reports=%v", fp.DMXAddressEntryError, reports)
+	}
+}
+
+func TestRemoveEmptyActions(t *testing.T) {
+	input := []fixture.Fixture{
+		{
+			ID:   1,
+			Name: "Switch 1",
+			Type: "switch",
+			States: []fixture.State{
+				{
+					Number: 1,
+					Name:   "On",
+					Actions: []fixture.Action{
+						{Mode: "None"},
+						{Mode: "Color"},
+						{Mode: "None"},
+						{Mode: "Gobo"},
+					},
+				},
+			},
+		},
+	}
+
+	got := removeEmptyActions(input)
+	if len(got) != 1 || len(got[0].States) != 1 {
+		t.Fatalf("unexpected structure returned: %+v", got)
+	}
+	actions := got[0].States[0].Actions
+	if len(actions) != 2 || actions[0].Mode != "Color" || actions[1].Mode != "Gobo" {
+		t.Errorf("Actions = %+v, want only [Color, Gobo]", actions)
 	}
 }
