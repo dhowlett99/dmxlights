@@ -1068,20 +1068,21 @@ func checkForDuplicateName(fixtures *fixture.Fixtures, fp FixturesPanel) ([]stri
 	var err error
 	var reports []string
 
-	for _, fixture := range fixtures.Fixtures {
+	for _, f := range fixtures.Fixtures {
+		if len(strings.TrimSpace(f.Name)) == 0 {
+			fp.NameEntryError[f.ID] = true
+			err = fmt.Errorf("empty name")
+			reports = append(reports, fmt.Sprintf("empty name on fixture ID %d", f.ID))
+			return reports, err
+		}
 		for _, testfixture := range fixtures.Fixtures {
-			if fixture.Type != "switch" && fixture.ID != testfixture.ID {
-				if len(strings.TrimSpace(fixture.Name)) == 0 {
-					fp.NameEntryError[fixture.ID] = true
-					err = fmt.Errorf("empty name")
-					reports = append(reports, fmt.Sprintf("empty name on fixture ID %d and ID %d with name %s", fixture.ID, testfixture.ID, fixture.Name))
-					return reports, err
-				}
-				if fixture.Name == testfixture.Name {
-					fp.NameEntryError[fixture.ID] = true
-					err = fmt.Errorf("duplicate names")
-					reports = append(reports, fmt.Sprintf("duplicate names on fixture ID %d and ID %d with name %s", fixture.ID, testfixture.ID, fixture.Name))
-				}
+			if f.ID == testfixture.ID {
+				continue
+			}
+			if f.Name == testfixture.Name {
+				fp.NameEntryError[f.ID] = true
+				err = fmt.Errorf("duplicate names")
+				reports = append(reports, fmt.Sprintf("duplicate names on fixture ID %d and ID %d with name %s", f.ID, testfixture.ID, f.Name))
 			}
 		}
 	}
@@ -1096,14 +1097,18 @@ func checkForDuplicateLabel(fixtures *fixture.Fixtures, fp FixturesPanel) ([]str
 	var err error
 	var reports []string
 
-	for _, fixture := range fixtures.Fixtures {
+	for _, f := range fixtures.Fixtures {
+		if f.Type == "switch" {
+			continue
+		}
 		for _, testfixture := range fixtures.Fixtures {
-			if fixture.Type != "switch" && fixture.ID != testfixture.ID {
-				if fixture.Label == testfixture.Label {
-					fp.LabelEntryError[fixture.ID] = true
-					err = fmt.Errorf("duplicate labels")
-					reports = append(reports, fmt.Sprintf("duplicate label on fixture ID %d and ID %d with label %s", fixture.ID, testfixture.ID, fixture.Label))
-				}
+			if testfixture.Type == "switch" || f.ID == testfixture.ID {
+				continue
+			}
+			if f.Label == testfixture.Label {
+				fp.LabelEntryError[f.ID] = true
+				err = fmt.Errorf("duplicate labels")
+				reports = append(reports, fmt.Sprintf("duplicate label on fixture ID %d and ID %d with label %s", f.ID, testfixture.ID, f.Label))
 			}
 		}
 	}
