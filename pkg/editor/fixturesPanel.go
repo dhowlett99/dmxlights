@@ -453,19 +453,12 @@ func NewFixturePanel(this *buttons.CurrentState, sequences []*common.Sequence, w
 					labelSelect.Show()
 
 					fixturesConfig.Fixtures = fp.FixtureList
-					options := GetFixtureLabelsForSwitches(fixturesConfig)
+					options := getSwitchLabelOptions(fixturesConfig, data[i.Row][i.Col])
 					labelSelect.OnChanged = nil
 					labelSelect.Options = options
 
 					current := data[i.Row][i.Col]
-					valid := false
-					for _, opt := range options {
-						if opt == current {
-							valid = true
-							break
-						}
-					}
-					if !valid && len(options) > 0 {
+					if current == "" && len(options) > 0 {
 						current = options[0]
 						newFixture := makeNewFixture(data, i, FIXTURE_LABEL, current, fp.FixtureList)
 						fp.syncFixtureList(&data, newFixture)
@@ -731,6 +724,32 @@ func NewFixturePanel(this *buttons.CurrentState, sequences []*common.Sequence, w
 	fixturePanel.SetOnClosed(cleanupKeys)
 	return fixturePanel, nil
 }
+
+func getSwitchLabelOptions(fixtures *fixture.Fixtures, currentLabel string) []string {
+	seen := make(map[string]bool)
+	var options []string
+
+	add := func(s string) {
+		if s != "" && !seen[s] {
+			seen[s] = true
+			options = append(options, s)
+		}
+	}
+
+	add(currentLabel)
+	for _, f := range fixtures.Fixtures {
+		if f.Type == "switch" {
+			add(f.Label)
+		}
+	}
+	for _, f := range fixtures.Fixtures {
+		if f.Type != "switch" {
+			add(f.Label)
+		}
+	}
+	return options
+}
+
 func (fp *FixturesPanel) syncFixtureList(data *[][]string, newFixture fixture.Fixture) {
 	fp.FixtureList = UpdateFixture(fp.FixtureList, newFixture.ID, newFixture)
 	*data = updateArray(fp.FixtureList)
@@ -762,11 +781,19 @@ func (fp *FixturesPanel) handleTypeChanged(
 				newFixture.Channels = []fixture.Channel{}
 				newFixture.States = []fixture.State{{Number: 1, Name: "New"}}
 			}
-			fixturesConfig.Fixtures = fp.FixtureList
-			available := GetFixtureLabelsForSwitches(fixturesConfig)
-			if len(available) > 0 {
-				newFixture.Label = available[0]
-				newFixture.UseFixture = available[0]
+			if strings.TrimSpace(newFixture.Label) == "" {
+				num := newFixture.Number
+				if num < 1 {
+					num = 1
+				}
+				newFixture.Label = fmt.Sprintf("SW%d", num)
+			}
+			if newFixture.UseFixture == "" {
+				fixturesConfig.Fixtures = fp.FixtureList
+				available := GetFixtureLabelsForSwitches(fixturesConfig)
+				if len(available) > 0 {
+					newFixture.UseFixture = available[0]
+				}
 			}
 		}
 		fp.syncFixtureList(data, newFixture)
@@ -1436,9 +1463,6 @@ func makeNewFixture(data [][]string, i widget.TableCellID, field int, value stri
 		newFixture.Name = value
 	case field == FIXTURE_LABEL:
 		newFixture.Label = value
-		if newFixture.Type == "switch" {
-			newFixture.UseFixture = value
-		}
 	case field == FIXTURE_UNIVERSE:
 		universe, _ := strconv.Atoi(value)
 		newFixture.Universe = universe
