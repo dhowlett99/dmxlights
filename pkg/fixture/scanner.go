@@ -27,7 +27,7 @@ import (
 	"github.com/dhowlett99/dmxlights/pkg/dmx"
 )
 
-func playScanner(fixtureNumber int, cmd common.FixtureCommand, fixtures *Fixtures, eventsForLaunchpad chan common.ALight, guiButtons chan common.ALight, dmxController *dmx.ControllerConfig, dmxInterfacePresent bool) (lastColor common.FixtureColor) {
+func playScanner(fixtureNumber int, cmd common.FixtureCommand, fixturesConfig *Fixtures, eventsForLaunchpad chan common.ALight, guiButtons chan common.ALight, dmxController *dmx.ControllerConfig, dmxInterfacePresent bool) (lastColor common.FixtureColor) {
 
 	if debug {
 		fmt.Printf("Fixture:%d playScanner\n", fixtureNumber)
@@ -51,14 +51,10 @@ func playScanner(fixtureNumber int, cmd common.FixtureCommand, fixtures *Fixture
 		scannerBrightness := int(math.Round((float64(fixture.Brightness) / 100) * (float64(cmd.Master) / 2.55)))
 		// Tell the scanner what to do.
 		lastColor = MapFixtures(false, cmd.ScannerChaser, cmd.RotateRunning, cmd.SequenceNumber, fixtureNumber, fixture.ScannerColor, fixture.ScannerColor, fixture.Pan, fixture.Tilt,
-			fixture.Shutter, cmd.Rotate, cmd.Program, cmd.ProgramSpeed, cmd.ScannerGobo, cmd.ScannerColor, fixtures, cmd.Blackout, cmd.Master, scannerBrightness, cmd.Music, cmd.Strobe, cmd.StrobeSpeed, dmxController, dmxInterfacePresent)
+			fixture.Shutter, cmd.Rotate, cmd.Program, cmd.ProgramSpeed, cmd.ScannerGobo, cmd.ScannerColor, fixturesConfig, cmd.Blackout, cmd.Master, scannerBrightness, cmd.Music, cmd.Strobe, cmd.StrobeSpeed, dmxController, dmxInterfacePresent)
 
 		// Update the scanner visualiser.
-		beamColor := getScannerBeamColor(cmd.SequenceNumber, fixtureNumber, cmd.ScannerColor, fixtures)
-		goboIcon := getScannerGoboIcon(cmd.SequenceNumber, fixtureNumber, cmd.ScannerGobo, fixtures)
-		common.UpdateChaserBeamRadarAndPush(fixtureNumber, common.GlobalScannerSequenceNumber, true, beamColor, scannerBrightness, goboIcon, guiButtons)
-
-		common.UpdateScannerRadarPositionAndPush(fixtureNumber, cmd.SequenceNumber, uint8(fixture.Pan), uint8(fixture.Tilt), beamColor, scannerBrightness, goboIcon, guiButtons)
+		MapBeamRadar(false, cmd.SequenceNumber, fixtureNumber, cmd.ScannerColor, cmd.ScannerGobo, fixture.Pan, fixture.Tilt, scannerBrightness, fixturesConfig, guiButtons)
 
 		// Scanner is rotating, work out what to do with the launchpad lamps and GUI Pan/Tilt radar dot.
 		if !cmd.Hidden {
@@ -75,7 +71,9 @@ func playScanner(fixtureNumber int, cmd common.FixtureCommand, fixtures *Fixture
 		}
 	} else {
 		// This scanner is disabled, shut it off.
-		lastColor = MapFixtures(false, false, false, cmd.SequenceNumber, fixtureNumber, colors.Black, colors.Black, 0, 0, 0, 0, 0, 0, 0, 0, fixtures, false, 0, 0, 0, false, 0, dmxController, dmxInterfacePresent)
+		lastColor = MapFixtures(false, false, false, cmd.SequenceNumber, fixtureNumber, colors.Black, colors.Black, 0, 0, 0, 0, 0, 0, 0, 0, fixturesConfig, false, 0, 0, 0, false, 0, dmxController, dmxInterfacePresent)
+		MapBeamRadar(false, cmd.SequenceNumber, fixtureNumber, 0, 0, 0, 0, 0, fixturesConfig, guiButtons)
+
 	}
 
 	return lastColor

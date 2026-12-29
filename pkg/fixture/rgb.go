@@ -24,7 +24,7 @@ import (
 )
 
 // Now play all the values for this state.
-func playRGB(fixtureNumber int, cmd common.FixtureCommand, fixtures *Fixtures, eventsForLaunchpad chan common.ALight, guiButtons chan common.ALight, dmxController *dmx.ControllerConfig, dmxInterfacePresent bool) (lastColor common.FixtureColor) {
+func playRGB(fixtureNumber int, cmd common.FixtureCommand, fixturesConfig *Fixtures, eventsForLaunchpad chan common.ALight, guiButtons chan common.ALight, dmxController *dmx.ControllerConfig, dmxInterfacePresent bool) (lastColor common.FixtureColor) {
 
 	if debug {
 		fmt.Printf("playRGB: fixtureNumber %d", fixtureNumber)
@@ -53,18 +53,13 @@ func playRGB(fixtureNumber int, cmd common.FixtureCommand, fixtures *Fixtures, e
 			color := common.GetColorNameByRGB(fixture.BaseColor)
 
 			// Find a suitable gobo based on the requested chaser lamp color.
-			scannerGobo := GetGoboByName(fixtureNumber, scannerFixturesSequenceNumber, color, fixtures)
+			scannerGobo := GetGoboByName(fixtureNumber, scannerFixturesSequenceNumber, color, fixturesConfig)
 			// Find a suitable color wheel setting based on the requested static lamp color.
-			scannerColor := GetColor(fixtureNumber, scannerFixturesSequenceNumber, color, fixtures)
+			scannerColor := GetColor(fixtureNumber, scannerFixturesSequenceNumber, color, fixturesConfig)
 
-			lastColor = MapFixtures(true, cmd.ScannerChaser, cmd.RotateRunning, scannerFixturesSequenceNumber, fixtureNumber, fixture.Color, fixture.Color, cmd.ScannerOffsetPan, cmd.ScannerOffsetTilt, 0, 0, 0, 0, scannerGobo, scannerColor, fixtures, cmd.Blackout, cmd.Master, fixture.Brightness, cmd.Music, cmd.Strobe, cmd.StrobeSpeed, dmxController, dmxInterfacePresent)
+			lastColor = MapFixtures(true, cmd.ScannerChaser, cmd.RotateRunning, scannerFixturesSequenceNumber, fixtureNumber, fixture.Color, fixture.Color, cmd.ScannerOffsetPan, cmd.ScannerOffsetTilt, 0, 0, 0, 0, scannerGobo, scannerColor, fixturesConfig, cmd.Blackout, cmd.Master, fixture.Brightness, cmd.Music, cmd.Strobe, cmd.StrobeSpeed, dmxController, dmxInterfacePresent)
 
-			// Look up the scanner's actual color wheel RGB (falls back to White if the scanner has no color wheel).
-			beamColor := getScannerBeamColor(scannerFixturesSequenceNumber, fixtureNumber, scannerColor, fixtures)
-
-			goboIcon := getScannerGoboIcon(common.GlobalScannerSequenceNumber, fixtureNumber, cmd.ScannerGobo, fixtures)
-			common.UpdateChaserBeamRadarAndPush(fixtureNumber, common.GlobalScannerSequenceNumber, true, beamColor, fixture.Brightness, goboIcon, guiButtons)
-			// common.SetChaserBeamState(fixtureNumber, true, beamColor, fixture.Brightness)
+			MapBeamRadar(true, scannerFixturesSequenceNumber, fixtureNumber, scannerColor, scannerGobo, 0, 0, fixture.Brightness, fixturesConfig, guiButtons)
 		} else {
 			if !cmd.Hidden {
 				if fixtureNumber > 7 {
@@ -73,7 +68,7 @@ func playRGB(fixtureNumber int, cmd common.FixtureCommand, fixtures *Fixtures, e
 				}
 				common.LightLamp(common.Button{X: fixtureNumber, Y: cmd.SequenceNumber}, fixture.Color, cmd.Master, eventsForLaunchpad, guiButtons)
 			}
-			lastColor = MapFixtures(false, cmd.ScannerChaser, cmd.RotateRunning, cmd.SequenceNumber, fixtureNumber, fixture.Color, fixture.Color, 0, 0, 0, 0, 0, 0, cmd.ScannerGobo, cmd.ScannerColor, fixtures, cmd.Blackout, cmd.Master, cmd.Master, cmd.Music, cmd.Strobe, cmd.StrobeSpeed, dmxController, dmxInterfacePresent)
+			lastColor = MapFixtures(false, cmd.ScannerChaser, cmd.RotateRunning, cmd.SequenceNumber, fixtureNumber, fixture.Color, fixture.Color, 0, 0, 0, 0, 0, 0, cmd.ScannerGobo, cmd.ScannerColor, fixturesConfig, cmd.Blackout, cmd.Master, cmd.Master, cmd.Music, cmd.Strobe, cmd.StrobeSpeed, dmxController, dmxInterfacePresent)
 		}
 	}
 

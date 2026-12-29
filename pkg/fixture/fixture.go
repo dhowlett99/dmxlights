@@ -730,3 +730,14 @@ func RefreshSequenceIcons(fixturesConfig *Fixtures, guiButtons chan common.ALigh
 		RefreshSequenceRowIcons(y, fixturesConfig, guiButtons)
 	}
 }
+
+func MapBeamRadar(isChaser bool, sequenceNumber int, fixtureNumber int, scannerColor int, scannerGobo int, pan int, tilt int, brightness int, fixturesConfig *Fixtures, guiButtons chan common.ALight) {
+	beamColor := getScannerBeamColor(sequenceNumber, fixtureNumber, scannerColor, fixturesConfig)
+	goboIcon := getScannerGoboIcon(sequenceNumber, fixtureNumber, scannerGobo, fixturesConfig)
+
+	if isChaser {
+		common.UpdateChaserBeamRadarAndPush(fixtureNumber, common.GlobalScannerSequenceNumber, true, beamColor, brightness, goboIcon, guiButtons)
+	} else {
+		common.UpdateScannerRadarPositionAndPush(fixtureNumber, sequenceNumber, uint8(pan), uint8(tilt), beamColor, brightness, goboIcon, guiButtons)
+	}
+}
