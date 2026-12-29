@@ -1,5 +1,5 @@
 // Copyright (C) 2026 dhowlett99.
-// This is the dmxlights function that attaches keyboard actions to windows.
+// This is the dmxlights function that attaches keyboard actions to fyne windows.
 //
 // This program is free software: you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
