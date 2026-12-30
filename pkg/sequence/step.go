@@ -67,7 +67,7 @@ func updateRGBSteps(steps []common.Step, availablePatterns []common.Pattern, seq
 	}
 
 	// Auto RGB colors.
-	if sequence.AutoColor && sequence.Type == "rgb" && sequence.Pattern.Label != "Multi.Color" && sequence.Pattern.Label != "Color.Chase" {
+	if sequence.AutoColor && sequence.Type == "rgb" && sequence.Pattern.Label != "Multi Color" && sequence.Pattern.Label != "Color Chase" {
 		if debug {
 			fmt.Printf("%d: RGB AutoColor\n", sequence.Number)
 		}

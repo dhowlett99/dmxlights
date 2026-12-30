@@ -41,7 +41,7 @@ func Test_generateChasePattern(t *testing.T) {
 			want: common.Pattern{
 				Name:   "Chase",
 				Number: 0,
-				Label:  "Std.Chase",
+				Label:  "Chase",
 				Steps: []common.Step{
 					{
 						Fixtures: map[int]common.Fixture{

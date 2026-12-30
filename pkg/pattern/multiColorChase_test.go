@@ -40,7 +40,7 @@ func Test_generateMultiColorChasePattern(t *testing.T) {
 			},
 			want: common.Pattern{
 				Name:   "Multi Color",
-				Label:  "Multi.Color",
+				Label:  "Multi Color",
 				Number: 6,
 				Steps: []common.Step{
 					{

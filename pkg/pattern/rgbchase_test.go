@@ -41,7 +41,7 @@ func Test_generateRgbChasePattern(t *testing.T) {
 			want: common.Pattern{
 				Name:   "RGB Chase",
 				Number: 2,
-				Label:  "RGB.Chase",
+				Label:  "RGB Chase",
 				Steps: []common.Step{
 					{
 						Fixtures: map[int]common.Fixture{

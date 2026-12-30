@@ -26,7 +26,7 @@ func generateMultiColorChasePattern(numberOfFixtures int) common.Pattern {
 
 	chasePattern := common.Pattern{
 		Name:   "Multi Color",
-		Label:  "Multi.Color",
+		Label:  "Multi Color",
 		Number: 6,
 		Steps:  []common.Step{},
 	}

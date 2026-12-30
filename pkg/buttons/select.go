@@ -178,6 +178,7 @@ func ShowPatternSelectionButtons(sequence *common.Sequence, master int, targetSe
 			} else {
 				common.LightLamp(common.Button{X: pattern.Number, Y: displaySequence}, colors.LightBlue, common.MAX_DMX_BRIGHTNESS, eventsForLaunchpad, guiButtons)
 			}
+			common.SetButtonIcon(pattern.Number, displaySequence, pattern.Label, guiButtons)
 			common.LabelButton(pattern.Number, displaySequence, pattern.Label, guiButtons)
 		}
 		return
@@ -190,6 +191,7 @@ func ShowPatternSelectionButtons(sequence *common.Sequence, master int, targetSe
 			} else {
 				common.LightLamp(common.Button{X: pattern.Number, Y: displaySequence}, colors.LightBlue, common.MAX_DMX_BRIGHTNESS, eventsForLaunchpad, guiButtons)
 			}
+			common.SetButtonIcon(pattern.Number, displaySequence, pattern.Label, guiButtons)
 			common.LabelButton(pattern.Number, displaySequence, pattern.Label, guiButtons)
 		}
 		return

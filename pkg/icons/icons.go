@@ -219,13 +219,228 @@ var iconResources = map[string]fyne.Resource{
 </svg>`)),
 }
 
-// GetFixtureIcon returns the Fyne resource for a fixture or function icon name, or nil for "None" / unknown.
+var RGBPatternIconNames = []string{
+	"Chase",
+	"Flash",
+	"RGB Chase",
+	"Pairs",
+	"Inward",
+	"Color Chase",
+	"Multi Color",
+	"VU Meter",
+}
+
+// GetRGBPatternIcon returns the transparent-background SVG icon resource for an RGB pattern by Name or Label.
+func GetRGBPatternIcon(name string) fyne.Resource {
+	switch name {
+	case "Chase":
+		return resourceRGBPatternChaseSvg
+	case "Flash":
+		return resourceRGBPatternFlashSvg
+	case "RGB Chase":
+		return resourceRGBPatternRGBChaseSvg
+	case "Pairs":
+		return resourceRGBPatternPairsSvg
+	case "Inward":
+		return resourceRGBPatternInwardChaseSvg
+	case "Color Chase":
+		return resourceRGBPatternColorChaseSvg
+	case "Multi Color":
+		return resourceRGBPatternMultiColorChaseSvg
+	case "VU Meter":
+		return resourceRGBPatternVUChaseSvg
+	default:
+		return nil
+	}
+}
+
+var resourceRGBPatternChaseSvg = &fyne.StaticResource{
+	StaticName: "rgb_pattern_chase.svg",
+	StaticContent: []byte(`<svg xmlns="http://w3.org" viewBox="0 0 100 100" width="100" height="100">
+  <rect x="12" y="34" width="16" height="32" rx="4" fill="#94a3b8" stroke="#111827" stroke-width="4"/>
+  <rect x="33" y="34" width="16" height="32" rx="4" fill="#38bdf8" stroke="#111827" stroke-width="4"/>
+  <rect x="54" y="34" width="16" height="32" rx="4" fill="#facc15" stroke="#111827" stroke-width="4"/>
+  <polygon points="75,30 92,50 75,70" fill="#ef4444" stroke="#111827" stroke-width="4" stroke-linejoin="round"/>
+</svg>`),
+}
+
+var resourceRGBPatternFlashSvg = &fyne.StaticResource{
+	StaticName: "rgb_pattern_flash.svg",
+	StaticContent: []byte(`<svg xmlns="http://w3.org" viewBox="0 0 100 100" width="100" height="100">
+  <polygon points="56,12 24,54 48,54 42,88 76,44 52,44" fill="#facc15" stroke="#111827" stroke-width="5" stroke-linejoin="round"/>
+</svg>`),
+}
+
+var resourceRGBPatternRGBChaseSvg = &fyne.StaticResource{
+	StaticName: "rgb_pattern_rgb_chase.svg",
+	StaticContent: []byte(`<svg xmlns="http://w3.org" viewBox="0 0 100 100" width="100" height="100">
+  <circle cx="22" cy="50" r="13" fill="#ef4444" stroke="#111827" stroke-width="4.5"/>
+  <circle cx="50" cy="50" r="13" fill="#22c55e" stroke="#111827" stroke-width="4.5"/>
+  <circle cx="78" cy="50" r="13" fill="#3b82f6" stroke="#111827" stroke-width="4.5"/>
+  <polyline points="20,24 80,24" fill="none" stroke="#111827" stroke-width="5.5" stroke-linecap="round"/>
+  <polyline points="71,16 82,24 71,32" fill="none" stroke="#111827" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>`),
+}
+
+var resourceRGBPatternPairsSvg = &fyne.StaticResource{
+	StaticName: "rgb_pattern_pairs.svg",
+	StaticContent: []byte(`<svg xmlns="http://w3.org" viewBox="0 0 100 100" width="100" height="100">
+  <rect x="12" y="30" width="15" height="40" rx="4" fill="#ef4444" stroke="#111827" stroke-width="4"/>
+  <rect x="31" y="30" width="15" height="40" rx="4" fill="#ef4444" stroke="#111827" stroke-width="4"/>
+  <rect x="54" y="30" width="15" height="40" rx="4" fill="#facc15" stroke="#111827" stroke-width="4"/>
+  <rect x="73" y="30" width="15" height="40" rx="4" fill="#facc15" stroke="#111827" stroke-width="4"/>
+</svg>`),
+}
+
+var resourceRGBPatternInwardChaseSvg = &fyne.StaticResource{
+	StaticName: "rgb_pattern_inward_chase.svg",
+	StaticContent: []byte(`<svg xmlns="http://w3.org" viewBox="0 0 100 100" width="100" height="100">
+  <polyline points="14,50 38,50" fill="none" stroke="#111827" stroke-width="7" stroke-linecap="round"/>
+  <polyline points="28,36 41,50 28,64" fill="none" stroke="#111827" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="86,50 62,50" fill="none" stroke="#111827" stroke-width="7" stroke-linecap="round"/>
+  <polyline points="72,36 59,50 72,64" fill="none" stroke="#111827" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="50" cy="50" r="8" fill="#ef4444" stroke="#111827" stroke-width="3.5"/>
+</svg>`),
+}
+
+var resourceRGBPatternColorChaseSvg = &fyne.StaticResource{
+	StaticName: "rgb_pattern_color_chase.svg",
+	StaticContent: []byte(`<svg xmlns="http://w3.org" viewBox="0 0 100 100" width="100" height="100">
+  <rect x="12" y="32" width="16" height="36" rx="4" fill="#ef4444" stroke="#111827" stroke-width="4"/>
+  <rect x="32" y="32" width="16" height="36" rx="4" fill="#facc15" stroke="#111827" stroke-width="4"/>
+  <rect x="52" y="32" width="16" height="36" rx="4" fill="#22c55e" stroke="#111827" stroke-width="4"/>
+  <rect x="72" y="32" width="16" height="36" rx="4" fill="#a855f7" stroke="#111827" stroke-width="4"/>
+</svg>`),
+}
+
+var resourceRGBPatternMultiColorChaseSvg = &fyne.StaticResource{
+	StaticName: "rgb_pattern_multi_color_chase.svg",
+	StaticContent: []byte(`<svg xmlns="http://w3.org" viewBox="0 0 100 100" width="100" height="100">
+  <circle cx="30" cy="30" r="14" fill="#ef4444" stroke="#111827" stroke-width="4.5"/>
+  <circle cx="70" cy="30" r="14" fill="#facc15" stroke="#111827" stroke-width="4.5"/>
+  <circle cx="30" cy="70" r="14" fill="#22c55e" stroke="#111827" stroke-width="4.5"/>
+  <circle cx="70" cy="70" r="14" fill="#3b82f6" stroke="#111827" stroke-width="4.5"/>
+</svg>`),
+}
+
+var resourceRGBPatternVUChaseSvg = &fyne.StaticResource{
+	StaticName: "rgb_pattern_vu_chase.svg",
+	StaticContent: []byte(`<svg xmlns="http://w3.org" viewBox="0 0 100 100" width="100" height="100">
+  <rect x="14" y="58" width="14" height="24" rx="3" fill="#22c55e" stroke="#111827" stroke-width="4"/>
+  <rect x="33" y="44" width="14" height="38" rx="3" fill="#22c55e" stroke="#111827" stroke-width="4"/>
+  <rect x="52" y="30" width="14" height="52" rx="3" fill="#facc15" stroke="#111827" stroke-width="4"/>
+  <rect x="71" y="18" width="14" height="64" rx="3" fill="#ef4444" stroke="#111827" stroke-width="4"/>
+</svg>`),
+}
+
+var ScannerPatternIconNames = []string{
+	"Circle",
+	"Left.Right",
+	"Up.Down",
+	"Zig.Zag",
+	"Sweep",
+	"Figure.8",
+	"Stop",
+}
+
+// GetScannerPatternIcon returns the SVG icon resource for a scanner pattern by Name or Label.
+func GetScannerPatternIcon(name string) fyne.Resource {
+	switch name {
+	case "circle", "Circle":
+		return resourcePatternCircleSvg
+	case "leftright", "Left.Right", "Left Right":
+		return resourcePatternLeftRightSvg
+	case "updown", "Up.Down", "Up Down":
+		return resourcePatternUpDownSvg
+	case "zigzag", "Zig.Zag", "Zig Zag":
+		return resourcePatternZigZagSvg
+	case "sweep", "Sweep":
+		return resourcePatternSweepSvg
+	case "figure8", "Figure.8", "Figure 8":
+		return resourcePatternFigure8Svg
+	case "stop", "Stop":
+		return resourcePatternStopSvg
+	default:
+		return nil
+	}
+}
+
+var resourcePatternCircleSvg = &fyne.StaticResource{
+	StaticName: "pattern_circle.svg",
+	StaticContent: []byte(`<svg xmlns="http://w3.org" viewBox="0 0 100 100" width="100" height="100">
+  <circle cx="50" cy="50" r="32" fill="none" stroke="#111827" stroke-width="8" stroke-dasharray="150 28" stroke-linecap="round"/>
+  <polygon points="82,40 92,56 72,56" fill="#0284c7" stroke="#111827" stroke-width="2.5" stroke-linejoin="round"/>
+</svg>`),
+}
+
+var resourcePatternLeftRightSvg = &fyne.StaticResource{
+	StaticName: "pattern_leftright.svg",
+	StaticContent: []byte(`<svg xmlns="http://w3.org" viewBox="0 0 100 100" width="100" height="100">
+  <line x1="26" y1="50" x2="74" y2="50" stroke="#111827" stroke-width="8.5" stroke-linecap="round"/>
+  <polyline points="36,32 16,50 36,68" fill="none" stroke="#111827" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="64,32 84,50 64,68" fill="none" stroke="#111827" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>`),
+}
+
+var resourcePatternUpDownSvg = &fyne.StaticResource{
+	StaticName: "pattern_updown.svg",
+	StaticContent: []byte(`<svg xmlns="http://w3.org" viewBox="0 0 100 100" width="100" height="100">
+  <line x1="50" y1="26" x2="50" y2="74" stroke="#111827" stroke-width="8.5" stroke-linecap="round"/>
+  <polyline points="32,36 50,16 68,36" fill="none" stroke="#111827" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="32,64 50,84 68,64" fill="none" stroke="#111827" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>`),
+}
+
+var resourcePatternZigZagSvg = &fyne.StaticResource{
+	StaticName: "pattern_zigzag.svg",
+	StaticContent: []byte(`<svg xmlns="http://w3.org" viewBox="0 0 100 100" width="100" height="100">
+  <polyline points="14,68 32,32 50,68 68,32 86,68" fill="none" stroke="#111827" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="14" cy="68" r="6" fill="#0284c7" stroke="#111827" stroke-width="2.5"/>
+  <circle cx="86" cy="68" r="6" fill="#0284c7" stroke="#111827" stroke-width="2.5"/>
+</svg>`),
+}
+
+var resourcePatternSweepSvg = &fyne.StaticResource{
+	StaticName: "pattern_sweep.svg",
+	StaticContent: []byte(`<svg xmlns="http://w3.org" viewBox="0 0 100 100" width="100" height="100">
+  <path d="M18,40 Q50,78 82,40" fill="none" stroke="#111827" stroke-width="8.5" stroke-linecap="round"/>
+  <polyline points="26,29 14,42 30,48" fill="none" stroke="#111827" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="74,29 86,42 70,48" fill="none" stroke="#111827" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>`),
+}
+
+var resourcePatternFigure8Svg = &fyne.StaticResource{
+	StaticName: "pattern_figure8.svg",
+	StaticContent: []byte(`<svg xmlns="http://w3.org" viewBox="0 0 100 100" width="100" height="100">
+  <path d="M50,50 C34,26 14,28 14,50 C14,72 34,74 50,50 C66,26 86,28 86,50 C86,72 66,74 50,50 Z" fill="none" stroke="#111827" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="50" cy="50" r="6" fill="#0284c7" stroke="#111827" stroke-width="2.5"/>
+</svg>`),
+}
+
+var resourcePatternStopSvg = &fyne.StaticResource{
+	StaticName: "pattern_stop.svg",
+	StaticContent: []byte(`<svg xmlns="http://w3.org" viewBox="0 0 100 100" width="100" height="100">
+  <rect x="26" y="26" width="48" height="48" rx="9" fill="#ef4444" stroke="#111827" stroke-width="5"/>
+</svg>`),
+}
+
 func GetFixtureIcon(name string) fyne.Resource {
+
 	if name == "" || name == "None" {
 		return nil
 	}
+
 	if res, ok := iconResources[name]; ok {
 		return res
 	}
+
+	if res := GetScannerPatternIcon(name); res != nil {
+		return res
+	}
+
+	if res := GetRGBPatternIcon(name); res != nil {
+		return res
+	}
+
 	return functionIconResources[name]
 }

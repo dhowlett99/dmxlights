@@ -203,8 +203,8 @@ func generateVuChasePattern(numberOfFixtures int) common.Pattern {
 	}
 
 	patternOut := common.Pattern{
-		Name:   "VU.Meter",
-		Label:  "VU.Meter",
+		Name:   "VU Meter",
+		Label:  "VU Meter",
 		Number: 7,
 	}
 

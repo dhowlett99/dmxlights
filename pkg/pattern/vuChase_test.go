@@ -39,8 +39,8 @@ func Test_generateVuChasePattern(t *testing.T) {
 				numberOfFixtures: 8,
 			},
 			want: common.Pattern{
-				Name:   "VU.Meter",
-				Label:  "VU.Meter",
+				Name:   "VU Meter",
+				Label:  "VU Meter",
 				Number: 7,
 				Steps: []common.Step{
 					{
@@ -148,8 +148,8 @@ func Test_generateVuChasePattern(t *testing.T) {
 				numberOfFixtures: 16,
 			},
 			want: common.Pattern{
-				Name:   "VU.Meter",
-				Label:  "VU.Meter",
+				Name:   "VU Meter",
+				Label:  "VU Meter",
 				Number: 7,
 				Steps: []common.Step{
 					{
