@@ -41,6 +41,7 @@ type ColorPanel struct {
 	Rectanges        []*canvas.Rectangle // Display rectangles.
 	Modal            *widget.PopUp
 	OnColorsSaved    func()
+	SingleSelection  bool
 }
 
 type Button struct {
@@ -49,8 +50,27 @@ type Button struct {
 	container *fyne.Container
 }
 
-func NewColorPickerPanel() *ColorPanel {
+func makeColorSwatch(cp *ColorPanel, name string, col color.Color) Button {
+	rect := canvas.NewRectangle(col)
+	rect.SetMinSize(fyne.Size{Height: 20, Width: 20})
+	chk := widget.NewCheck("", func(checked bool) {
+		if checked && cp.SingleSelection {
+			for otherName, otherBtn := range cp.Buttons {
+				if otherName != name && otherBtn.check.Checked {
+					otherBtn.check.Checked = false
+					otherBtn.check.Refresh()
+				}
+			}
+		}
+	})
+	return Button{
+		rectangle: rect,
+		check:     chk,
+		container: container.NewStack(rect, chk),
+	}
+}
 
+func NewColorPickerPanel() *ColorPanel {
 	if debug {
 		fmt.Printf("NewColorPickerPanel\n")
 	}
@@ -58,74 +78,28 @@ func NewColorPickerPanel() *ColorPanel {
 	cp := ColorPanel{}
 	cp.Buttons = make(map[string]Button, 10)
 
-	red := Button{}
-	red.rectangle = canvas.NewRectangle(colors.Red)
-	red.check = widget.NewCheck("", func(value bool) {})
-	red.container = container.NewStack(red.rectangle, red.check)
-	cp.Buttons["Red"] = red
+	swatches := []struct {
+		name  string
+		color color.Color
+	}{
+		{"Red", colors.Red},
+		{"Orange", colors.Orange},
+		{"Yellow", colors.Yellow},
+		{"Green", colors.Green},
+		{"Cyan", colors.Cyan},
+		{"Blue", colors.Blue},
+		{"Purple", colors.Purple},
+		{"Pink", colors.Pink},
+		{"White", colors.White},
+		{"Black", colors.Black},
+	}
 
-	orange := Button{}
-	orange.rectangle = canvas.NewRectangle(colors.Orange)
-	orange.rectangle.SetMinSize(fyne.Size{Height: 20, Width: 20})
-	orange.check = widget.NewCheck("", func(value bool) {})
-	orange.container = container.NewStack(orange.rectangle, orange.check)
-	cp.Buttons["Orange"] = orange
-
-	yellow := Button{}
-	yellow.rectangle = canvas.NewRectangle(colors.Yellow)
-	yellow.rectangle.SetMinSize(fyne.Size{Height: 20, Width: 20})
-	yellow.check = widget.NewCheck("", func(value bool) {})
-	yellow.container = container.NewStack(yellow.rectangle, yellow.check)
-	cp.Buttons["Yellow"] = yellow
-
-	green := Button{}
-	green.rectangle = canvas.NewRectangle(colors.Green)
-	green.rectangle.SetMinSize(fyne.Size{Height: 20, Width: 20})
-	green.check = widget.NewCheck("", func(value bool) {})
-	green.container = container.NewStack(green.rectangle, green.check)
-	cp.Buttons["Green"] = green
-
-	cyan := Button{}
-	cyan.rectangle = canvas.NewRectangle(colors.Cyan)
-	cyan.rectangle.SetMinSize(fyne.Size{Height: 20, Width: 20})
-	cyan.check = widget.NewCheck("", func(value bool) {})
-	cyan.container = container.NewStack(cyan.rectangle, cyan.check)
-	cp.Buttons["Cyan"] = cyan
-
-	blue := Button{}
-	blue.rectangle = canvas.NewRectangle(colors.Blue)
-	blue.rectangle.SetMinSize(fyne.Size{Height: 20, Width: 20})
-	blue.check = widget.NewCheck("", func(value bool) {})
-	blue.container = container.NewStack(blue.rectangle, blue.check)
-	cp.Buttons["Blue"] = blue
-
-	purple := Button{}
-	purple.rectangle = canvas.NewRectangle(colors.Purple)
-	purple.rectangle.SetMinSize(fyne.Size{Height: 20, Width: 20})
-	purple.check = widget.NewCheck("", func(value bool) {})
-	purple.container = container.NewStack(purple.rectangle, purple.check)
-	cp.Buttons["Purple"] = purple
-
-	pink := Button{}
-	pink.rectangle = canvas.NewRectangle(colors.Pink)
-	pink.rectangle.SetMinSize(fyne.Size{Height: 20, Width: 20})
-	pink.check = widget.NewCheck("", func(value bool) {})
-	pink.container = container.NewStack(pink.rectangle, pink.check)
-	cp.Buttons["Pink"] = pink
-
-	white := Button{}
-	white.rectangle = canvas.NewRectangle(colors.White)
-	white.rectangle.SetMinSize(fyne.Size{Height: 20, Width: 20})
-	white.check = widget.NewCheck("", func(value bool) {})
-	white.container = container.NewStack(white.rectangle, white.check)
-	cp.Buttons["White"] = white
-
-	black := Button{}
-	black.rectangle = canvas.NewRectangle(colors.Black)
-	black.rectangle.SetMinSize(fyne.Size{Height: 20, Width: 20})
-	black.check = widget.NewCheck("", func(value bool) {})
-	black.container = container.NewStack(black.rectangle, black.check)
-	cp.Buttons["Black"] = black
+	gridItems := make([]fyne.CanvasObject, 0, len(swatches)+2)
+	for _, s := range swatches {
+		btn := makeColorSwatch(&cp, s.name, s.color)
+		cp.Buttons[s.name] = btn
+		gridItems = append(gridItems, btn.container)
+	}
 
 	ok := widget.NewButton("OK", func() {
 		// Set the Rectangle display and update the color selection string.
@@ -138,20 +112,8 @@ func NewColorPickerPanel() *ColorPanel {
 		cp.Modal.Hide()
 	})
 
-	cp.Panel = container.NewAdaptiveGrid(3,
-		red.container,
-		orange.container,
-		yellow.container,
-		green.container,
-		cyan.container,
-		blue.container,
-		purple.container,
-		pink.container,
-		white.container,
-		black.container,
-		layout.NewSpacer(),
-		ok,
-	)
+	gridItems = append(gridItems, layout.NewSpacer(), ok)
+	cp.Panel = container.NewAdaptiveGrid(3, gridItems...)
 
 	return &cp
 }
@@ -197,16 +159,10 @@ func SetRectangleColorsFromString(cp *ColorPanel, colorsIn []string) {
 		fmt.Printf("SetRectangleColorsFromString colors %+v\n", colorsIn)
 	}
 
-	cp.Buttons["Red"].check.Checked = false
-	cp.Buttons["Orange"].check.Checked = false
-	cp.Buttons["Yellow"].check.Checked = false
-	cp.Buttons["Green"].check.Checked = false
-	cp.Buttons["Cyan"].check.Checked = false
-	cp.Buttons["Blue"].check.Checked = false
-	cp.Buttons["Purple"].check.Checked = false
-	cp.Buttons["Pink"].check.Checked = false
-	cp.Buttons["White"].check.Checked = false
-	cp.Buttons["Black"].check.Checked = false
+	for _, btn := range cp.Buttons {
+		btn.check.Checked = false
+		btn.check.Refresh()
+	}
 
 	// Clear Rectangles
 	for x := 0; x < 10; x++ {
@@ -222,12 +178,19 @@ func SetRectangleColorsFromString(cp *ColorPanel, colorsIn []string) {
 			cp.Rectanges[count].FillColor = common.ConvertRGBtoRGBA(RGBcolor)
 			cp.Rectanges[count].StrokeColor = color.Black
 			cp.Rectanges[count].StrokeWidth = 1
-			cp.Buttons[c].check.Checked = true
+			if btn, ok := cp.Buttons[c]; ok {
+				btn.check.Checked = true
+				btn.check.Refresh()
+			}
+			count++
+			if cp.SingleSelection {
+				break
+			}
 		} else {
 			cp.Rectanges[count].FillColor = colors.White
 			cp.Rectanges[count].StrokeColor = colors.White
 			cp.Rectanges[count].StrokeWidth = 1
+			count++
 		}
-		count++
 	}
 }

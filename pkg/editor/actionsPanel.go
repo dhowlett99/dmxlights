@@ -289,6 +289,7 @@ func NewActionsPanel(w fyne.Window, actionsList []fixture.Action, fixtureInfo fi
 				notifyUpdated()
 
 			case "Static", "Chase":
+				cp.SingleSelection = true
 				newAction := createCopyOfAction(ap, i)
 				newAction.Mode = value
 				ap.ActionsList = updateAction(ap.CurrentStateName, ap.ActionsList, ap.ActionsList[i].Number, newAction)
@@ -316,6 +317,8 @@ func NewActionsPanel(w fyne.Window, actionsList []fixture.Action, fixtureInfo fi
 
 		// Button for Color Selection.
 		colorBtn.OnTapped = func() {
+			cp.SingleSelection = (ap.ActionsList[i].Mode == "Static")
+
 			if dimSaveButton != nil {
 				dimSaveButton()
 			}
@@ -615,6 +618,9 @@ func hideAllActionFields(shutterRow *fyne.Container, colorRects *fyne.Container,
 }
 
 func applyActionModeVisibility(o *fyne.Container, shutterRow *fyne.Container, shutterRadio *widget.RadioGroup, colorBtn *widget.Button, colorRects *fyne.Container, fieldsGrid *fyne.Container, fields map[int]actionFieldWidgets, mode string, fixtureInfo fixture.FixtureInfo, ap *ActionPanel, cp *ColorPanel, i int) {
+
+	cp.SingleSelection = (mode == "Static")
+
 	hideAllActionFields(shutterRow, colorRects, fields)
 	colorBtn.SetText("Select")
 	colorBtn.Enable()
