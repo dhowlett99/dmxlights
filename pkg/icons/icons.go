@@ -335,30 +335,33 @@ var resourceRGBPatternVUChaseSvg = &fyne.StaticResource{
 
 var ScannerPatternIconNames = []string{
 	"Circle",
-	"Left.Right",
-	"Up.Down",
-	"Zig.Zag",
+	"Left Right",
+	"Up Down",
+	"Zig Zag",
 	"Sweep",
-	"Figure.8",
+	"Figure 8",
+	"Diamond",
 	"Stop",
 }
 
 // GetScannerPatternIcon returns the SVG icon resource for a scanner pattern by Name or Label.
 func GetScannerPatternIcon(name string) fyne.Resource {
 	switch name {
-	case "circle", "Circle":
+	case "Circle":
 		return resourcePatternCircleSvg
-	case "leftright", "Left.Right", "Left Right":
+	case "Left Right":
 		return resourcePatternLeftRightSvg
-	case "updown", "Up.Down", "Up Down":
+	case "Up Down":
 		return resourcePatternUpDownSvg
-	case "zigzag", "Zig.Zag", "Zig Zag":
+	case "Zig Zag":
 		return resourcePatternZigZagSvg
-	case "sweep", "Sweep":
+	case "Sweep":
 		return resourcePatternSweepSvg
-	case "figure8", "Figure.8", "Figure 8":
+	case "Figure 8":
 		return resourcePatternFigure8Svg
-	case "stop", "Stop":
+	case "Diamond":
+		return resourcePatternDiamondSvg
+	case "Stop":
 		return resourcePatternStopSvg
 	default:
 		return nil
@@ -414,6 +417,17 @@ var resourcePatternFigure8Svg = &fyne.StaticResource{
 	StaticContent: []byte(`<svg xmlns="http://w3.org" viewBox="0 0 100 100" width="100" height="100">
   <path d="M50,50 C34,26 14,28 14,50 C14,72 34,74 50,50 C66,26 86,28 86,50 C86,72 66,74 50,50 Z" fill="none" stroke="#111827" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
   <circle cx="50" cy="50" r="6" fill="#0284c7" stroke="#111827" stroke-width="2.5"/>
+</svg>`),
+}
+
+var resourcePatternDiamondSvg = &fyne.StaticResource{
+	StaticName: "pattern_diamond.svg",
+	StaticContent: []byte(`<svg xmlns="http://w3.org" viewBox="0 0 100 100" width="100" height="100">
+  <polygon points="50,16 84,50 50,84 16,50" fill="none" stroke="#111827" stroke-width="8" stroke-linejoin="round"/>
+  <circle cx="50" cy="16" r="6" fill="#0284c7" stroke="#111827" stroke-width="2.5"/>
+  <circle cx="84" cy="50" r="6" fill="#0284c7" stroke="#111827" stroke-width="2.5"/>
+  <circle cx="50" cy="84" r="6" fill="#0284c7" stroke="#111827" stroke-width="2.5"/>
+  <circle cx="16" cy="50" r="6" fill="#0284c7" stroke="#111827" stroke-width="2.5"/>
 </svg>`),
 }
 

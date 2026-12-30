@@ -24,11 +24,6 @@ func TestGetFixtureIcon_ScannerPatterns(t *testing.T) {
 	for _, name := range ScannerPatternIconNames {
 		assertValidSVGResource(t, name)
 	}
-
-	// Also verify lowercase internal pattern Names resolve properly.
-	for _, internalName := range []string{"circle", "leftright", "updown", "zigzag", "sweep", "figure8", "stop"} {
-		assertValidSVGResource(t, internalName)
-	}
 }
 
 func TestGetFixtureIcon_RGBPatterns(t *testing.T) {
@@ -47,6 +42,7 @@ func TestGetFixtureIcon_RGBPatterns(t *testing.T) {
 		"Multi Color",
 		"VU Meter",
 	}
+
 	for _, alias := range aliases {
 		assertValidSVGResource(t, alias)
 	}

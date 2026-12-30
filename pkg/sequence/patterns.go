@@ -220,7 +220,7 @@ func getAvailableScannerPattens(sequence *common.Sequence) map[int]common.Patter
 	leftRightPatten := pattern.GenerateScannerPattern(coordinates, sequence.NumberFixtures, sequence.ScannerShift, sequence.ScannerChaser, sequence.FixtureState)
 	leftRightPatten.Name = "leftright"
 	leftRightPatten.Number = 1
-	leftRightPatten.Label = "Left.Right"
+	leftRightPatten.Label = "Left Right"
 	scannerPattens[1] = leftRightPatten
 
 	// Scanner up down pattern 2
@@ -228,7 +228,7 @@ func getAvailableScannerPattens(sequence *common.Sequence) map[int]common.Patter
 	upDownPatten := pattern.GenerateScannerPattern(coordinates, sequence.NumberFixtures, sequence.ScannerShift, sequence.ScannerChaser, sequence.FixtureState)
 	upDownPatten.Name = "updown"
 	upDownPatten.Number = 2
-	upDownPatten.Label = "Up.Down"
+	upDownPatten.Label = "Up Down"
 	scannerPattens[2] = upDownPatten
 
 	// Scanner zig zag pattern 3
@@ -236,7 +236,7 @@ func getAvailableScannerPattens(sequence *common.Sequence) map[int]common.Patter
 	zigZagPatten := pattern.GenerateScannerPattern(coordinates, sequence.NumberFixtures, sequence.ScannerShift, sequence.ScannerChaser, sequence.FixtureState)
 	zigZagPatten.Name = "zigzag"
 	zigZagPatten.Number = 3
-	zigZagPatten.Label = "Zig.Zag"
+	zigZagPatten.Label = "Zig Zag"
 	scannerPattens[3] = zigZagPatten
 
 	// Scanner sweep pattern 4
@@ -252,16 +252,24 @@ func getAvailableScannerPattens(sequence *common.Sequence) map[int]common.Patter
 	figure8Pattern := pattern.GenerateScannerPattern(coordinates, sequence.NumberFixtures, sequence.ScannerShift, sequence.ScannerChaser, sequence.FixtureState)
 	figure8Pattern.Name = "figure8"
 	figure8Pattern.Number = 5
-	figure8Pattern.Label = "Figure.8"
+	figure8Pattern.Label = "Figure 8"
 	scannerPattens[5] = figure8Pattern
 
-	// Scanner stop pattern 6
+	// Scanner diamond pattern 6
+	coordinates = pattern.ScanGeneratorDiamond(float64(sequence.ScannerSize), float64(sequence.ScannerCoordinates[sequence.ScannerSelectedCoordinates]), float64(sequence.ScannerOffsetTilt), float64(sequence.ScannerOffsetPan))
+	diamondPattern := pattern.GenerateScannerPattern(coordinates, sequence.NumberFixtures, sequence.ScannerShift, sequence.ScannerChaser, sequence.FixtureState)
+	diamondPattern.Name = "diamond"
+	diamondPattern.Number = 6
+	diamondPattern.Label = "Diamond"
+	scannerPattens[6] = diamondPattern
+
+	// Scanner stop pattern 7
 	coordinates = []pattern.Coordinate{{Pan: 127, Tilt: 127}}
 	stopPatten := pattern.GenerateScannerPattern(coordinates, sequence.NumberFixtures, sequence.ScannerShift, sequence.ScannerChaser, sequence.FixtureState)
 	stopPatten.Name = "stop"
-	stopPatten.Number = 6
+	stopPatten.Number = 7
 	stopPatten.Label = "Stop"
-	scannerPattens[6] = stopPatten
+	scannerPattens[7] = stopPatten
 
 	if debug {
 		for _, pattern := range scannerPattens {

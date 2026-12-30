@@ -357,6 +357,45 @@ func ScanGeneratorFigure8(radius int, numberCoordinates int, posX float64, posY 
 	return out
 }
 
+// ScanGeneratorDiamond generates a 4-corner diamond path centered at (posX=Tilt, posY=Pan).
+func ScanGeneratorDiamond(size float64, numberCoordinates float64, posX float64, posY float64) (out []Coordinate) {
+	count := int(numberCoordinates)
+	if count <= 0 {
+		return out
+	}
+
+	r := size
+	if r > float64(common.SCANNER_MID_POINT) {
+		r = float64(common.SCANNER_MID_POINT)
+	}
+
+	// Top, Right, Bottom, Left vertices (Pan, Tilt).
+	vertices := [4][2]float64{
+		{posY, posX - r},
+		{posY + r, posX},
+		{posY, posX + r},
+		{posY - r, posX},
+	}
+
+	for i := range count {
+		pos := (float64(i) / float64(count)) * 4.0
+		edge := int(pos) % 4
+		t := pos - math.Floor(pos)
+
+		start := vertices[edge]
+		end := vertices[(edge+1)%4]
+
+		pan := start[0] + (end[0]-start[0])*t
+		tilt := start[1] + (end[1]-start[1])*t
+
+		out = append(out, Coordinate{
+			Pan:  clampDMX(int(math.Round(pan))),
+			Tilt: clampDMX(int(math.Round(tilt))),
+		})
+	}
+	return out
+}
+
 // posY runs from 0 to 255 and starts in the centre at 127.
 // The goal here is to return the start and stop values for the scanner pattern generators
 // so that we can pan the pattern from left to right.

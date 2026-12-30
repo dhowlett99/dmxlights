@@ -1446,3 +1446,28 @@ func TestScanGeneratorFigure8(t *testing.T) {
 		}
 	}
 }
+
+func TestScanGeneratorDiamond(t *testing.T) {
+	if got := ScanGeneratorDiamond(60, 0, 127, 127); len(got) != 0 {
+		t.Fatalf("expected empty slice for 0 coordinates, got %d", len(got))
+	}
+
+	const steps = 16
+	coords := ScanGeneratorDiamond(60, steps, 127, 127)
+	if len(coords) != steps {
+		t.Fatalf("len(coords) = %d, want %d", len(coords), steps)
+	}
+
+	// Vertices at steps 0 (Top), 4 (Right), 8 (Bottom), 12 (Left).
+	wantVertices := map[int]Coordinate{
+		0:  {Pan: 127, Tilt: 67},
+		4:  {Pan: 187, Tilt: 127},
+		8:  {Pan: 127, Tilt: 187},
+		12: {Pan: 67, Tilt: 127},
+	}
+	for step, want := range wantVertices {
+		if coords[step] != want {
+			t.Errorf("coords[%d] = %+v, want %+v", step, coords[step], want)
+		}
+	}
+}
