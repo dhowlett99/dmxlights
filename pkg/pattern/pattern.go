@@ -310,6 +310,53 @@ func CircleGenerator(radius int, NumberCoordinates int, posX float64, posY float
 	return out
 }
 
+// ScanGeneratorSweep creates a smooth, continuous pendulum arc sweep across Pan
+// with a subtle vertical Tilt dip, looping seamlessly back to its start point.
+func ScanGeneratorSweep(size float64, numberCoordinates float64, posX float64, posY float64) (out []Coordinate) {
+	count := int(numberCoordinates)
+	if count <= 0 {
+		return out
+	}
+
+	ampX := size
+	if ampX > float64(common.SCANNER_MID_POINT) {
+		ampX = float64(common.SCANNER_MID_POINT)
+	}
+	// Subtle vertical arc (25% of horizontal sweep amplitude) so the beam dips at the center.
+	ampY := ampX * 0.25
+
+	for i := range count {
+		theta := (float64(i) / float64(count)) * 2 * math.Pi
+		pan := posY - ampX*math.Cos(theta)
+		tilt := posX + ampY*math.Cos(2*theta)
+
+		out = append(out, Coordinate{
+			Pan:  clampDMX(int(math.Round(pan))),
+			Tilt: clampDMX(int(math.Round(tilt))),
+		})
+	}
+	return out
+}
+
+// ScanGeneratorFigure8 generates a continuous figure-8 sweep centered at (posX=Tilt, posY=Pan).
+func ScanGeneratorFigure8(radius int, numberCoordinates int, posX float64, posY float64) (out []Coordinate) {
+	if numberCoordinates <= 0 {
+		return out
+	}
+	r := float64(radius)
+	for i := range numberCoordinates {
+		theta := (float64(i) / float64(numberCoordinates)) * 2 * math.Pi
+		pan := posY + r*math.Sin(theta)
+		tilt := posX + (r*0.5)*math.Sin(2*theta)
+
+		out = append(out, Coordinate{
+			Pan:  clampDMX(int(math.Round(pan))),
+			Tilt: clampDMX(int(math.Round(tilt))),
+		})
+	}
+	return out
+}
+
 // posY runs from 0 to 255 and starts in the centre at 127.
 // The goal here is to return the start and stop values for the scanner pattern generators
 // so that we can pan the pattern from left to right.

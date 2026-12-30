@@ -19,6 +19,7 @@ package pattern
 import (
 	"fmt"
 	"image/color"
+	"math"
 	"reflect"
 	"testing"
 
@@ -1348,6 +1349,100 @@ func TestMakePatternsAndSingleChase(t *testing.T) {
 			if single.Steps[idx].Fixtures[fix].Color != wantCol {
 				t.Errorf("step %d fixture %d color = %v, want %v", idx, fix, single.Steps[idx].Fixtures[fix].Color, wantCol)
 			}
+		}
+	}
+}
+
+func TestScanGeneratorSweep(t *testing.T) {
+	// Zero or negative step count returns empty slice without panicking.
+	if got := ScanGeneratorSweep(60, 0, 127, 127); len(got) != 0 {
+		t.Fatalf("expected empty slice for 0 coordinates, got %d", len(got))
+	}
+	if got := ScanGeneratorSweep(60, -4, 127, 127); len(got) != 0 {
+		t.Fatalf("expected empty slice for negative coordinates, got %d", len(got))
+	}
+
+	const steps = 16
+	coords := ScanGeneratorSweep(60, steps, 127, 127)
+	if len(coords) != steps {
+		t.Fatalf("len(coords) = %d, want %d", len(coords), steps)
+	}
+
+	// Verify all coordinates stay within valid DMX range [0..255].
+	for i, c := range coords {
+		if c.Pan < common.MIN_DMX_BRIGHTNESS || c.Pan > common.MAX_DMX_BRIGHTNESS {
+			t.Errorf("step %d: Pan = %d out of DMX range", i, c.Pan)
+		}
+		if c.Tilt < common.MIN_DMX_BRIGHTNESS || c.Tilt > common.MAX_DMX_BRIGHTNESS {
+			t.Errorf("step %d: Tilt = %d out of DMX range", i, c.Tilt)
+		}
+	}
+
+	// At step 0 (theta=0, cos=1), Pan starts at left extreme (127 - 60 = 67);
+	// at step 8 (theta=pi, cos=-1), Pan reaches right extreme (127 + 60 = 187).
+	if coords[0].Pan != 67 {
+		t.Errorf("coords[0].Pan = %d, want 67", coords[0].Pan)
+	}
+	if coords[steps/2].Pan != 187 {
+		t.Errorf("coords[%d].Pan = %d, want 187", steps/2, coords[steps/2].Pan)
+	}
+
+	// Verify seamless loop continuity: last step wraps smoothly back to step 0 without a large jump.
+	panJump := math.Abs(float64(coords[0].Pan - coords[steps-1].Pan))
+	tiltJump := math.Abs(float64(coords[0].Tilt - coords[steps-1].Tilt))
+	if panJump > 10 || tiltJump > 10 {
+		t.Errorf("expected smooth loop wrap from step %d to 0, got panJump=%v tiltJump=%v", steps-1, panJump, tiltJump)
+	}
+
+	// Oversized amplitude and extreme offsets clamp safely to [0..255].
+	clamped := ScanGeneratorSweep(200, 8, 250, 10)
+	for i, c := range clamped {
+		if c.Pan < 0 || c.Pan > 255 || c.Tilt < 0 || c.Tilt > 255 {
+			t.Errorf("clamped[%d] = %+v out of [0..255]", i, c)
+		}
+	}
+}
+
+func TestScanGeneratorFigure8(t *testing.T) {
+	// Zero or negative step count returns empty slice.
+	if got := ScanGeneratorFigure8(60, 0, 127, 127); len(got) != 0 {
+		t.Fatalf("expected empty slice for 0 coordinates, got %d", len(got))
+	}
+	if got := ScanGeneratorFigure8(60, -2, 127, 127); len(got) != 0 {
+		t.Fatalf("expected empty slice for negative coordinates, got %d", len(got))
+	}
+
+	const steps = 16
+	coords := ScanGeneratorFigure8(60, steps, 127, 127)
+	if len(coords) != steps {
+		t.Fatalf("len(coords) = %d, want %d", len(coords), steps)
+	}
+
+	// Step 0 (theta=0) and midpoint step 8 (theta=pi) both cross the center (127, 127).
+	if coords[0].Pan != 127 || coords[0].Tilt != 127 {
+		t.Errorf("coords[0] = %+v, want center {Tilt:127 Pan:127}", coords[0])
+	}
+	if coords[steps/2].Pan != 127 || coords[steps/2].Tilt != 127 {
+		t.Errorf("coords[%d] = %+v, want center {Tilt:127 Pan:127}", steps/2, coords[steps/2])
+	}
+
+	// Quarter step (theta=pi/2) reaches positive Pan extreme (127 + 60 = 187);
+	// three-quarter step (theta=3pi/2) reaches negative Pan extreme (127 - 60 = 67).
+	if coords[steps/4].Pan != 187 {
+		t.Errorf("coords[%d].Pan = %d, want 187", steps/4, coords[steps/4].Pan)
+	}
+	if coords[3*steps/4].Pan != 67 {
+		t.Errorf("coords[%d].Pan = %d, want 67", 3*steps/4, coords[3*steps/4].Pan)
+	}
+
+	// Integration with GenerateScannerPattern produces valid steps for multiple fixtures.
+	pat := GenerateScannerPattern(coords, 4, 1, false, nil)
+	if len(pat.Steps) != steps {
+		t.Fatalf("len(pat.Steps) = %d, want %d", len(pat.Steps), steps)
+	}
+	for sIdx, step := range pat.Steps {
+		if len(step.Fixtures) != 4 {
+			t.Fatalf("step %d: len(Fixtures) = %d, want 4", sIdx, len(step.Fixtures))
 		}
 	}
 }

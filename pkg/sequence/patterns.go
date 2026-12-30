@@ -223,7 +223,7 @@ func getAvailableScannerPattens(sequence *common.Sequence) map[int]common.Patter
 	leftRightPatten.Label = "Left.Right"
 	scannerPattens[1] = leftRightPatten
 
-	// // Scanner up down pattern 2
+	// Scanner up down pattern 2
 	coordinates = pattern.ScanGeneratorUpDown(float64(sequence.ScannerSize), float64(sequence.ScannerCoordinates[sequence.ScannerSelectedCoordinates]), float64(sequence.ScannerOffsetTilt), float64(sequence.ScannerOffsetPan))
 	upDownPatten := pattern.GenerateScannerPattern(coordinates, sequence.NumberFixtures, sequence.ScannerShift, sequence.ScannerChaser, sequence.FixtureState)
 	upDownPatten.Name = "updown"
@@ -231,7 +231,7 @@ func getAvailableScannerPattens(sequence *common.Sequence) map[int]common.Patter
 	upDownPatten.Label = "Up.Down"
 	scannerPattens[2] = upDownPatten
 
-	// // Scanner zig zag pattern 3
+	// Scanner zig zag pattern 3
 	coordinates = pattern.ScanGenerateSawTooth(float64(sequence.ScannerSize), float64(sequence.ScannerCoordinates[sequence.ScannerSelectedCoordinates]), float64(sequence.ScannerCoordinates[sequence.ScannerSelectedCoordinates]), float64(sequence.ScannerOffsetTilt), float64(sequence.ScannerOffsetPan))
 	zigZagPatten := pattern.GenerateScannerPattern(coordinates, sequence.NumberFixtures, sequence.ScannerShift, sequence.ScannerChaser, sequence.FixtureState)
 	zigZagPatten.Name = "zigzag"
@@ -239,12 +239,29 @@ func getAvailableScannerPattens(sequence *common.Sequence) map[int]common.Patter
 	zigZagPatten.Label = "Zig.Zag"
 	scannerPattens[3] = zigZagPatten
 
+	// Scanner sweep pattern 4
+	coordinates = pattern.ScanGeneratorSweep(float64(sequence.ScannerSize), float64(sequence.ScannerCoordinates[sequence.ScannerSelectedCoordinates]), float64(sequence.ScannerOffsetTilt), float64(sequence.ScannerOffsetPan))
+	sweepPattern := pattern.GenerateScannerPattern(coordinates, sequence.NumberFixtures, sequence.ScannerShift, sequence.ScannerChaser, sequence.FixtureState)
+	sweepPattern.Name = "sweep"
+	sweepPattern.Number = 4
+	sweepPattern.Label = "Sweep"
+	scannerPattens[4] = sweepPattern
+
+	// Scanner figure 8 pattern 5
+	coordinates = pattern.ScanGeneratorFigure8(sequence.ScannerSize, sequence.ScannerCoordinates[sequence.ScannerSelectedCoordinates], float64(sequence.ScannerOffsetTilt), float64(sequence.ScannerOffsetPan))
+	figure8Pattern := pattern.GenerateScannerPattern(coordinates, sequence.NumberFixtures, sequence.ScannerShift, sequence.ScannerChaser, sequence.FixtureState)
+	figure8Pattern.Name = "figure8"
+	figure8Pattern.Number = 5
+	figure8Pattern.Label = "Figure.8"
+	scannerPattens[5] = figure8Pattern
+
+	// Scanner stop pattern 6
 	coordinates = []pattern.Coordinate{{Pan: 127, Tilt: 127}}
 	stopPatten := pattern.GenerateScannerPattern(coordinates, sequence.NumberFixtures, sequence.ScannerShift, sequence.ScannerChaser, sequence.FixtureState)
 	stopPatten.Name = "stop"
-	stopPatten.Number = 4
+	stopPatten.Number = 6
 	stopPatten.Label = "Stop"
-	scannerPattens[4] = stopPatten
+	scannerPattens[6] = stopPatten
 
 	if debug {
 		for _, pattern := range scannerPattens {
@@ -253,5 +270,4 @@ func getAvailableScannerPattens(sequence *common.Sequence) map[int]common.Patter
 	}
 
 	return scannerPattens
-
 }
