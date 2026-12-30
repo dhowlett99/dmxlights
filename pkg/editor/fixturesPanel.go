@@ -62,6 +62,8 @@ type FixturesPanel struct {
 	LabelEntryError       map[int]bool
 	DescriptionEntryError map[int]bool
 
+	SelectedRow int
+
 	Fixtures *fixture.Fixtures
 }
 
@@ -179,6 +181,7 @@ func NewFixturePanel(this *buttons.CurrentState, sequences []*common.Sequence, w
 	fixturePanel.CenterOnScreen()
 
 	fp := FixturesPanel{}
+	fp.SelectedRow = 0
 	fp.Fixtures = fixturesConfig
 	fp.FixtureList = []fixture.Fixture{}
 
@@ -262,6 +265,8 @@ func NewFixturePanel(this *buttons.CurrentState, sequences []*common.Sequence, w
 	originalFixtures := make([]fixture.Fixture, len(fixturesConfig.Fixtures))
 	copy(originalFixtures, fixturesConfig.Fixtures)
 
+	rowEntryBg := colors.White
+
 	// Create a new fixtures list.
 	fp.FixturePanel = widget.NewTableWithHeaders(
 		// Function to find length of this table.
@@ -282,9 +287,14 @@ func NewFixturePanel(this *buttons.CurrentState, sequences []*common.Sequence, w
 			previewImg.Hidden = true
 
 			iconSelect := common.NewFocusSelect(icons.FixtureIconNames, func(value string) {}, dimSaveButton)
-			iconCell := container.NewBorder(nil, nil, nil, container.NewStack(previewBg, container.NewCenter(previewImg)), iconSelect)
+			previewStack := container.NewStack(previewBg, container.NewCenter(previewImg))
+			previewTouch := common.NewRowTouchWrapper(previewStack, nil)
+			iconCell := container.NewBorder(nil, nil, nil, previewTouch, iconSelect)
 
-			return container.NewStack(
+			rowOverlay := canvas.NewRectangle(color.Transparent)
+
+			// Create Widgets ID ... through Channel buttons.
+			cellStack := container.NewStack(
 
 				// Create ID
 				widget.NewLabel("id"), // ID.
@@ -345,33 +355,75 @@ func NewFixturePanel(this *buttons.CurrentState, sequences []*common.Sequence, w
 				iconCell,
 
 				// Fixture delete button.
-				widget.NewButton("-", func() {}),
+				common.NewFocusButton("-", func() {}),
 
 				// Fixture add button.
-				widget.NewButton("+", func() {}),
+				common.NewFocusButton("+", func() {}),
 
 				// Channel button.
-				widget.NewButton("1Channels", func() {}),
+				common.NewFocusButton("1Channels", func() {}),
+
+				// Full-row highlight overlay (index 13).
+				rowOverlay,
 			)
+
+			return common.NewRowTouchWrapper(cellStack, nil)
 		},
 
 		// Function to update items in this table.
 		func(i widget.TableCellID, o fyne.CanvasObject) {
+			selectThisRow := func() {
+				if fp.SelectedRow != i.Row {
+					fp.SelectedRow = i.Row
+					fyne.Do(func() {
+						fp.FixturePanel.Refresh()
+					})
+				}
+			}
+
+			onSelectTap := func() {
+				dimSaveButton()
+				selectThisRow()
+			}
+
+			touchWrapper := o.(*common.RowTouchWrapper)
+			touchWrapper.OnTouch = selectThisRow
+
+			rowContainer := touchWrapper.Content.(*fyne.Container)
+			rowOverlay := rowContainer.Objects[13].(*canvas.Rectangle)
+
+			isSelectedRow := i.Row == fp.SelectedRow
+			if isSelectedRow {
+				rowOverlay.FillColor = color.RGBA{R: 59, G: 130, B: 246, A: 75}
+			} else {
+				rowOverlay.FillColor = color.Transparent
+			}
+			rowOverlay.Refresh()
+
 			// Hide all field types.
-			hideAllFields(o)
-			rowContainer := o.(*fyne.Container)
+			hideAllFields(rowContainer)
+
+			// Hide all field types.
+			hideAllFields(rowContainer)
+
+			// Hide all field types.
+			hideAllFields(rowContainer)
 
 			// Update Fixture ID.
 			switch i.Col {
 			case FIXTURE_ID:
-				showField(FIXTURE_ID, o)
-				rowContainer.Objects[FIXTURE_ID].(*widget.Label).SetText(data[i.Row][i.Col])
+				showField(FIXTURE_ID, rowContainer)
+				lbl := rowContainer.Objects[FIXTURE_ID].(*widget.Label)
+				lbl.TextStyle.Bold = isSelectedRow
+				lbl.SetText(data[i.Row][i.Col])
 
 			// Update Fixture Type.
 			case FIXTURE_TYPE:
-				showField(FIXTURE_TYPE, o)
+				showField(FIXTURE_TYPE, rowContainer)
 				sel := rowContainer.Objects[FIXTURE_TYPE].(*common.FocusSelect)
 				sel.OnChanged = nil
+				sel.SetOnTap(onSelectTap)
+				sel.OnTouch = selectThisRow
 				sel.Selected = data[i.Row][i.Col]
 				sel.Refresh()
 				sel.OnChanged = func(value string) {
@@ -380,9 +432,11 @@ func NewFixturePanel(this *buttons.CurrentState, sequences []*common.Sequence, w
 
 			// Update fixture group.
 			case FIXTURE_GROUP:
-				showField(FIXTURE_GROUP, o)
+				showField(FIXTURE_GROUP, rowContainer)
 				sel := rowContainer.Objects[FIXTURE_GROUP].(*common.FocusSelect)
 				sel.OnChanged = nil
+				sel.SetOnTap(onSelectTap)
+				sel.OnTouch = selectThisRow
 				sel.Options = fp.GroupOptions
 				sel.SetSelected(getGroupName(groupConfig, data[i.Row][i.Col]))
 				sel.OnChanged = func(groupName string) {
@@ -391,9 +445,11 @@ func NewFixturePanel(this *buttons.CurrentState, sequences []*common.Sequence, w
 
 			// Update fixture number.
 			case FIXTURE_NUMBER:
-				showField(FIXTURE_NUMBER, o)
+				showField(FIXTURE_NUMBER, rowContainer)
 				sel := rowContainer.Objects[FIXTURE_NUMBER].(*common.FocusSelect)
 				sel.OnChanged = nil
+				sel.SetOnTap(onSelectTap)
+				sel.OnTouch = selectThisRow
 				sel.SetSelected(data[i.Row][i.Col])
 				sel.PlaceHolder = "X"
 				sel.OnChanged = func(value string) {
@@ -401,17 +457,21 @@ func NewFixturePanel(this *buttons.CurrentState, sequences []*common.Sequence, w
 				}
 
 			// Update fixture name.
+			// Update fixture name.
 			case FIXTURE_NAME:
-				showField(FIXTURE_NAME, o)
+				showField(FIXTURE_NAME, rowContainer)
 				cell := rowContainer.Objects[FIXTURE_NAME].(*fyne.Container)
 				rect := cell.Objects[RECTANGLE].(*canvas.Rectangle)
 				entry := cell.Objects[TEXT].(*common.FocusEntry)
 
+				entry.OnTouch = selectThisRow
+
 				if fp.NameEntryError[fp.FixtureList[i.Row].ID] {
 					rect.FillColor = colors.Red
 				} else {
-					rect.FillColor = colors.White
+					rect.FillColor = rowEntryBg
 				}
+				rect.Refresh()
 				entry.OnSubmitted = func(string) {
 					if restoreFixtureFocus != nil {
 						fyne.Do(restoreFixtureFocus)
@@ -436,9 +496,9 @@ func NewFixturePanel(this *buttons.CurrentState, sequences []*common.Sequence, w
 					labelEntry.Hide()
 					labelSelect.Show()
 
-					fixturesConfig.Fixtures = fp.FixtureList
 					options := getSwitchLabelOptions(fp.FixtureList, data[i.Row][i.Col])
 					labelSelect.OnChanged = nil
+					labelSelect.OnTouch = selectThisRow
 					labelSelect.Options = options
 
 					current := data[i.Row][i.Col]
@@ -455,12 +515,14 @@ func NewFixturePanel(this *buttons.CurrentState, sequences []*common.Sequence, w
 					labelSelect.Hide()
 					labelBg.Show()
 					labelEntry.Show()
+					labelEntry.OnTouch = selectThisRow
 
 					if fp.LabelEntryError[fp.FixtureList[i.Row].ID] {
 						labelBg.FillColor = colors.Red
 					} else {
-						labelBg.FillColor = colors.White
+						labelBg.FillColor = rowEntryBg
 					}
+					labelBg.Refresh()
 					labelEntry.OnSubmitted = func(string) {
 						if restoreFixtureFocus != nil {
 							fyne.Do(restoreFixtureFocus)
@@ -475,11 +537,15 @@ func NewFixturePanel(this *buttons.CurrentState, sequences []*common.Sequence, w
 
 			// Update fixture universe.
 			case FIXTURE_UNIVERSE:
-				showField(FIXTURE_UNIVERSE, o)
+				showField(FIXTURE_UNIVERSE, rowContainer)
 				cell := rowContainer.Objects[FIXTURE_UNIVERSE].(*fyne.Container)
-				cell.Objects[RECTANGLE].(*canvas.Rectangle).FillColor = colors.White
+				rect := cell.Objects[RECTANGLE].(*canvas.Rectangle)
+				rect.FillColor = rowEntryBg
+				rect.Refresh()
 				sel := cell.Objects[TEXT].(*common.FocusSelect)
 				sel.OnChanged = nil
+				sel.SetOnTap(onSelectTap)
+				sel.OnTouch = selectThisRow
 				uniVal := data[i.Row][i.Col]
 				if uniVal != "1" && uniVal != "2" {
 					uniVal = "1"
@@ -491,16 +557,19 @@ func NewFixturePanel(this *buttons.CurrentState, sequences []*common.Sequence, w
 
 			// Update fixture address.
 			case FIXTURE_ADDRESS:
-				showField(FIXTURE_ADDRESS, o)
+				showField(FIXTURE_ADDRESS, rowContainer)
 				cell := rowContainer.Objects[FIXTURE_ADDRESS].(*fyne.Container)
 				rect := cell.Objects[RECTANGLE].(*canvas.Rectangle)
 				entry := cell.Objects[TEXT].(*common.FocusEntry)
 
+				entry.OnTouch = selectThisRow
+
 				if fp.DMXAddressEntryError[fp.FixtureList[i.Row].ID] {
 					rect.FillColor = colors.Red
 				} else {
-					rect.FillColor = colors.White
+					rect.FillColor = rowEntryBg
 				}
+				rect.Refresh()
 				entry.OnSubmitted = func(string) {
 					if restoreFixtureFocus != nil {
 						fyne.Do(restoreFixtureFocus)
@@ -519,16 +588,19 @@ func NewFixturePanel(this *buttons.CurrentState, sequences []*common.Sequence, w
 
 			// Update fixture description.
 			case FIXTURE_DESCRIPTION:
-				showField(FIXTURE_DESCRIPTION, o)
+				showField(FIXTURE_DESCRIPTION, rowContainer)
 				cell := rowContainer.Objects[FIXTURE_DESCRIPTION].(*fyne.Container)
 				rect := cell.Objects[RECTANGLE].(*canvas.Rectangle)
 				entry := cell.Objects[TEXT].(*common.FocusEntry)
 
+				entry.OnTouch = selectThisRow
+
 				if fp.DescriptionEntryError[fp.FixtureList[i.Row].ID] {
 					rect.FillColor = colors.Red
 				} else {
-					rect.FillColor = colors.White
+					rect.FillColor = rowEntryBg
 				}
+				rect.Refresh()
 				entry.OnSubmitted = func(string) {
 					if restoreFixtureFocus != nil {
 						fyne.Do(restoreFixtureFocus)
@@ -540,12 +612,14 @@ func NewFixturePanel(this *buttons.CurrentState, sequences []*common.Sequence, w
 					fp.handleDescriptionChanged(i, value, entry, &data, popupErrorPanel, buttonSave, reports)
 				}
 
-			// Update fixture icon.
+				// Update fixture icon.
 			case FIXTURE_ICON:
-				showField(FIXTURE_ICON, o)
+				showField(FIXTURE_ICON, rowContainer)
 				iconCell := rowContainer.Objects[FIXTURE_ICON].(*fyne.Container)
 				iconSelect := iconCell.Objects[0].(*common.FocusSelect)
-				previewStack := iconCell.Objects[1].(*fyne.Container)
+				previewTouch := iconCell.Objects[1].(*common.RowTouchWrapper)
+				previewTouch.OnTouch = selectThisRow
+				previewStack := previewTouch.Content.(*fyne.Container)
 				previewImg := previewStack.Objects[1].(*fyne.Container).Objects[0].(*canvas.Image)
 
 				iconVal := data[i.Row][i.Col]
@@ -561,6 +635,8 @@ func NewFixturePanel(this *buttons.CurrentState, sequences []*common.Sequence, w
 				}
 
 				iconSelect.OnChanged = nil
+				iconSelect.SetOnTap(onSelectTap)
+				iconSelect.OnTouch = selectThisRow
 				iconSelect.SetSelected(iconVal)
 				updatePreview(iconVal)
 				iconSelect.OnChanged = func(val string) {
@@ -568,12 +644,16 @@ func NewFixturePanel(this *buttons.CurrentState, sequences []*common.Sequence, w
 				}
 
 			case FIXTURE_DELETE:
-				showField(FIXTURE_DELETE, o)
-				btn := rowContainer.Objects[FIXTURE_DELETE].(*widget.Button)
+				showField(FIXTURE_DELETE, rowContainer)
+				btn := rowContainer.Objects[FIXTURE_DELETE].(*common.FocusButton)
+				btn.OnTouch = selectThisRow
 				btn.SetText(data[i.Row][i.Col])
 				btn.OnTapped = func() {
 					fp.FixtureList = deleteFixture(fp.FixtureList, fp.FixtureList[i.Row].ID)
 					data = updateArray(fp.FixtureList)
+					if fp.SelectedRow >= len(fp.FixtureList) {
+						fp.SelectedRow = len(fp.FixtureList) - 1
+					}
 					fp.FixturePanel.Refresh()
 					if restoreFixtureFocus != nil {
 						fyne.Do(restoreFixtureFocus)
@@ -581,12 +661,14 @@ func NewFixturePanel(this *buttons.CurrentState, sequences []*common.Sequence, w
 				}
 
 			case FIXTURE_ADD:
-				showField(FIXTURE_ADD, o)
-				btn := rowContainer.Objects[FIXTURE_ADD].(*widget.Button)
+				showField(FIXTURE_ADD, rowContainer)
+				btn := rowContainer.Objects[FIXTURE_ADD].(*common.FocusButton)
+				btn.OnTouch = selectThisRow
 				btn.SetText(data[i.Row][i.Col])
 				btn.OnTapped = func() {
 					fp.FixtureList = addFixture(fp.FixtureList, fp.FixtureList[i.Row].ID)
 					data = updateArray(fp.FixtureList)
+					fp.SelectedRow = i.Row
 					fp.FixturePanel.Refresh()
 					if restoreFixtureFocus != nil {
 						fyne.Do(restoreFixtureFocus)
@@ -595,10 +677,13 @@ func NewFixturePanel(this *buttons.CurrentState, sequences []*common.Sequence, w
 
 			// Update the next step button, can select channels or switch states.
 			case FIXTURE_CHANNELS:
-				showField(FIXTURE_CHANNELS, o)
-				btn := rowContainer.Objects[FIXTURE_CHANNELS].(*widget.Button)
+				showField(FIXTURE_CHANNELS, rowContainer)
+				btn := rowContainer.Objects[FIXTURE_CHANNELS].(*common.FocusButton)
+				btn.OnTouch = selectThisRow
 				btn.SetText(data[i.Row][i.Col])
 				btn.OnTapped = func() {
+					fp.SelectedRow = i.Row
+					fp.FixturePanel.Refresh()
 					fp.flushPendingUpdates(&data, fixturesConfig)
 					draftConfig := &fixture.Fixtures{Fixtures: fp.FixtureList}
 					var modal *widget.PopUp
@@ -632,7 +717,7 @@ func NewFixturePanel(this *buttons.CurrentState, sequences []*common.Sequence, w
 
 	fp.FixturePanel.ShowHeaderColumn = false
 	fp.FixturePanel.CreateHeader = headerCreate
-	fp.FixturePanel.UpdateHeader = headerUpdate
+	fp.FixturePanel.UpdateHeader = fp.headerUpdate
 
 	fp.FixturePanel.SetColumnWidth(0, 40)
 	fp.FixturePanel.SetColumnWidth(1, 100)
@@ -742,6 +827,17 @@ func getSwitchLabelOptions(fixtures []fixture.Fixture, currentLabel string) []st
 func (fp *FixturesPanel) syncFixtureList(data *[][]string, newFixture fixture.Fixture) {
 	fp.FixtureList = UpdateFixture(fp.FixtureList, newFixture.ID, newFixture)
 	*data = updateArray(fp.FixtureList)
+	for idx, f := range fp.FixtureList {
+		if f.ID == newFixture.ID {
+			if fp.SelectedRow != idx {
+				fp.SelectedRow = idx
+				if fp.FixturePanel != nil {
+					fp.FixturePanel.Refresh()
+				}
+			}
+			break
+		}
+	}
 }
 
 func (fp *FixturesPanel) showValidationError(popup *widget.PopUp, saveBtn *widget.Button, title, msg string, reports []string) {
@@ -924,7 +1020,9 @@ func (fp *FixturesPanel) handleAddressChanged(
 		return
 	}
 	entry.FocusGained()
-	rect.FillColor = colors.White
+
+	rect.FillColor = color.RGBA{R: 191, G: 219, B: 254, A: 255}
+
 	newFixture := makeNewFixture(*data, i, FIXTURE_ADDRESS, value, fp.FixtureList)
 	fp.syncFixtureList(data, newFixture)
 
@@ -1479,13 +1577,25 @@ type ActiveHeader struct {
 }
 
 func headerCreate() fyne.CanvasObject {
+	bg := canvas.NewRectangle(color.Transparent)
 	h := &ActiveHeader{}
 	h.ExtendBaseWidget(h)
 	h.SetText("000")
-	return h
+	return container.NewStack(bg, h)
 }
-func headerUpdate(id widget.TableCellID, o fyne.CanvasObject) {
-	header := o.(*ActiveHeader)
+
+func (fp *FixturesPanel) headerUpdate(id widget.TableCellID, o fyne.CanvasObject) {
+	stack := o.(*fyne.Container)
+	bg := stack.Objects[0].(*canvas.Rectangle)
+	header := stack.Objects[1].(*ActiveHeader)
+
+	if id.Col == -1 && id.Row == fp.SelectedRow {
+		bg.FillColor = color.RGBA{R: 37, G: 99, B: 235, A: 220}
+	} else {
+		bg.FillColor = color.Transparent
+	}
+	bg.Refresh()
+
 	header.TextStyle.Bold = true
 	switch id.Col {
 	case -1:
@@ -1518,6 +1628,7 @@ func headerUpdate(id widget.TableCellID, o fyne.CanvasObject) {
 		header.SetText("Select")
 	}
 }
+
 func (h *ActiveHeader) Tapped(_ *fyne.PointEvent) {
 	if h.OnTapped != nil {
 		h.OnTapped()
@@ -1568,6 +1679,9 @@ func removeEmptyActions(fixtureList []fixture.Fixture) []fixture.Fixture {
 }
 
 func (fp *FixturesPanel) flushPendingUpdates(data *[][]string, fixturesConfig *fixture.Fixtures) {
+	if fp.UpdateChannels || fp.UpdateStates || fp.UpdateUseFixture || fp.UpdateDescription {
+		fp.SelectedRow = fp.UpdateThisFixture
+	}
 	if fp.UpdateChannels {
 		fp.FixtureList[fp.UpdateThisFixture].Channels = fp.UpdatedChannelsList
 		fp.UpdateChannels = false

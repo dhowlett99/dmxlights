@@ -18,6 +18,7 @@ package common
 
 import (
 	"fyne.io/fyne/v2"
+	"fyne.io/fyne/v2/driver/desktop"
 	"fyne.io/fyne/v2/widget"
 )
 
@@ -90,7 +91,18 @@ type FocusEntry struct {
 	widget.Entry
 	onFocus func()
 	onBlur  func()
+	OnTouch func()
 }
+
+func (e *FocusEntry) MouseIn(_ *desktop.MouseEvent) {
+	if e.OnTouch != nil {
+		e.OnTouch()
+	}
+}
+
+func (e *FocusEntry) MouseMoved(_ *desktop.MouseEvent) {}
+
+func (e *FocusEntry) MouseOut() {}
 
 // newFocusEntry creates an extended Entry widget with callbacks for focus gain and blur/Escape events.
 func NewFocusEntry(onFocus func(), onBlur func()) *FocusEntry {
@@ -104,6 +116,9 @@ func (e *FocusEntry) FocusGained() {
 	e.Entry.FocusGained()
 	if e.onFocus != nil {
 		e.onFocus()
+	}
+	if e.OnTouch != nil {
+		e.OnTouch()
 	}
 }
 
@@ -128,7 +143,34 @@ func (e *FocusEntry) TypedKey(ev *fyne.KeyEvent) {
 // so primary action buttons can dim while a selection is in progress.
 type FocusSelect struct {
 	widget.Select
-	onTap func()
+	onTap       func()
+	OnFocusLost func()
+	OnTouch     func()
+}
+
+// Tapped triggers the onTap callback to dim the parent OK button before opening the dropdown menu.
+func (s *FocusSelect) Tapped(e *fyne.PointEvent) {
+	if s.onTap != nil {
+		s.onTap()
+	}
+	if s.OnTouch != nil {
+		s.OnTouch()
+	}
+	s.Select.Tapped(e)
+}
+
+func (s *FocusSelect) FocusGained() {
+	if s.onTap != nil {
+		s.onTap()
+	}
+	if s.OnTouch != nil {
+		s.OnTouch()
+	}
+	s.Select.FocusGained()
+}
+
+func (s *FocusSelect) SetOnTap(fn func()) {
+	s.onTap = fn
 }
 
 // newFocusSelect creates an extended Select widget with options, change handler, and tap callback.
@@ -140,10 +182,74 @@ func NewFocusSelect(options []string, changed func(string), onTap func()) *Focus
 	return s
 }
 
-// Tapped triggers the onTap callback to dim the parent OK button before opening the dropdown menu.
-func (s *FocusSelect) Tapped(ev *fyne.PointEvent) {
-	if s.onTap != nil {
-		s.onTap()
+type RowTouchWrapper struct {
+	widget.BaseWidget
+	Content fyne.CanvasObject
+	OnTouch func()
+}
+
+func NewRowTouchWrapper(content fyne.CanvasObject, onTouch func()) *RowTouchWrapper {
+	w := &RowTouchWrapper{Content: content, OnTouch: onTouch}
+	w.ExtendBaseWidget(w)
+	return w
+}
+
+func (w *RowTouchWrapper) MinSize() fyne.Size {
+	if w.Content != nil {
+		return w.Content.MinSize()
 	}
-	s.Select.Tapped(ev)
+	return fyne.Size{}
+}
+
+func (w *RowTouchWrapper) CreateRenderer() fyne.WidgetRenderer {
+	return widget.NewSimpleRenderer(w.Content)
+}
+
+func (w *RowTouchWrapper) MouseDown(_ *desktop.MouseEvent) {
+	if w.OnTouch != nil {
+		w.OnTouch()
+	}
+}
+
+func (w *RowTouchWrapper) MouseUp(_ *desktop.MouseEvent) {}
+
+func (w *RowTouchWrapper) MouseIn(_ *desktop.MouseEvent) {
+	if w.OnTouch != nil {
+		w.OnTouch()
+	}
+}
+
+func (s *FocusSelect) MouseIn(e *desktop.MouseEvent) {
+	if s.OnTouch != nil {
+		s.OnTouch()
+	}
+	s.Select.MouseIn(e)
+}
+
+func (w *RowTouchWrapper) MouseMoved(_ *desktop.MouseEvent) {
+	if w.OnTouch != nil {
+		w.OnTouch()
+	}
+}
+
+func (w *RowTouchWrapper) MouseOut() {}
+
+type FocusButton struct {
+	widget.Button
+	OnTouch func()
+}
+
+func NewFocusButton(label string, tapped func()) *FocusButton {
+	b := &FocusButton{}
+	b.Text = label
+	b.OnTapped = tapped
+	b.ExtendBaseWidget(b)
+	return b
+}
+
+func (b *FocusButton) MouseIn(e *desktop.MouseEvent) {
+	if b.OnTouch != nil {
+		b.OnTouch()
+	}
+	b.Button.MouseIn(e)
 }

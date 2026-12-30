@@ -18,12 +18,14 @@
 package editor
 
 import (
+	"image/color"
 	"reflect"
 	"testing"
 
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/canvas"
 	"fyne.io/fyne/v2/container"
+	"fyne.io/fyne/v2/driver/desktop"
 	"fyne.io/fyne/v2/test"
 	"fyne.io/fyne/v2/widget"
 	"github.com/dhowlett99/dmxlights/pkg/colors"
@@ -1036,4 +1038,76 @@ func TestCheckForDuplicateLabel_IgnoresSwitches(t *testing.T) {
 	if !fp.LabelEntryError[1] || !fp.LabelEntryError[2] || fp.LabelEntryError[3] || len(reports) == 0 {
 		t.Errorf("expected LabelEntryError only on physical IDs 1 & 2 (not switch ID 3), got errMap=%v reports=%v", fp.LabelEntryError, reports)
 	}
+}
+
+func TestFixturesPanel_SelectedRowAndHeaderHighlight(t *testing.T) {
+	fp, data, fixturesConfig, _, _, _ := newTestFixturesPanel(t)
+	fp.SelectedRow = -1
+
+	// 1. Editing a field on row 1 (ID 2) sets SelectedRow = 1.
+	fp.handleNumberChanged(widget.TableCellID{Row: 1, Col: FIXTURE_NUMBER}, "4", &data, nil)
+	if fp.SelectedRow != 1 {
+		t.Fatalf("SelectedRow = %d after handleNumberChanged on row 1, want 1", fp.SelectedRow)
+	}
+
+	// 2. Header cell for row 1 (-1 col) gets highlighted, while row 0 and column headers stay transparent.
+	hdrRow0 := headerCreate()
+	hdrRow1 := headerCreate()
+	hdrCol0 := headerCreate()
+
+	fp.headerUpdate(widget.TableCellID{Row: 0, Col: -1}, hdrRow0)
+	fp.headerUpdate(widget.TableCellID{Row: 1, Col: -1}, hdrRow1)
+	fp.headerUpdate(widget.TableCellID{Row: -1, Col: 0}, hdrCol0)
+
+	bg0 := hdrRow0.(*fyne.Container).Objects[0].(*canvas.Rectangle)
+	bg1 := hdrRow1.(*fyne.Container).Objects[0].(*canvas.Rectangle)
+	bgCol := hdrCol0.(*fyne.Container).Objects[0].(*canvas.Rectangle)
+
+	if bg0.FillColor != color.Transparent {
+		t.Errorf("row 0 header FillColor = %v, want Transparent", bg0.FillColor)
+	}
+	wantHighlight := color.RGBA{R: 37, G: 99, B: 235, A: 220}
+	if bg1.FillColor != wantHighlight {
+		t.Errorf("row 1 header FillColor = %v, want %v", bg1.FillColor, wantHighlight)
+	}
+	if bgCol.FillColor != color.Transparent {
+		t.Errorf("column 0 header FillColor = %v, want Transparent", bgCol.FillColor)
+	}
+
+	// 3. Flushing channel/state updates from a modal updates SelectedRow to the modified fixture.
+	fp.UpdateThisFixture = 2
+	fp.UpdateStates = true
+	fp.UpdatedStatesList = []fixture.State{{Number: 1, Name: "Active"}}
+	fp.flushPendingUpdates(&data, fixturesConfig)
+
+	if fp.SelectedRow != 2 {
+		t.Errorf("SelectedRow = %d after flushPendingUpdates on index 2, want 2", fp.SelectedRow)
+	}
+}
+
+func TestFixturesPanel_RowTouchWrapperSelectsRowOnMouseDown(t *testing.T) {
+	fp, _, _, _, _, _ := newTestFixturesPanel(t)
+	fp.SelectedRow = common.NOT_SELECTED
+
+	touchedRow := -1
+	wrapper := common.NewRowTouchWrapper(widget.NewLabel("cell"), func() {
+		fp.SelectedRow = 2
+		touchedRow = 2
+	})
+
+	// Simulate clicking/touching any widget inside row 2.
+	wrapper.MouseDown(&desktop.MouseEvent{Button: desktop.MouseButtonPrimary})
+	if fp.SelectedRow != 2 || touchedRow != 2 {
+		t.Fatalf("SelectedRow = %d (touchedRow=%d) after MouseDown, want 2", fp.SelectedRow, touchedRow)
+	}
+
+	// Releasing the mouse button keeps row 2 selected.
+	wrapper.MouseUp(&desktop.MouseEvent{Button: desktop.MouseButtonPrimary})
+	if fp.SelectedRow != 2 {
+		t.Errorf("SelectedRow = %d after MouseUp, want 2", fp.SelectedRow)
+	}
+
+	// Nil onTouch callback safely no-ops without panicking.
+	nilWrapper := common.NewRowTouchWrapper(widget.NewLabel("cell"), nil)
+	nilWrapper.MouseDown(&desktop.MouseEvent{Button: desktop.MouseButtonPrimary})
 }
