@@ -56,7 +56,6 @@ var GoboIconNames = []string{
 
 func GetGoboIcon(name string) fyne.Resource {
 
-	fmt.Printf("-----> Gobo Name is %s\n", name)
 	name = strings.ReplaceAll(name, ".", " ")
 
 	switch name {
