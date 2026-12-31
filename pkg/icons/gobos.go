@@ -50,23 +50,23 @@ var GoboIconNames = []string{
 func GetGoboIcon(name string) fyne.Resource {
 	switch name {
 	// Existing ADJ Comscan LED Gobos
-	case "Open (White)":
+	case "Open (White)", "White Circle":
 		return resourceComscanGobo0OpenSvg
-	case "Gobo 1 (Yellow Swirl)":
+	case "Gobo 1 (Yellow Swirl)", "Yellow Cluster":
 		return resourceComscanGobo1YellowSvg
-	case "Gobo 2 (Red Rose)":
+	case "Gobo 2 (Red Rose)", "Red Swirl":
 		return resourceComscanGobo2RedSvg
-	case "Gobo 3 (Green Slash)":
+	case "Gobo 3 (Green Slash)", "Green Strips":
 		return resourceComscanGobo3GreenSvg
-	case "Gobo 4 (Blue Burst)":
+	case "Gobo 4 (Blue Burst)", "Blue Star":
 		return resourceComscanGobo4BlueSvg
-	case "Gobo 5 (RGB Commas)":
+	case "Gobo 5 (RGB Commas)", "Multi Color Coma", "MultiColor Coma":
 		return resourceComscanGobo5RGBSvg
-	case "Gobo 6 (Magenta Dots)":
+	case "Gobo 6 (Magenta Dots)", "Purple Bub":
 		return resourceComscanGobo6MagentaSvg
-	case "Gobo 7 (Light Blue Mesh)":
+	case "Gobo 7 (Light Blue Mesh)", "Cyan World":
 		return resourceComscanGobo7LightBlueSvg
-	case "Gobo 8 (Magenta/Blue Ring)":
+	case "Gobo 8 (Magenta/Blue Ring)", "Blue Circle":
 		return resourceComscanGobo8SplitRingSvg
 
 	// Claypaky Sharpy Gobos

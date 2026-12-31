@@ -100,6 +100,7 @@ func ShowGoboSelectionButtons(sequence common.Sequence, this *CurrentState, even
 		} else {
 			common.LightLamp(common.Button{X: goboNumber, Y: this.SelectedSequence}, gobo.Color, common.MAX_DMX_BRIGHTNESS, eventsForLaunchpad, guiButtons)
 		}
+		common.SetButtonIcon(goboNumber, this.SelectedSequence, gobo.Name, guiButtons)
 		goboName := common.FormatLabel(gobo.Name)
 		common.LabelButton(goboNumber, this.SelectedSequence, goboName, guiButtons)
 	}

@@ -456,5 +456,9 @@ func GetFixtureIcon(name string) fyne.Resource {
 		return res
 	}
 
+	if res := GetGoboIcon(name); res != nil {
+		return res
+	}
+
 	return functionIconResources[name]
 }
