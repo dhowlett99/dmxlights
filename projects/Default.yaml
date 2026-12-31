@@ -860,30 +860,37 @@ fixtures:
               number: 2
               value: "8"
               selectedvalue: ""
+              gobo: Inno Gobo 1
             - name: Gobo 2
               number: 3
               value: "16"
               selectedvalue: ""
+              gobo: Inno Gobo 2
             - name: Gobo 3
               number: 4
               value: "24"
               selectedvalue: ""
+              gobo: Inno Gobo 3
             - name: Gobo 4
               number: 5
               value: "32"
               selectedvalue: ""
+              gobo: Inno Gobo 4
             - name: Gobo 5
               number: 6
               value: "40"
               selectedvalue: ""
+              gobo: Inno Gobo 5
             - name: Gobo 6
               number: 7
               value: "48"
               selectedvalue: ""
+              gobo: Inno Gobo 6
             - name: Gobo 7
               number: 8
               value: "56"
               selectedvalue: ""
+              gobo: Inno Gobo 7
         - number: 7
           name: Shutter
           settings:
@@ -1000,30 +1007,37 @@ fixtures:
               number: 2
               value: "8"
               selectedvalue: ""
+              gobo: Inno Gobo 1
             - name: Gobo 2
               number: 3
               value: "16"
               selectedvalue: ""
+              gobo: Inno Gobo 2
             - name: Gobo 3
               number: 4
               value: "24"
               selectedvalue: ""
+              gobo: Inno Gobo 3
             - name: Gobo 4
               number: 5
               value: "32"
               selectedvalue: ""
+              gobo: Inno Gobo 4
             - name: Gobo 5
               number: 6
               value: "40"
               selectedvalue: ""
+              gobo: Inno Gobo 5
             - name: Gobo 6
               number: 7
               value: "48"
               selectedvalue: ""
+              gobo: Inno Gobo 6
             - name: Gobo 7
               number: 8
               value: "56"
               selectedvalue: ""
+              gobo: Inno Gobo 7
         - number: 7
           name: Shutter
           settings:

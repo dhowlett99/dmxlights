@@ -34,6 +34,13 @@ var GoboIconNames = []string{
 	"Gobo 10 (Slash Bars)",
 	"Gobo 11 (Turbine Blades)",
 	"Gobo 12 (Multi-Dot Cluster)",
+	"Inno Gobo 1",
+	"Inno Gobo 2",
+	"Inno Gobo 3",
+	"Inno Gobo 4",
+	"Inno Gobo 5",
+	"Inno Gobo 6",
+	"Inno Gobo 7",
 	"Tunnel",
 	"Fan Blades",
 	"Star Circle",
@@ -48,6 +55,10 @@ var GoboIconNames = []string{
 }
 
 func GetGoboIcon(name string) fyne.Resource {
+
+	fmt.Printf("-----> Gobo Name is %s\n", name)
+	name = strings.ReplaceAll(name, ".", " ")
+
 	switch name {
 	// Existing ADJ Comscan LED Gobos
 	case "Open (White)", "White Circle":
@@ -72,19 +83,19 @@ func GetGoboIcon(name string) fyne.Resource {
 	// Claypaky Sharpy Gobos
 	case "Open":
 		return resourceGoboOpenSvg
-	case "Gobo 1", "Gobo 1 (Large Reducer)":
+	case "Gobo 1 (Large Reducer)":
 		return resourceSharpyGobo1LargeReducerSvg
-	case "Gobo 2", "Gobo 2 (Medium Reducer)":
+	case "Gobo 2 (Medium Reducer)":
 		return resourceSharpyGobo2MediumReducerSvg
-	case "Gobo 3", "Gobo 3 (Small Reducer)":
+	case "Gobo 3 (Small Reducer)":
 		return resourceSharpyGobo3SmallReducerSvg
-	case "Gobo 4", "Gobo 4 (Micro Pinpoint)":
+	case "Gobo 4 (Micro Pinpoint)":
 		return resourceSharpyGobo4MicroPinpointSvg
-	case "Gobo 5", "Gobo 5 (Dot Ring)":
+	case "Gobo 5 (Dot Ring)":
 		return resourceSharpyGobo5DotRingSvg
-	case "Gobo 6", "Gobo 6 (Concentric Rings)":
+	case "Gobo 6 (Concentric Rings)":
 		return resourceSharpyGobo6ConcentricRingsSvg
-	case "Gobo 7", "Gobo 7 (4-Dot Square)":
+	case "Gobo 7 (4-Dot Square)":
 		return resourceSharpyGobo7FourDotSquareSvg
 	case "Gobo 8 (Triangle Dots)":
 		return resourceSharpyGobo8TriangleDotsSvg
@@ -96,6 +107,22 @@ func GetGoboIcon(name string) fyne.Resource {
 		return resourceSharpyGobo11TurbineBladesSvg
 	case "Gobo 12 (Multi-Dot Cluster)":
 		return resourceSharpyGobo12MultiDotClusterSvg
+
+	// ADJ Inno Pocket Spot (7 Fixed Gobos + Open)
+	case "Inno Gobo 1":
+		return resourceInnoPocketGobo1BrokenRingSvg
+	case "Inno Gobo 2":
+		return resourceInnoPocketGobo2ParallelBarsSvg
+	case "Inno Gobo 3":
+		return resourceInnoPocketGobo3TriDotsSvg
+	case "Inno Gobo 4":
+		return resourceInnoPocketGobo4PinwheelSvg
+	case "Inno Gobo 5":
+		return resourceInnoPocketGobo5StarburstSvg
+	case "Inno Gobo 6":
+		return resourceInnoPocketGobo6PixelBreakupSvg
+	case "Inno Gobo 7":
+		return resourceInnoPocketGobo7DotClusterSvg
 
 	// Standard Reusable Library Gobos (supports both bare & "Gobo N (...)" labels)
 	case "Tunnel", "Gobo 1 (Tunnel)", "Gobo 5 (Tunnel)", "Gobo 7 (Tunnel)":
@@ -586,5 +613,116 @@ var resourceGoboWaveRibbonsSvg = &fyne.StaticResource{
   <path d="M22,34 Q36,22 50,34 T78,34" fill="none" stroke="#ffffff" stroke-width="5.5" stroke-linecap="round"/>
   <path d="M22,50 Q36,38 50,50 T78,50" fill="none" stroke="#ffffff" stroke-width="5.5" stroke-linecap="round"/>
   <path d="M22,66 Q36,54 50,66 T78,66" fill="none" stroke="#ffffff" stroke-width="5.5" stroke-linecap="round"/>
+</svg>`),
+}
+
+// ADJ Inno Pocket Spot — Gobo 1 (DMX 008-015): Segmented Broken Ring
+var resourceInnoPocketGobo1BrokenRingSvg = &fyne.StaticResource{
+	StaticName: "innopocket_gobo_1_broken_ring.svg",
+	StaticContent: []byte(`<svg xmlns="http://w3.org" viewBox="0 0 100 100" width="100" height="100">
+  <circle cx="50" cy="50" r="48" fill="#050507" stroke="#2b2b36" stroke-width="2"/>
+  <circle cx="50" cy="50" r="30" fill="none" stroke="#ffffff" stroke-width="7.5" stroke-dasharray="36 11" transform="rotate(-18 50 50)"/>
+</svg>`),
+}
+
+// ADJ Inno Pocket Spot — Gobo 2 (DMX 016-023): Multi-Bar / Parallel Diagonal Stripes
+var resourceInnoPocketGobo2ParallelBarsSvg = &fyne.StaticResource{
+	StaticName: "innopocket_gobo_2_parallel_bars.svg",
+	StaticContent: []byte(`<svg xmlns="http://w3.org" viewBox="0 0 100 100" width="100" height="100">
+  <defs><clipPath id="ip2"><circle cx="50" cy="50" r="35"/></clipPath></defs>
+  <circle cx="50" cy="50" r="48" fill="#050507" stroke="#2b2b36" stroke-width="2"/>
+  <g clip-path="url(#ip2)" transform="rotate(32 50 50)" fill="#ffffff">
+    <rect x="12" y="21" width="76" height="6.5" rx="3"/>
+    <rect x="12" y="34" width="76" height="7" rx="3"/>
+    <rect x="12" y="47" width="76" height="7" rx="3"/>
+    <rect x="12" y="60" width="76" height="7" rx="3"/>
+    <rect x="12" y="73" width="76" height="6.5" rx="3"/>
+  </g>
+</svg>`),
+}
+
+// ADJ Inno Pocket Spot — Gobo 3 (DMX 024-031): Tri-Beam / 3-Segment Cluster
+var resourceInnoPocketGobo3TriDotsSvg = &fyne.StaticResource{
+	StaticName: "innopocket_gobo_3_tri_dots.svg",
+	StaticContent: []byte(`<svg xmlns="http://w3.org" viewBox="0 0 100 100" width="100" height="100">
+  <circle cx="50" cy="50" r="48" fill="#050507" stroke="#2b2b36" stroke-width="2"/>
+  <circle cx="50" cy="27" r="10.5" fill="#ffffff"/>
+  <circle cx="30" cy="62" r="10.5" fill="#ffffff"/>
+  <circle cx="70" cy="62" r="10.5" fill="#ffffff"/>
+</svg>`),
+}
+
+// ADJ Inno Pocket Spot — Gobo 4 (DMX 032-039): Spiral / 3-Blade Swirl Pinwheel
+var resourceInnoPocketGobo4PinwheelSvg = &fyne.StaticResource{
+	StaticName: "innopocket_gobo_4_pinwheel.svg",
+	StaticContent: []byte(`<svg xmlns="http://w3.org" viewBox="0 0 100 100" width="100" height="100">
+  <circle cx="50" cy="50" r="48" fill="#050507" stroke="#2b2b36" stroke-width="2"/>
+  <g fill="#ffffff">
+    <path d="M50,43 C53,27 66,18 79,23 C73,36 63,43 50,43 Z"/>
+    <path d="M56,54 C71,59 77,73 69,84 C59,76 55,65 56,54 Z"/>
+    <path d="M44,54 C35,67 21,69 14,58 C25,51 35,51 44,54 Z"/>
+  </g>
+</svg>`),
+}
+
+// ADJ Inno Pocket Spot — Gobo 5 (DMX 040-047): Starburst / Radial Dotted Spokes
+var resourceInnoPocketGobo5StarburstSvg = &fyne.StaticResource{
+	StaticName: "innopocket_gobo_5_starburst.svg",
+	StaticContent: []byte(`<svg xmlns="http://w3.org" viewBox="0 0 100 100" width="100" height="100">
+  <circle cx="50" cy="50" r="48" fill="#050507" stroke="#2b2b36" stroke-width="2"/>
+  <circle cx="50" cy="50" r="5" fill="none" stroke="#ffffff" stroke-width="2.5"/>
+  <g fill="#ffffff">
+    <!-- 8 radial spokes of 3 dots each -->
+    <circle cx="50" cy="36" r="2.8"/><circle cx="50" cy="27" r="2.8"/><circle cx="50" cy="18" r="2.8"/>
+    <circle cx="60" cy="40" r="2.8"/><circle cx="66" cy="34" r="2.8"/><circle cx="73" cy="27" r="2.8"/>
+    <circle cx="64" cy="50" r="2.8"/><circle cx="73" cy="50" r="2.8"/><circle cx="82" cy="50" r="2.8"/>
+    <circle cx="60" cy="60" r="2.8"/><circle cx="66" cy="66" r="2.8"/><circle cx="73" cy="73" r="2.8"/>
+    <circle cx="50" cy="64" r="2.8"/><circle cx="50" cy="73" r="2.8"/><circle cx="50" cy="82" r="2.8"/>
+    <circle cx="40" cy="60" r="2.8"/><circle cx="34" cy="66" r="2.8"/><circle cx="27" cy="73" r="2.8"/>
+    <circle cx="36" cy="50" r="2.8"/><circle cx="27" cy="50" r="2.8"/><circle cx="18" cy="50" r="2.8"/>
+    <circle cx="40" cy="40" r="2.8"/><circle cx="34" cy="34" r="2.8"/><circle cx="27" cy="27" r="2.8"/>
+  </g>
+</svg>`),
+}
+
+// ADJ Inno Pocket Spot — Gobo 6 (DMX 048-055): Abstract Square / Pixel Breakup
+var resourceInnoPocketGobo6PixelBreakupSvg = &fyne.StaticResource{
+	StaticName: "innopocket_gobo_6_pixel_breakup.svg",
+	StaticContent: []byte(`<svg xmlns="http://w3.org" viewBox="0 0 100 100" width="100" height="100">
+  <circle cx="50" cy="50" r="48" fill="#050507" stroke="#2b2b36" stroke-width="2"/>
+  <g fill="#ffffff">
+    <rect x="33" y="22" width="10" height="10" rx="1.5"/>
+    <rect x="54" y="24" width="12" height="9" rx="1.5"/>
+    <rect x="24" y="37" width="13" height="10" rx="1.5"/>
+    <rect x="43" y="36" width="11" height="11" rx="1.5"/>
+    <rect x="60" y="38" width="14" height="10" rx="1.5"/>
+    <rect x="28" y="52" width="11" height="12" rx="1.5"/>
+    <rect x="45" y="53" width="14" height="10" rx="1.5"/>
+    <rect x="64" y="53" width="10" height="12" rx="1.5"/>
+    <rect x="35" y="68" width="12" height="10" rx="1.5"/>
+    <rect x="53" y="67" width="11" height="11" rx="1.5"/>
+  </g>
+</svg>`),
+}
+
+// ADJ Inno Pocket Spot — Gobo 7 (DMX 056-063): Random Multi-Size Dot Cluster
+var resourceInnoPocketGobo7DotClusterSvg = &fyne.StaticResource{
+	StaticName: "innopocket_gobo_7_dot_cluster.svg",
+	StaticContent: []byte(`<svg xmlns="http://w3.org" viewBox="0 0 100 100" width="100" height="100">
+  <circle cx="50" cy="50" r="48" fill="#050507" stroke="#2b2b36" stroke-width="2"/>
+  <g fill="#ffffff">
+    <circle cx="48" cy="23" r="4.5"/>
+    <circle cx="32" cy="31" r="3.5"/>
+    <circle cx="65" cy="30" r="4"/>
+    <circle cx="46" cy="40" r="5"/>
+    <circle cx="24" cy="48" r="4.5"/>
+    <circle cx="62" cy="47" r="3.5"/>
+    <circle cx="77" cy="49" r="4.5"/>
+    <circle cx="38" cy="57" r="4"/>
+    <circle cx="53" cy="62" r="5"/>
+    <circle cx="29" cy="70" r="3.5"/>
+    <circle cx="69" cy="68" r="4"/>
+    <circle cx="47" cy="78" r="4.5"/>
+  </g>
 </svg>`),
 }

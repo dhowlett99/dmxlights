@@ -987,6 +987,10 @@ func GetAvailableScannerGobos(sequenceNumber int, fixtures *Fixtures) map[int][]
 					for _, setting := range channel.Settings {
 						newGobo.Name = setting.Name
 						newGobo.Label = setting.Label
+						newGobo.Gobo = setting.Gobo
+						if newGobo.Gobo == "" || newGobo.Gobo == "None" {
+							newGobo.Gobo = setting.Name
+						}
 						newGobo.Number = setting.Number
 						v, _ := strconv.Atoi(setting.Value)
 						newGobo.Setting = v

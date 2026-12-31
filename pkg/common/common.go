@@ -374,6 +374,7 @@ type StaticColorButton struct {
 	Y                int
 	SelectedSequence int
 	Color            color.RGBA
+	Gobo             string
 	SelectedColor    int
 	Flash            bool
 	Setting          int
