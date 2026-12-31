@@ -80,7 +80,7 @@ func playScanner(fixtureNumber int, cmd common.FixtureCommand, fixturesConfig *F
 }
 
 func getScannerBeamColor(sequenceNumber int, fixtureNumber int, scannerColor int, fixturesConfig *Fixtures) color.RGBA {
-	if fixturesConfig == nil || scannerColor <= 0 {
+	if fixturesConfig == nil || scannerColor < 0 {
 		return color.RGBA{R: 255, G: 255, B: 255, A: 255}
 	}
 
@@ -92,7 +92,7 @@ func getScannerBeamColor(sequenceNumber int, fixtureNumber int, scannerColor int
 		for _, ch := range f.Channels {
 			if strings.EqualFold(strings.TrimSpace(ch.Name), "Color") {
 				for _, setting := range ch.Settings {
-					if setting.Number == scannerColor {
+					if setting.Number-1 == scannerColor {
 						c := common.GetRGBColorByName(setting.Name)
 						return color.RGBA{R: uint8(c.R), G: uint8(c.G), B: uint8(c.B), A: 255}
 					}
@@ -117,10 +117,15 @@ func getScannerGoboIcon(sequenceNumber int, fixtureNumber int, scannerGobo int, 
 
 		for _, ch := range f.Channels {
 			chName := strings.ToLower(strings.TrimSpace(ch.Name))
-			if strings.Contains(chName, "gobo") || strings.Contains(chName, "color") {
+			if strings.Contains(chName, "gobo") {
 				for _, setting := range ch.Settings {
-					if setting.Number == scannerGobo && setting.Gobo != "" && setting.Gobo != "None" {
-						return setting.Gobo
+					if setting.Number == scannerGobo {
+						if setting.Gobo != "" && setting.Gobo != "None" {
+							return setting.Gobo
+						}
+						if setting.Name != "" && setting.Name != "None" {
+							return setting.Name
+						}
 					}
 				}
 			}

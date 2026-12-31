@@ -1,6 +1,12 @@
 package icons
 
-import "fyne.io/fyne/v2"
+import (
+	"fmt"
+	"image/color"
+	"strings"
+
+	"fyne.io/fyne/v2"
+)
 
 var GoboIconNames = []string{
 	"None",
@@ -66,19 +72,19 @@ func GetGoboIcon(name string) fyne.Resource {
 	// Claypaky Sharpy Gobos
 	case "Open":
 		return resourceGoboOpenSvg
-	case "Gobo 1 (Large Reducer)":
+	case "Gobo 1", "Gobo 1 (Large Reducer)":
 		return resourceSharpyGobo1LargeReducerSvg
-	case "Gobo 2 (Medium Reducer)":
+	case "Gobo 2", "Gobo 2 (Medium Reducer)":
 		return resourceSharpyGobo2MediumReducerSvg
-	case "Gobo 3 (Small Reducer)":
+	case "Gobo 3", "Gobo 3 (Small Reducer)":
 		return resourceSharpyGobo3SmallReducerSvg
-	case "Gobo 4 (Micro Pinpoint)":
+	case "Gobo 4", "Gobo 4 (Micro Pinpoint)":
 		return resourceSharpyGobo4MicroPinpointSvg
-	case "Gobo 5 (Dot Ring)":
+	case "Gobo 5", "Gobo 5 (Dot Ring)":
 		return resourceSharpyGobo5DotRingSvg
-	case "Gobo 6 (Concentric Rings)":
+	case "Gobo 6", "Gobo 6 (Concentric Rings)":
 		return resourceSharpyGobo6ConcentricRingsSvg
-	case "Gobo 7 (4-Dot Square)":
+	case "Gobo 7", "Gobo 7 (4-Dot Square)":
 		return resourceSharpyGobo7FourDotSquareSvg
 	case "Gobo 8 (Triangle Dots)":
 		return resourceSharpyGobo8TriangleDotsSvg
@@ -117,6 +123,23 @@ func GetGoboIcon(name string) fyne.Resource {
 	default:
 		return nil
 	}
+}
+
+// GetTintedGoboIcon returns the gobo SVG resource with white cutouts (#ffffff)
+// tinted to the scanner's selected beam color so the color shines through the gobo mask.
+func GetTintedGoboIcon(name string, col color.RGBA) fyne.Resource {
+	base := GetGoboIcon(name)
+	if base == nil {
+		return nil
+	}
+	// If color is unset/black or pure white, return the base resource as-is.
+	if (col.R == 0 && col.G == 0 && col.B == 0) || (col.R == 255 && col.G == 255 && col.B == 255) {
+		return base
+	}
+
+	hex := fmt.Sprintf("#%02x%02x%02x", col.R, col.G, col.B)
+	tintedSVG := strings.ReplaceAll(string(base.Content()), "#ffffff", hex)
+	return fyne.NewStaticResource(fmt.Sprintf("%s_%02x%02x%02x.svg", base.Name(), col.R, col.G, col.B), []byte(tintedSVG))
 }
 
 // ComscanGobo represents a single slot on the ADJ Comscan LED color/gobo wheel.

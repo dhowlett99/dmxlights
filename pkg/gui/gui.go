@@ -358,7 +358,7 @@ func (panel *MyPanel) UpdateButtonColor(alight common.ALight, GuiFlashButtons []
 		cx := 10 + (float32(alight.Pan)/255.0)*60.0
 		cy := 10 + (float32(alight.Tilt)/255.0)*60.0
 
-		goboRes := icons.GetGoboIcon(alight.GoboIcon)
+		goboRes := icons.GetTintedGoboIcon(alight.GoboIcon, dotColor)
 
 		fyne.Do(func() {
 			btn := panel.Buttons[x][y]
