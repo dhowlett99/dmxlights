@@ -148,34 +148,44 @@ func selectRGBChaseColor(sequences []*common.Sequence, X int, Y int, this *Curre
 
 }
 
+func targetScannerFixtures(this *CurrentState) []int {
+	if len(this.SelectedFixtures) > 0 {
+		return this.SelectedFixtures
+	}
+	return []int{this.SelectedFixture}
+}
+
 func selectScannerColor(sequences []*common.Sequence, X int, Y int, this *CurrentState, eventsForLaunchpad chan common.ALight, guiButtons chan common.ALight, commandChannels []chan common.Command, updateChannels []chan common.Sequence, dmxController *dmx.ControllerConfig, fixturesConfig *fixture.Fixtures) {
 
-	if debug {
-		fmt.Printf("Set Scanner Color X:%d Y:%d\n", X, Y)
-	}
-
 	this.ScannerColor = X
+	targets := targetScannerFixtures(this)
 
-	// Set the scanner color for this sequence.
-	cmd := common.Command{
-		Action: common.UpdateScannerColor,
-		Args: []common.Arg{
-			{Name: "SelectedColor", Value: this.ScannerColor},
-			{Name: "SelectedFixture", Value: this.SelectedFixture},
-		},
+	if debug {
+		fmt.Printf("Set Scanner Color X:%d Y:%d Fixtures:%v\n", X, Y, targets)
 	}
-	common.SendCommandToSequence(this.SelectedSequence, cmd, commandChannels)
 
-	// Add the selected color to the chaser sequence.
-	if this.ScannerChaser[this.SelectedSequence] && this.SelectedType == "scanner" {
+	for _, fixIdx := range targets {
+		// Set the scanner color for this sequence.
 		cmd := common.Command{
 			Action: common.UpdateScannerColor,
 			Args: []common.Arg{
 				{Name: "SelectedColor", Value: this.ScannerColor},
-				{Name: "SelectedFixture", Value: this.SelectedFixture},
+				{Name: "SelectedFixture", Value: fixIdx},
 			},
 		}
-		common.SendCommandToSequence(common.GlobalChaserSequenceNumber, cmd, commandChannels)
+		common.SendCommandToSequence(this.SelectedSequence, cmd, commandChannels)
+
+		// Add the selected color to the chaser sequence.
+		if this.ScannerChaser[this.SelectedSequence] && this.SelectedType == "scanner" {
+			cmd := common.Command{
+				Action: common.UpdateScannerColor,
+				Args: []common.Arg{
+					{Name: "SelectedColor", Value: this.ScannerColor},
+					{Name: "SelectedFixture", Value: fixIdx},
+				},
+			}
+			common.SendCommandToSequence(common.GlobalChaserSequenceNumber, cmd, commandChannels)
+		}
 	}
 
 	this.EditScannerColorsMode = true
@@ -183,8 +193,10 @@ func selectScannerColor(sequences []*common.Sequence, X int, Y int, this *Curren
 	// Sequence colors are calculated in the sequence thread so get an upto date copy of the sequence.
 	sequences[this.SelectedSequence] = common.RefreshSequence(this.SelectedSequence, commandChannels, updateChannels)
 
-	// If the sequence isn't running this will force a single color DMX message.
-	fixture.MapFixturesColorOnly(this.SelectedSequence, this.SelectedFixture, fixture.EffectiveUniverse(this.SelectedUniverse), this.ScannerColor, dmxController, fixturesConfig, this.DmxInterfacePresent)
+	// If the sequence isn't running this will force a single color DMX message for each selected fixture.
+	for _, fixIdx := range targets {
+		fixture.MapFixturesColorOnly(this.SelectedSequence, fixIdx, fixture.EffectiveUniverse(this.SelectedUniverse), this.ScannerColor, dmxController, fixturesConfig, this.DmxInterfacePresent)
+	}
 
 	// Clear the pattern function keys
 	common.ClearSelectedRowOfButtons(this.SelectedSequence, eventsForLaunchpad, guiButtons)

@@ -95,6 +95,8 @@ type CurrentState struct {
 	LastStaticColorButtonY      int                        // Which Static Color button did we change last.
 	SoundGain                   float32                    // Fine gain -0.09 -> 0.09
 	SelectedFixture             int                        // Which fixture is selected when changing scanner color or gobo.
+	SelectedFixtures            []int                      // Selected scanner fixture indices (0-based) for single or same-model group updates.
+	ScannerGroupIndex           int                        // Cycles 0 (sing
 	SelectedUniverse            int                        // Which DMX universe this fixture is in.
 	FollowingAction             string                     // String to find next function, used in selecting a fixture.
 	OffsetPan                   int                        // Offset for Pan.
@@ -348,6 +350,13 @@ func ProcessButtons(X int, Y int,
 	if X == 1 && Y == 7 && !this.ShowRGBColorPicker {
 		SavePresetOff(this, eventsForLaunchpad, guiButtons)
 		updateBottomStatusBar(X, Y, common.ChangeSpeed, common.Increase, sequences, this, commandChannels, eventsForLaunchpad, guiButtons)
+		return
+	}
+
+	// S E L E C T   C Y C L E   S C A N N E R   G R O U P S  (when selecting fixtures for Gobo / Color)
+	if X == 8 && Y == this.SelectedSequence && this.EditFixtureSelectionMode && sequences[this.SelectedSequence].Type == "scanner" {
+		SavePresetOff(this, eventsForLaunchpad, guiButtons)
+		cycleScannerSelectionGroup(*sequences[this.SelectedSequence], this.DisplaySequence, this, eventsForLaunchpad, guiButtons, fixturesConfig)
 		return
 	}
 

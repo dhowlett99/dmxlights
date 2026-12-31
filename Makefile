@@ -53,7 +53,7 @@ legacy-test:
 	go test --tags legacy $$(go list ./...) $(COVERAGE)
 
 test:
-	go test $$(go list ./...) $(COVERAGE)
+	go test -race -timeout 60s $$(go list ./...) $(COVERAGE)
 
 legacy-build:
 	go build --tags legacy dmxlights.go

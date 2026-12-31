@@ -27,32 +27,35 @@ import (
 
 func selectGobo(sequences []*common.Sequence, X int, Y int, this *CurrentState, eventsForLaunchpad chan common.ALight, guiButtons chan common.ALight, commandChannels []chan common.Command, updateChannels []chan common.Sequence, fixturesConfig *fixture.Fixtures, dmxController *dmx.ControllerConfig) {
 
-	if debug {
-		fmt.Printf("Sequence %d Fixture %d Set Gobo %d\n", Y, this.SelectedFixture, this.SelectedGobo)
-	}
-
 	this.SelectedGobo = X + 1
+	targets := targetScannerFixtures(this)
 
-	// Set the selected gobo for this sequence.
-	cmd := common.Command{
-		Action: common.UpdateGobo,
-		Args: []common.Arg{
-			{Name: "SelectedGobo", Value: this.SelectedGobo},
-			{Name: "FixtureNumber", Value: this.SelectedFixture},
-		},
+	if debug {
+		fmt.Printf("Sequence %d Fixtures %v Set Gobo %d\n", Y, targets, this.SelectedGobo)
 	}
-	common.SendCommandToSequence(this.SelectedSequence, cmd, commandChannels)
 
-	// If configured set scanner color in chaser.
-	if this.ScannerChaser[this.SelectedSequence] && this.SelectedType == "scanner" {
+	for _, fixIdx := range targets {
+		// Set the selected gobo for this sequence.
 		cmd := common.Command{
 			Action: common.UpdateGobo,
 			Args: []common.Arg{
 				{Name: "SelectedGobo", Value: this.SelectedGobo},
-				{Name: "FixtureNumber", Value: this.SelectedFixture},
+				{Name: "FixtureNumber", Value: fixIdx},
 			},
 		}
-		common.SendCommandToSequence(common.GlobalChaserSequenceNumber, cmd, commandChannels)
+		common.SendCommandToSequence(this.SelectedSequence, cmd, commandChannels)
+
+		// If configured set scanner gobo in chaser.
+		if this.ScannerChaser[this.SelectedSequence] && this.SelectedType == "scanner" {
+			cmd := common.Command{
+				Action: common.UpdateGobo,
+				Args: []common.Arg{
+					{Name: "SelectedGobo", Value: this.SelectedGobo},
+					{Name: "FixtureNumber", Value: fixIdx},
+				},
+			}
+			common.SendCommandToSequence(common.GlobalChaserSequenceNumber, cmd, commandChannels)
+		}
 	}
 
 	this.EditGoboSelectionMode = true
@@ -60,8 +63,10 @@ func selectGobo(sequences []*common.Sequence, X int, Y int, this *CurrentState, 
 	// Get an upto date copy of the sequence.
 	sequences[this.SelectedSequence] = common.RefreshSequence(this.SelectedSequence, commandChannels, updateChannels)
 
-	// If the sequence isn't running this will force a single gobo DMX message.
-	fixture.MapFixturesGoboOnly(this.SelectedSequence, this.SelectedFixture, this.SelectedGobo, fixturesConfig, dmxController, this.DmxInterfacePresent)
+	// If the sequence isn't running this will force a single gobo DMX message for each selected fixture.
+	for _, fixIdx := range targets {
+		fixture.MapFixturesGoboOnly(this.SelectedSequence, fixIdx, this.SelectedGobo, fixturesConfig, dmxController, this.DmxInterfacePresent)
+	}
 
 	// Clear the pattern function keys
 	common.ClearSelectedRowOfButtons(this.SelectedSequence, eventsForLaunchpad, guiButtons)
