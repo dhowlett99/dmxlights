@@ -110,11 +110,21 @@ func buildTestScannerSetup(t *testing.T) ([]*common.Sequence, *CurrentState, *fi
 func TestCycleScannerSelectionGroupAndSelectGobo(t *testing.T) {
 	sequences, this, fixturesConfig, eventsForLaunchpad, guiButtons, commandChannels, updateChannels, cmdMu, recordedCommands := buildTestScannerSetup(t)
 
-	// 1. Verify model grouping splits ComScan [0, 1] and InnoSpot [2, 3] cleanly.
-	groups := getScannerModelGroups(2, *sequences[2], fixturesConfig)
+	// 1. Verify model grouping splits ComScan [0, 1] and InnoSpot [2, 3] for Gobo,
+	// and filters to only color-capable InnoSpot [2, 3] when requireColor is true.
+	sequences[2].ScannerAvailableColors = map[int][]common.StaticColorButton{
+		3: {{Name: "White", Number: 1, Color: colors.White}},
+		4: {{Name: "White", Number: 1, Color: colors.White}},
+	}
+	groups := getScannerModelGroups(2, *sequences[2], fixturesConfig, false)
 	wantGroups := [][]int{{0, 1}, {2, 3}}
 	if !reflect.DeepEqual(groups, wantGroups) {
-		t.Fatalf("getScannerModelGroups = %v, want %v", groups, wantGroups)
+		t.Fatalf("getScannerModelGroups(..., false) = %v, want %v", groups, wantGroups)
+	}
+	colorGroups := getScannerModelGroups(2, *sequences[2], fixturesConfig, true)
+	wantColorGroups := [][]int{{2, 3}}
+	if !reflect.DeepEqual(colorGroups, wantColorGroups) {
+		t.Fatalf("getScannerModelGroups(..., true) = %v, want %v", colorGroups, wantColorGroups)
 	}
 
 	// 2. First press of '>' highlights Group 1 (ComScans [0, 1]).
@@ -173,5 +183,51 @@ func TestCycleScannerSelectionGroupAndSelectGobo(t *testing.T) {
 	selectFixture(sequences, 0, 2, this, eventsForLaunchpad, guiButtons, commandChannels, fixturesConfig)
 	if !reflect.DeepEqual(this.SelectedFixtures, []int{0}) || this.ScannerGroupIndex != 0 {
 		t.Errorf("selectFixture(0) = %v (groupIdx=%d), want [0] (groupIdx=0)", this.SelectedFixtures, this.ScannerGroupIndex)
+	}
+}
+
+func TestScannerColorSelectionSkipsColorlessScanners(t *testing.T) {
+	sequences, this, fixturesConfig, eventsForLaunchpad, guiButtons, commandChannels, _, _, _ := buildTestScannerSetup(t)
+
+	// Only fixtures 3 and 4 (indices 2 and 3, InnoSpot1 & InnoSpot2) have a Color wheel.
+	sequences[2].ScannerAvailableColors = map[int][]common.StaticColorButton{
+		3: {{Name: "White", Number: 1, Color: colors.White}, {Name: "Red", Number: 2, Color: colors.Red}},
+		4: {{Name: "White", Number: 1, Color: colors.White}, {Name: "Red", Number: 2, Color: colors.Red}},
+	}
+
+	this.FollowingAction = "ShowScannerColorSelectionButtons"
+	this.SelectedFixture = 0
+	this.SelectedFixtures = []int{0}
+	this.ScannerGroupIndex = 0
+	this.EditFixtureSelectionMode = true
+
+	// 1. ShowSelectFixtureButtons automatically advances initial selection to InnoSpot1 (index 2)
+	// and hides ComScan1..2 (indices 0..1) with black buttons and blank labels.
+	selected := ShowSelectFixtureButtons(*sequences[2], 2, this, eventsForLaunchpad, this.FollowingAction, guiButtons)
+	if selected != 2 || this.SelectedFixture != 2 || !reflect.DeepEqual(this.SelectedFixtures, []int{2}) {
+		t.Fatalf("ShowSelectFixtureButtons selected = %d (SelectedFixture=%d, SelectedFixtures=%v), want 2", selected, this.SelectedFixture, this.SelectedFixtures)
+	}
+
+	// 2. Tapping a colorless ComScan button (index 0 or 1) is ignored and stays in EditFixtureSelectionMode.
+	selectFixture(sequences, 0, 2, this, eventsForLaunchpad, guiButtons, commandChannels, fixturesConfig)
+	if !this.EditFixtureSelectionMode || this.SelectedFixture != 2 {
+		t.Fatalf("tapping colorless scanner 0 altered state: EditFixtureSelectionMode=%v, SelectedFixture=%d", this.EditFixtureSelectionMode, this.SelectedFixture)
+	}
+
+	// 3. Cycling '>' selects Group 1 = InnoSpot, then wraps back to individual InnoSpot1 (index 2).
+	cycleScannerSelectionGroup(*sequences[2], 2, this, eventsForLaunchpad, guiButtons, fixturesConfig)
+	if this.ScannerGroupIndex != 1 || !reflect.DeepEqual(this.SelectedFixtures, []int{2, 3}) {
+		t.Fatalf("1st cycle in Color mode: groupIdx=%d selected=%v, want idx=1 [2 3]", this.ScannerGroupIndex, this.SelectedFixtures)
+	}
+
+	cycleScannerSelectionGroup(*sequences[2], 2, this, eventsForLaunchpad, guiButtons, fixturesConfig)
+	if this.ScannerGroupIndex != 0 || this.SelectedFixture != 2 || !reflect.DeepEqual(this.SelectedFixtures, []int{2}) {
+		t.Fatalf("wrap-around in Color mode: groupIdx=%d fixture=%d selected=%v, want idx=0 fixture=2 [2]", this.ScannerGroupIndex, this.SelectedFixture, this.SelectedFixtures)
+	}
+
+	// 4. Tapping InnoSpot2 (index 3) confirms individual selection on index 3 and exits EditFixtureSelectionMode.
+	selectFixture(sequences, 3, 2, this, eventsForLaunchpad, guiButtons, commandChannels, fixturesConfig)
+	if this.EditFixtureSelectionMode || this.SelectedFixture != 3 || !reflect.DeepEqual(this.SelectedFixtures, []int{3}) {
+		t.Fatalf("selectFixture(3): EditFixtureSelectionMode=%v fixture=%d selected=%v, want false, 3, [3]", this.EditFixtureSelectionMode, this.SelectedFixture, this.SelectedFixtures)
 	}
 }

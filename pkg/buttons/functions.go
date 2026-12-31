@@ -410,8 +410,9 @@ func processFunctions(sequences []*common.Sequence, X int, Y int, this *CurrentS
 		this.EditWhichStaticSequence = this.TargetSequence
 
 		this.FollowingAction = "ShowScannerColorSelectionButtons"
+		this.SelectedFixture = 0
+		this.SelectedFixtures = nil
 		this.ScannerGroupIndex = 0
-		this.SelectedFixtures = []int{0}
 		this.SelectedFixture = ShowSelectFixtureButtons(*sequences[this.TargetSequence], this.DisplaySequence, this, eventsForLaunchpad, this.FollowingAction, guiButtons)
 		return
 	}
@@ -547,8 +548,9 @@ func processFunctions(sequences []*common.Sequence, X int, Y int, this *CurrentS
 		sequences[this.TargetSequence].StaticColors[X].FirstPress = false
 
 		this.FollowingAction = "ShowGoboSelectionButtons"
+		this.SelectedFixture = 0
+		this.SelectedFixtures = nil
 		this.ScannerGroupIndex = 0
-		this.SelectedFixtures = []int{0}
 		this.SelectedFixture = ShowSelectFixtureButtons(*sequences[this.TargetSequence], this.DisplaySequence, this, eventsForLaunchpad, this.FollowingAction, guiButtons)
 		return
 	}

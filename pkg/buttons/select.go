@@ -43,19 +43,20 @@ func selectSequence(sequences []*common.Sequence, this *CurrentState, eventsForL
 
 	this.ShowRGBColorPicker = false
 	this.EditGoboSelectionMode = false
+	this.EditScannerColorsMode = false
+	this.EditFixtureSelectionMode = false
+	this.SelectedFixtures = nil
+	this.ScannerGroupIndex = 0
 	this.DisplayChaserShortCut = false
 
 }
 
-// For the given sequence show the available scanner selection colors on the relevant buttons.
 func ShowSelectFixtureButtons(targetSequence common.Sequence, displaySequence int, this *CurrentState, eventsForLaunchpad chan common.ALight, action string, guiButtons chan common.ALight) int {
-
-	if debug {
-		fmt.Printf("Sequence %d Show Fixture Selection Buttons on the way to %s\n", this.SelectedSequence, action)
-	}
-
-	if this.ScannerGroupIndex == 0 {
-		common.LabelButton(8, displaySequence, "Select >", guiButtons)
+	if !isScannerSelectableForAction(targetSequence, this.SelectedFixture, action) {
+		this.SelectedFixture = firstSelectableScanner(targetSequence, action)
+		this.SelectedFixtures = []int{this.SelectedFixture}
+	} else if len(this.SelectedFixtures) == 0 {
+		this.SelectedFixtures = []int{this.SelectedFixture}
 	}
 
 	selectedSet := make(map[int]bool, len(this.SelectedFixtures))
@@ -66,18 +67,23 @@ func ShowSelectFixtureButtons(targetSequence common.Sequence, displaySequence in
 		selectedSet[this.SelectedFixture] = true
 	}
 
-	for fixtureNumber, fixture := range targetSequence.ScannersAvailable {
-		flash := fixture.Flash || selectedSet[fixtureNumber]
-		if flash {
-			common.FlashLight(common.Button{X: fixtureNumber, Y: displaySequence}, fixture.Color, colors.White, eventsForLaunchpad, guiButtons)
-		} else {
-			common.LightLamp(common.Button{X: fixtureNumber, Y: displaySequence}, fixture.Color, common.MAX_DMX_BRIGHTNESS, eventsForLaunchpad, guiButtons)
+	for fixtureNumber, f := range targetSequence.ScannersAvailable {
+		if !isScannerSelectableForAction(targetSequence, fixtureNumber, action) {
+			common.LightLamp(common.Button{X: fixtureNumber, Y: displaySequence}, colors.Black, common.MAX_DMX_BRIGHTNESS, eventsForLaunchpad, guiButtons)
+			common.LabelButton(fixtureNumber, displaySequence, "", guiButtons)
+			continue
 		}
-		common.LabelButton(fixtureNumber, displaySequence, fixture.Label, guiButtons)
+
+		if selectedSet[fixtureNumber] {
+			common.FlashLight(common.Button{X: fixtureNumber, Y: displaySequence}, f.Color, colors.White, eventsForLaunchpad, guiButtons)
+		} else {
+			common.LightLamp(common.Button{X: fixtureNumber, Y: displaySequence}, f.Color, common.MAX_DMX_BRIGHTNESS, eventsForLaunchpad, guiButtons)
+		}
+		common.LabelButton(fixtureNumber, displaySequence, f.Label, guiButtons)
 	}
 
-	if debug {
-		fmt.Printf("Selected Fixture is %d\n", this.SelectedFixture)
+	if this.ScannerGroupIndex == 0 {
+		common.LabelButton(8, displaySequence, "Select >", guiButtons)
 	}
 	return this.SelectedFixture
 }
@@ -251,11 +257,16 @@ func ClearPatternSelectionButtons(mySequenceNumber int, sequence common.Sequence
 
 // getScannerModelGroups partitions scanner fixture indices (0..7) in sequenceNumber
 // by fixture Description so only scanners with identical gobo/color wheels are grouped together.
-func getScannerModelGroups(sequenceNumber int, targetSequence common.Sequence, fixtures *fixture.Fixtures) [][]int {
+// When requireColor is true, scanners without a Color wheel are excluded.
+func getScannerModelGroups(sequenceNumber int, targetSequence common.Sequence, fixtures *fixture.Fixtures, requireColor bool) [][]int {
 	var groups [][]int
 	groupIdxByModel := make(map[string]int)
 
 	for fixtureNumber := range targetSequence.ScannersAvailable {
+		if requireColor && len(targetSequence.ScannerAvailableColors[fixtureNumber+1]) == 0 {
+			continue
+		}
+
 		modelKey := fmt.Sprintf("fixture-%d", fixtureNumber)
 		if fixtures != nil {
 			for _, f := range fixtures.Fixtures {
@@ -277,10 +288,9 @@ func getScannerModelGroups(sequenceNumber int, targetSequence common.Sequence, f
 	return groups
 }
 
-// cycleScannerSelectionGroup cycles through:
-// 0 = single scanner -> 1 = all scanners of 1st type -> 2 = all scanners of 2nd type -> ...
 func cycleScannerSelectionGroup(targetSequence common.Sequence, displaySequence int, this *CurrentState, eventsForLaunchpad chan common.ALight, guiButtons chan common.ALight, fixtures *fixture.Fixtures) {
-	groups := getScannerModelGroups(this.SelectedSequence, targetSequence, fixtures)
+	requireColor := this.FollowingAction == "ShowScannerColorSelectionButtons"
+	groups := getScannerModelGroups(this.SelectedSequence, targetSequence, fixtures, requireColor)
 	if len(groups) == 0 {
 		return
 	}
@@ -291,8 +301,9 @@ func cycleScannerSelectionGroup(targetSequence common.Sequence, displaySequence 
 	}
 
 	if this.ScannerGroupIndex == 0 {
-		this.SelectedFixture = 0
-		this.SelectedFixtures = []int{0}
+		first := firstSelectableScanner(targetSequence, this.FollowingAction)
+		this.SelectedFixture = first
+		this.SelectedFixtures = []int{first}
 		common.LabelButton(8, displaySequence, "Select >", guiButtons)
 	} else {
 		grp := groups[this.ScannerGroupIndex-1]
@@ -302,4 +313,20 @@ func cycleScannerSelectionGroup(targetSequence common.Sequence, displaySequence 
 	}
 
 	ShowSelectFixtureButtons(targetSequence, displaySequence, this, eventsForLaunchpad, this.FollowingAction, guiButtons)
+}
+
+func isScannerSelectableForAction(targetSequence common.Sequence, fixtureNumber int, action string) bool {
+	if action == "ShowScannerColorSelectionButtons" {
+		return len(targetSequence.ScannerAvailableColors[fixtureNumber+1]) > 0
+	}
+	return true
+}
+
+func firstSelectableScanner(targetSequence common.Sequence, action string) int {
+	for fixtureNumber := range targetSequence.ScannersAvailable {
+		if isScannerSelectableForAction(targetSequence, fixtureNumber, action) {
+			return fixtureNumber
+		}
+	}
+	return 0
 }

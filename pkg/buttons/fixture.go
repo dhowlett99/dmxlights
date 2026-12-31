@@ -11,6 +11,10 @@ import (
 
 func selectFixture(sequences []*common.Sequence, X int, Y int, this *CurrentState, eventsForLaunchpad chan common.ALight, guiButtons chan common.ALight, commandChannels []chan common.Command, fixturesConfig *fixture.Fixtures) {
 
+	if !isScannerSelectableForAction(*sequences[this.SelectedSequence], X, this.FollowingAction) {
+		return
+	}
+
 	// If a multi-scanner group is already flashing (via the '>' button), tapping any scanner
 	// inside that highlighted group confirms the whole group instead of collapsing back to 1 scanner.
 	inSelectedGroup := false
