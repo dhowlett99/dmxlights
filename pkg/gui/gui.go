@@ -25,6 +25,7 @@ import (
 	"path/filepath"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"fyne.io/fyne/v2"
@@ -90,6 +91,7 @@ type MyPanel struct {
 	SensitivityLabel *widget.Button
 	MasterLabel      *widget.Button
 	mu               *sync.Mutex
+	buttonQueue      chan func()
 }
 
 func NewPanel() MyPanel {
@@ -97,6 +99,12 @@ func NewPanel() MyPanel {
 	panel := MyPanel{}
 
 	panel.mu = &sync.Mutex{}
+	panel.buttonQueue = make(chan func(), 64)
+	go func() {
+		for fn := range panel.buttonQueue {
+			fn()
+		}
+	}()
 
 	empty := Button{}
 
@@ -146,15 +154,29 @@ func (panel *MyPanel) LabelRightHandButtons() {
 
 func (panel *MyPanel) ListenAndSendToGUI(guiButtons chan common.ALight, GuiFlashButtons [][]common.ALight) {
 	go func() {
+		var pendingUI atomic.Int32
 		for {
 			alight := <-guiButtons
-			if !alight.ColorDisplay {
-				panel.UpdateButtonColor(alight, GuiFlashButtons)
+
+			// Drop high-frequency radar/derby animation frames if Fyne's main thread
+			// is paused (e.g., macOS sleep) so the UI queue never backs up overnight.
+			// TODO put the derby back here
+			//isAnimationFrame := alight.UpdatePanTilt || alight.UpdateDerby
+			isAnimationFrame := alight.UpdatePanTilt
+			if isAnimationFrame && pendingUI.Load() > 32 {
+				continue
 			}
 
-			if alight.ColorDisplay {
-				panel.UpdateColorDisplayWidget(alight.ColorDisplayControl)
-			}
+			pendingUI.Add(1)
+			msg := alight
+			go func() {
+				defer pendingUI.Add(-1)
+				if !msg.ColorDisplay {
+					panel.UpdateButtonColor(msg, GuiFlashButtons)
+				} else {
+					panel.UpdateColorDisplayWidget(msg.ColorDisplayControl)
+				}
+			}()
 		}
 	}()
 }
@@ -890,8 +912,16 @@ func (panel *MyPanel) GenerateRow(myWindow fyne.Window, rowNumber int,
 				}
 			}
 			this.GUI = true
-			go buttons.ProcessButtons(X, Y-1, sequences, this, eventsForLaunchpad, guiButtons, dmxController, fixturesConfig, commandChannels, replyChannels, updateChannels)
-
+			if panel.buttonQueue != nil {
+				select {
+				case panel.buttonQueue <- func() {
+					buttons.ProcessButtons(X, Y-1, sequences, this, eventsForLaunchpad, guiButtons, dmxController, fixturesConfig, commandChannels, replyChannels, updateChannels)
+				}:
+				default:
+				}
+			} else {
+				go buttons.ProcessButtons(X, Y-1, sequences, this, eventsForLaunchpad, guiButtons, dmxController, fixturesConfig, commandChannels, replyChannels, updateChannels)
+			}
 			skipPopup = false
 		})
 

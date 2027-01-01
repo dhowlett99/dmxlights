@@ -14,7 +14,7 @@
 // GNU General Public License for more details.
 
 // You should have received a copy of the GNU General Public License
-// along with this program.  If not, see <http://www.gnu.org/licenses/>.
+// along with this program.  If not, see <http://gnu.org>.
 
 package presets
 
@@ -23,6 +23,7 @@ import (
 	"fmt"
 	"log"
 	"os"
+	"sync"
 
 	"github.com/dhowlett99/dmxlights/pkg/colors"
 	"github.com/dhowlett99/dmxlights/pkg/common"
@@ -35,8 +36,13 @@ type Preset struct {
 	ButtonColor string `json:"buttoncolor"`
 }
 
-// RefeshPresets is used to refresh the view of presets.
+var presetsMu sync.RWMutex
+
+// RefreshPresets is used to refresh the view of presets.
 func RefreshPresets(eventsForLauchpad chan common.ALight, guiButtons chan common.ALight, presets map[string]Preset) {
+	presetsMu.RLock()
+	defer presetsMu.RUnlock()
+
 	for y := 4; y < 7; y++ {
 		for x := 0; x < 8; x++ {
 
@@ -44,28 +50,30 @@ func RefreshPresets(eventsForLauchpad chan common.ALight, guiButtons chan common
 			if y == common.FREEZE_BUTTON.Y && x == common.FREEZE_BUTTON.X {
 				return
 			}
+
+			key := fmt.Sprint(x) + "," + fmt.Sprint(y)
+			p := presets[key]
+
 			// State true is a preset which is being used and has a saved config.
-			if presets[fmt.Sprint(x)+","+fmt.Sprint(y)].State {
-				// Selected preset is set to it's flashing color.
-				if presets[fmt.Sprint(x)+","+fmt.Sprint(y)].Selected {
-					// Selected.
-					if presets[fmt.Sprint(x)+","+fmt.Sprint(y)].ButtonColor == "" {
+			if p.State {
+				// Selected preset is set to its flashing color.
+				if p.Selected {
+					if p.ButtonColor == "" {
 						// There's no color defined so flash red & yellow.
 						common.FlashLight(common.Button{X: x, Y: y}, colors.Red, colors.PresetYellow, eventsForLauchpad, guiButtons)
 					} else {
-						// There is a color in the presets datatbase so set the color
-						color := common.GetRGBColorByName(presets[fmt.Sprint(x)+","+fmt.Sprint(y)].ButtonColor)
+						// There is a color in the presets database so set the color.
+						color := common.GetRGBColorByName(p.ButtonColor)
 						common.FlashLight(common.Button{X: x, Y: y}, color, colors.PresetYellow, eventsForLauchpad, guiButtons)
 					}
 				} else {
-					// Not Selected and there's no button color defined so just light the lamp red.
-					if presets[fmt.Sprint(x)+","+fmt.Sprint(y)].ButtonColor == "" {
+					// Not selected and there's no button color defined so just light the lamp red.
+					if p.ButtonColor == "" {
 						color := colors.Red
 						common.LightLamp(common.Button{X: x, Y: y}, color, common.MAX_DMX_BRIGHTNESS, eventsForLauchpad, guiButtons)
-
 					} else {
 						// We're not selected and there is a button color specified so set that color.
-						color := common.GetRGBColorByName(presets[fmt.Sprint(x)+","+fmt.Sprint(y)].ButtonColor)
+						color := common.GetRGBColorByName(p.ButtonColor)
 						common.LightLamp(common.Button{X: x, Y: y}, color, common.MAX_DMX_BRIGHTNESS, eventsForLauchpad, guiButtons)
 					}
 				}
@@ -73,13 +81,16 @@ func RefreshPresets(eventsForLauchpad chan common.ALight, guiButtons chan common
 				// Unused preset is set to yellow.
 				common.LightLamp(common.Button{X: x, Y: y}, colors.PresetYellow, common.MAX_DMX_BRIGHTNESS, eventsForLauchpad, guiButtons)
 			}
-			common.LabelButton(x, y, presets[fmt.Sprint(x)+","+fmt.Sprint(y)].Label, guiButtons)
+			common.LabelButton(x, y, p.Label, guiButtons)
 		}
 	}
 }
 
 // ClearPresets is used to un-select all presets.
 func ClearPresets(eventsForLauchpad chan common.ALight, guiButtons chan common.ALight, presets map[string]Preset) {
+	presetsMu.Lock()
+	defer presetsMu.Unlock()
+
 	for y := 4; y < 7; y++ {
 		for x := 0; x < 8; x++ {
 			// Preset 24 is now the freeze button.
@@ -87,9 +98,10 @@ func ClearPresets(eventsForLauchpad chan common.ALight, guiButtons chan common.A
 				return
 			}
 
-			newPreset := presets[fmt.Sprint(x)+","+fmt.Sprint(y)]
+			key := fmt.Sprint(x) + "," + fmt.Sprint(y)
+			newPreset := presets[key]
 			newPreset.Selected = false
-			presets[fmt.Sprint(x)+","+fmt.Sprint(y)] = newPreset
+			presets[key] = newPreset
 		}
 	}
 }
@@ -99,14 +111,22 @@ func RemovePreset(presets map[string]Preset, x int, y int) {
 	if y == common.FREEZE_BUTTON.Y && x == common.FREEZE_BUTTON.X {
 		return
 	}
-	newPreset := presets[fmt.Sprint(x)+","+fmt.Sprint(y)]
+
+	presetsMu.Lock()
+	defer presetsMu.Unlock()
+
+	key := fmt.Sprint(x) + "," + fmt.Sprint(y)
+	newPreset := presets[key]
 	newPreset.Selected = false
-	presets[fmt.Sprint(x)+","+fmt.Sprint(y)] = newPreset
+	presets[key] = newPreset
 }
 
 func SavePresets(presets map[string]Preset, projectName string) {
-	// Marshall the config into a json object.
+	presetsMu.RLock()
+	// Marshal the config into a json object while holding the read lock.
 	data, err := json.MarshalIndent(presets, "", " ")
+	presetsMu.RUnlock()
+
 	if err != nil {
 		log.Fatalf("error: marshalling config: %v", err)
 	}
@@ -114,7 +134,7 @@ func SavePresets(presets map[string]Preset, projectName string) {
 	// Get the preset filename for this project.
 	path := GetPresetNamePath(projectName)
 
-	// Write to file
+	// Write to file.
 	err = os.WriteFile(path, data, 0644)
 	if err != nil {
 		log.Fatalf("error: writing config: %v to file:%s", err, "presets.json")
@@ -142,7 +162,7 @@ func LoadPresets(projectName string) (map[string]Preset, error) {
 	// Unmarshal into presets map.
 	err = json.Unmarshal(data, &presets)
 	if err != nil {
-		log.Fatalf("error unmashalling presets: %v from file:%s", err, "presets.json")
+		log.Fatalf("error unmarshalling presets: %v from file:%s", err, "presets.json")
 		return presets, err
 	}
 

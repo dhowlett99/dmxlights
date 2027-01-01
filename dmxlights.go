@@ -23,6 +23,7 @@ import (
 	"os"
 	"os/signal"
 	"strconv"
+	"sync/atomic"
 	"syscall"
 	"time"
 
@@ -636,9 +637,15 @@ func main() {
 	myWindow.CenterOnScreen()
 
 	// Attach keyboard handler to main window: Escape triggers Clear.
+	var clearInProgress atomic.Bool
 	myWindow.Canvas().SetOnTypedKey(func(key *fyne.KeyEvent) {
 		if key.Name == fyne.KeyEscape {
-			go buttons.Clear(&this, sequences, fixturesConfig, commandChannels, eventsForLaunchpad, guiButtons, updateChannels)
+			if clearInProgress.CompareAndSwap(false, true) {
+				go func() {
+					defer clearInProgress.Store(false)
+					buttons.Clear(&this, sequences, fixturesConfig, commandChannels, eventsForLaunchpad, guiButtons, updateChannels)
+				}()
+			}
 		}
 	})
 

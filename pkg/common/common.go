@@ -1357,10 +1357,9 @@ func ShowStrobeButtonStatus(state bool, eventsForLaunchpad chan ALight, guiButto
 }
 
 func LabelButton(X int, Y int, label string, guiButtons chan ALight) {
-	if debug {
-		fmt.Printf("Label Button  X:%d  Y:%d  with %s\n", X, Y, label)
+	if guiButtons == nil {
+		return
 	}
-	// Send message to GUI
 	event := ALight{
 		UpdateLabel: true,
 		Button: Button{
@@ -1369,7 +1368,10 @@ func LabelButton(X int, Y int, label string, guiButtons chan ALight) {
 		},
 		Label: label,
 	}
-	guiButtons <- event
+	select {
+	case guiButtons <- event:
+	case <-time.After(50 * time.Millisecond):
+	}
 }
 
 // SetButtonIcons sends up to 4 fixture icons for a GUI grid button (Launchpad X: 0..7, Y: 0..3).
@@ -1383,10 +1385,14 @@ func SetButtonIcons(X int, Y int, iconNames []string, guiButtons chan ALight) {
 	if len(iconNames) > 4 {
 		iconNames = iconNames[:4]
 	}
-	guiButtons <- ALight{
+	event := ALight{
 		Button:     Button{X: X, Y: Y + 1},
 		UpdateIcon: true,
 		Icons:      iconNames,
+	}
+	select {
+	case guiButtons <- event:
+	case <-time.After(50 * time.Millisecond):
 	}
 }
 
@@ -1600,14 +1606,19 @@ func GetColorListByNames(colors []string) ColorDisplayControl {
 }
 
 func UpdateStatusBar(status string, which string, hide bool, guiButtons chan ALight) {
-	// Send message to fyne.io GUI.
+	if guiButtons == nil {
+		return
+	}
 	event := ALight{
 		UpdateStatus: true,
 		Status:       status,
 		Which:        which,
 		Hidden:       hide,
 	}
-	guiButtons <- event
+	select {
+	case guiButtons <- event:
+	case <-time.After(50 * time.Millisecond):
+	}
 }
 
 func ClearBottomStatusBar(guiButtons chan ALight) {
